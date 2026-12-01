@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <title>SSC 材料系统 · 首页</title>
+  <title>SSC Material System · Home</title>
   <style>
     :root{
       --bg:#f3f6fb; --card:#ffffff; --ink:#172033; --navy:#1e3a6e; --muted:#6b778c;
@@ -112,10 +112,62 @@
     @media (prefers-reduced-motion:reduce){
       *{transition:none!important; scroll-behavior:auto!important;}
     }
+    /* ===== 首页访问门：前端遮挡，仅作为简单入口保护 ===== */
+    body.gated{overflow:hidden;}
+    body.gated .wrap{filter:blur(7px); transform:scale(.992); pointer-events:none; user-select:none;}
+    .home-gate{
+      position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:22px;
+      background:rgba(243,247,253,.78); backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px);
+    }
+    .home-gate.off{display:none;}
+    .gate-card{
+      width:min(430px,100%); padding:30px 28px 24px; border:1px solid #dfe7f2;
+      border-radius:20px; background:#fff; box-shadow:0 24px 70px rgba(23,32,51,.16);
+    }
+    .gate-brand{display:flex; align-items:center; gap:10px; margin-bottom:22px;}
+    .gate-brand .brand-mark{width:30px; height:30px; border-radius:9px; font-size:10px;}
+    .gate-brand-text{color:var(--navy); font-size:11px; font-weight:800; letter-spacing:.12em;}
+    .gate-kicker{color:#8290a5; font-size:10px; font-weight:800; letter-spacing:.14em;}
+    .gate-title{margin:8px 0 0; color:var(--navy); font-size:25px; line-height:1.25; letter-spacing:-.03em;}
+    .gate-sub{margin:10px 0 0; color:#6c7a90; font-size:12.5px; line-height:1.75;}
+    .gate-label{display:block; margin:22px 0 7px; color:#64748b; font-size:11.5px; font-weight:700;}
+    .gate-input{
+      width:100%; height:44px; padding:0 13px; border:1px solid #cfdae9; border-radius:11px;
+      background:#fbfdff; color:var(--ink); font:inherit; font-size:14px; outline:none;
+    }
+    .gate-input:focus{border-color:#8fb4f4; box-shadow:0 0 0 4px rgba(47,111,237,.12); background:#fff;}
+    .gate-btn{
+      width:100%; height:44px; margin-top:12px; border:0; border-radius:11px;
+      background:var(--navy); color:#fff; font:inherit; font-size:13px; font-weight:800; cursor:pointer;
+    }
+    .gate-btn:hover{background:#18325f;}
+    .gate-btn:disabled{opacity:.6; cursor:not-allowed;}
+    .gate-msg{min-height:18px; margin:10px 0 0; color:#a52b39; font-size:11.5px; line-height:1.5;}
+    .gate-msg.ok{color:#087454;}
+    .gate-foot{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid #edf1f6; color:#8b98aa; font-size:11px;}
+    @media (max-width:520px){
+      .gate-card{padding:24px 20px 20px; border-radius:17px;}
+      .gate-title{font-size:22px;}
+    }
   </style>
 </head>
-<body>
-  <main class="wrap">
+<body class="gated">
+<div class="home-gate" id="homeGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <div class="gate-brand"><span class="brand-mark">SSC</span><span class="gate-brand-text" id="gateBrand">SSC MATERIAL SYSTEM</span></div>
+    <div class="gate-kicker" id="gateKicker">SSC WORKSPACE · ACCESS</div>
+    <h2 class="gate-title" id="gateTitle">Access password required</h2>
+    <p class="gate-sub" id="gateSub">Enter the access password to open the material system entry.</p>
+    <form id="homeGateForm">
+      <label class="gate-label" id="gateLabel" for="homeGatePassword">Access password</label>
+      <input class="gate-input" id="homeGatePassword" type="password" autocomplete="current-password" placeholder="Enter access password" autofocus>
+      <button class="gate-btn" id="homeGateBtn" type="submit">Open workspace</button>
+      <p class="gate-msg" id="gateMsg"></p>
+    </form>
+    <div class="gate-foot"><span id="gateFoot">Read-only pages · no data changes</span><span>SSC</span></div>
+  </div>
+</div>
+<main class="wrap">
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark">SSC</span>
@@ -282,18 +334,81 @@
       var inventoryCard = document.getElementById('inventoryCard');
       var testCard = document.getElementById('testCard');
       var langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-btn'));
-      var currentLang = 'zh';
+      var currentLang = 'en';
+
+      var GATE_I18N = {
+        en: {
+          brand: 'SSC MATERIAL SYSTEM',
+          kicker: 'SSC WORKSPACE · ACCESS',
+          title: 'Access password required',
+          sub: 'Enter the access password to open the material system entry.',
+          label: 'Access password',
+          placeholder: 'Enter access password',
+          button: 'Open workspace',
+          empty: 'Enter the access password',
+          wrong: 'Incorrect password, try again',
+          ok: 'Verified, opening…',
+          foot: 'Read-only pages · no data changes'
+        },
+        zh: {
+          brand: 'SSC 材料系统',
+          kicker: 'SSC WORKSPACE · 访问验证',
+          title: '需要访问密码',
+          sub: '请输入访问密码后进入材料系统。',
+          label: '访问密码',
+          placeholder: '请输入访问密码',
+          button: '进入工作区',
+          empty: '请输入访问密码',
+          wrong: '密码不对，请重试',
+          ok: '验证通过，正在进入…',
+          foot: '只读页面 · 不修改数据'
+        },
+        ko: {
+          brand: 'SSC 자재 시스템',
+          kicker: 'SSC WORKSPACE · 접근 확인',
+          title: '접근 비밀번호 필요',
+          sub: '자재 시스템에 들어가려면 접근 비밀번호를 입력하세요.',
+          label: '접근 비밀번호',
+          placeholder: '접근 비밀번호 입력',
+          button: '워크스페이스 열기',
+          empty: '접근 비밀번호를 입력하세요',
+          wrong: '비밀번호가 틀립니다. 다시 시도하세요',
+          ok: '확인되었습니다. 입장 중…',
+          foot: '읽기 전용 페이지 · 데이터 미변경'
+        }
+      };
 
       function isLang(v) {
         return v === 'zh' || v === 'en' || v === 'ko';
       }
 
+      function applyGateLanguage(lang) {
+        var copy = GATE_I18N[lang] || GATE_I18N.en;
+        var brand = document.getElementById('gateBrand');
+        var kicker = document.getElementById('gateKicker');
+        var title = document.getElementById('gateTitle');
+        var sub = document.getElementById('gateSub');
+        var label = document.getElementById('gateLabel');
+        var input = document.getElementById('homeGatePassword');
+        var button = document.getElementById('homeGateBtn');
+        var foot = document.getElementById('gateFoot');
+        if (brand) brand.textContent = copy.brand;
+        if (kicker) kicker.textContent = copy.kicker;
+        if (title) title.textContent = copy.title;
+        if (sub) sub.textContent = copy.sub;
+        if (label) label.textContent = copy.label;
+        if (input) input.setAttribute('placeholder', copy.placeholder);
+        if (button) button.textContent = copy.button;
+        if (foot) foot.textContent = copy.foot;
+      }
+
       function applyLanguage(lang, persist) {
-        if (!isLang(lang)) lang = 'zh';
+        if (!isLang(lang)) lang = 'en';
         currentLang = lang;
         var dict = I18N[lang];
         document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
         document.title = dict.docTitle;
+        applyGateLanguage(lang);
 
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
           var key = el.getAttribute('data-i18n');
@@ -320,14 +435,66 @@
         }
       }
 
-      var initial = 'zh';
+      var ACCESS_CIPHER = 'JDsqQUReXzEv';
+      var ACCESS_KEY = 'SSC2026_HOME';
+
+      function decryptAccess() {
+        try {
+          var encoded = atob(ACCESS_CIPHER);
+          var text = '';
+          for (var i = 0; i < encoded.length; i++) {
+            text += String.fromCharCode(encoded.charCodeAt(i) ^ ACCESS_KEY.charCodeAt(i % ACCESS_KEY.length));
+          }
+          return text;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function grantHomeAccess() {
+        try { sessionStorage.setItem('sscHomeAccess', '1'); } catch (e) {}
+        document.body.classList.remove('gated');
+        var gate = document.getElementById('homeGate');
+        if (gate) gate.classList.add('off');
+      }
+
+      var homeGate = document.getElementById('homeGate');
+      var gateForm = document.getElementById('homeGateForm');
+      var gateInput = document.getElementById('homeGatePassword');
+      var gateButton = document.getElementById('homeGateBtn');
+      var gateMsg = document.getElementById('gateMsg');
+
+      if (homeGate && gateForm) {
+        gateForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var copy = GATE_I18N[currentLang] || GATE_I18N.en;
+          var value = gateInput.value;
+          if (!value) {
+            gateMsg.className = 'gate-msg';
+            gateMsg.textContent = copy.empty;
+            gateInput.focus();
+            return;
+          }
+          if (decryptAccess() !== value) {
+            gateMsg.className = 'gate-msg';
+            gateMsg.textContent = copy.wrong;
+            gateInput.select();
+            return;
+          }
+          gateMsg.className = 'gate-msg ok';
+          gateMsg.textContent = copy.ok;
+          gateButton.disabled = true;
+          setTimeout(grantHomeAccess, 180);
+        });
+        try {
+          if (sessionStorage.getItem('sscHomeAccess') === '1') grantHomeAccess();
+        } catch (e) {}
+      }
+
+      var initial = 'en';
       try {
         var queryLang = new URLSearchParams(location.search).get('lang');
         if (isLang(queryLang)) initial = queryLang;
-        else {
-          var saved = localStorage.getItem('sscLang');
-          if (isLang(saved)) initial = saved;
-        }
       } catch (e) {}
       applyLanguage(initial, false);
 
