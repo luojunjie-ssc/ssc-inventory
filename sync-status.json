@@ -1,11 +1,11 @@
-{
-  "fingerprint": "b461d965fdbc3b1c4e537237eca91b9adedd43a292ce9595dd906d7e54583eea",
-  "materials": 55,
-  "groups": 4,
-  "lastSyncedAt": "2026-12-01 19:28:36",
-  "lastPublishedAt": "2026-12-01 19:28:36",
-  "lastStatus": "published",
-  "repo": "luojunjie-ssc/ssc-inventory",
-  "branch": "main",
-  "timeZone": "Asia/Shanghai"
+﻿{
+    "fingerprint":  "b461d965fdbc3b1c4e537237eca91b9adedd43a292ce9595dd906d7e54583eea",
+    "materials":  55,
+    "groups":  4,
+    "lastSyncedAt":  "2026-12-01 20:04:21",
+    "lastPublishedAt":  "2026-12-01 20:04:21",
+    "lastStatus":  "published",
+    "repo":  "luojunjie-ssc/ssc-inventory",
+    "branch":  "main",
+    "timeZone":  "Asia/Shanghai"
 }
