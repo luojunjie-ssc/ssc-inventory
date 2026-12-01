@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="ssc-release" content="20261201234203-c9c52deb">
+<head><meta name="ssc-release" content="20261202002058-c9c52deb">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>研发测试记录</title>
@@ -261,6 +261,35 @@
     padding: 2px 7px; border-radius: 999px; background: #eef4ff; color: var(--blue);
     font-size: 10px; font-weight: 700;
   }
+  .tag.trans { color: #7c5b12; border-color: #ead7a8; background: #fff8e6; }
+  .ocr-pill {
+    display: inline-flex; align-items: center; margin-left: 5px; padding: 1px 5px;
+    border: 1px solid #d7c28b; border-radius: 999px; background: #fff8e6;
+    color: #87621c; font-size: 9px; font-weight: 800; letter-spacing: .03em; vertical-align: 1px;
+  }
+  .col-no .ocr-pill { display: flex; width: max-content; margin: 4px 0 0; }
+  .detail-ocr { grid-column: 1 / -1; }
+  .ocr-evidence {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 12px; margin-bottom: 9px;
+  }
+  .ocr-evidence .e-item { min-width: 0; }
+  .ocr-evidence .e-k { color: #8995a7; font-size: 9.5px; font-weight: 700; display: block; }
+  .ocr-evidence .e-v { color: var(--navy); font-size: 11.5px; font-weight: 700; overflow-wrap: anywhere; }
+  .ocr-field-table { width: 100%; min-width: 620px; border-collapse: collapse; table-layout: fixed; }
+  .ocr-field-table th, .ocr-field-table td {
+    padding: 6px 8px; border-top: 1px solid #edf2f8; text-align: left;
+    font-size: 10.5px; line-height: 1.45; vertical-align: top;
+  }
+  .ocr-field-table th {
+    border-top: 0; background: #fffaf0; color: #7c6b49; font-size: 9.5px; font-weight: 800;
+  }
+  .ocr-field-table td { color: #405068; overflow-wrap: anywhere; }
+  .ocr-field-table .e-status { white-space: nowrap; font-weight: 700; }
+  .ocr-field-table .e-status.ok { color: #1c7b53; }
+  .ocr-field-table .e-status.confirmed { color: #1d6f9e; }
+  .ocr-field-table .e-status.corrected { color: #8a5a08; }
+  .ocr-field-table .e-status.pending, .ocr-field-table .e-status.review { color: #a44a2a; }
+  .ocr-field-wrap { overflow-x: auto; }
   .detail-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 12px; }
   .detail-box { min-width: 0; border: 1px solid #e4ecf7; border-radius: 10px; padding: 11px 12px; background: #fcfdff; }
   .detail-box h3 { margin: 0 0 9px; color: var(--navy); font-size: 11.5px; font-weight: 800; letter-spacing: .02em; }
@@ -321,6 +350,7 @@
     thead th, tbody td { padding: 10px 11px; }
     .detail-grid { grid-template-columns: 1fr; }
     .detail-measures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ocr-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     tbody tr.detail-row td { padding: 0 10px 12px; }
     .detail-shell { padding: 12px 11px; }
     .detail-materials { overflow-x: auto; }
@@ -401,6 +431,7 @@
       <div class="tags">
         <span class="tag source"><span class="dot"></span><span data-i18n="source">数据来源 · 研发测试记录</span></span>
         <span class="tag readonly" data-i18n="readonly">只读</span><span class="tag static" data-i18n="static">静态快照</span>
+        <span class="tag trans" data-i18n="translationTag">结果预翻译 · 待复核</span>
         <span class="tag sync" id="syncTag">同步时间 · 正在同步…</span>
         <span class="tag data" id="updatedTag">数据更新 · —</span>
         <span class="tag count" id="countTag">共 0 条</span>
@@ -603,7 +634,7 @@
   });
 })();
 </script>
-<script>window.RD_STATIC_DATA = {"syncedAt":"2026-12-01T15:42:00.188Z","dataUpdatedAt":"2026-12-01T10:49:39.435Z","total":2,"list":[{"id":"rt_mx4ce37d28gl5","testNo":"2","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-2","recipeName":"9631/CTCMB005     100/10","inputKg":15,"purpose":"新开发","result":"1. Easy to foam and simple to mold. 2. The target specific gravity is relatively low, resulting in more internal and surface bubbles. 3. Because the target specific gravity is relatively low, the sample surface is more easily damaged by friction. 4. During the trial production, material leakage occurred at the sidewall; this issue has now been improved. 5. During sample trial production, there was no material leakage, overflow, or shortage at the sidewall; however, the sample surface had many small bubbles.","sampleQty":1,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":5.5,"workers":"2","note":"","createdAt":1796108104633,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":15,"unit":"kg","lot":"","note":""},{"name":"CTC MB 005","category":"CTC MB","role":"aux","parts":10,"qty":1.5,"unit":"kg","lot":"","note":""}],"measurements":{"hardness":null,"specificGravity":0.12,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""}},{"id":"rt_mx48mwi5zrxkh","testNo":"1","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-1","recipeName":"9631/CTC TPU 007/CTC WHITE/","inputKg":18,"purpose":"新开发","result":"1. Large internal bubbles 2. Short shot","sampleQty":0,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":8,"workers":"2","note":"","createdAt":1796101797389,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":18,"unit":"kg","lot":"","note":""},{"name":"CTC TPU 007","category":"CTC TPU原料","role":"aux","parts":10,"qty":1.8,"unit":"kg","lot":"","note":""},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.36,"unit":"kg","lot":"","note":""}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""}}]};</script>
+<script>window.RD_STATIC_DATA = {"syncedAt":"2026-12-01T16:20:58.784Z","dataUpdatedAt":"2026-12-01T16:14:11.655Z","total":3,"list":[{"id":"rt_mx4ce37d28gl5","testNo":"2","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-2","recipeName":"9631/CTCMB005     100/10","inputKg":15,"purpose":"新开发","result":"1. Easy to foam and simple to mold. 2. The target specific gravity is relatively low, resulting in more internal and surface bubbles. 3. Because the target specific gravity is relatively low, the sample surface is more easily damaged by friction. 4. During the trial production, material leakage occurred at the sidewall; this issue has now been improved. 5. During sample trial production, there was no material leakage, overflow, or shortage at the sidewall; however, the sample surface had many small bubbles.","sampleQty":1,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":5.5,"workers":"2","note":"","ocr":null,"createdAt":1796108104633,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":15,"unit":"kg","lot":"","note":""},{"name":"CTC MB 005","category":"CTC MB","role":"aux","parts":10,"qty":1.5,"unit":"kg","lot":"","note":""}],"measurements":{"hardness":null,"specificGravity":0.12,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1. 发泡容易，成型简单。2. 目标比重较低，导致内部和表面气泡较多。3. 由于目标比重较低，样品表面更容易因摩擦而受损。4. 试产时侧壁出现漏料，目前该问题已改善。5. 样品试产时侧壁没有漏料、溢料或缺料，但样品表面有许多小气泡。"},"en":{"result":"1. Easy to foam and simple to mold. 2. The target specific gravity is relatively low, resulting in more internal and surface bubbles. 3. Because the target specific gravity is relatively low, the sample surface is more easily damaged by friction. 4. During the trial production, material leakage occurred at the sidewall; this issue has now been improved. 5. During sample trial production, there was no material leakage, overflow, or shortage at the sidewall; however, the sample surface had many small bubbles."},"ko":{"result":"1. 발포가 쉽고 성형이 간단합니다. 2. 목표 비중이 낮아 내부 및 표면 기포가 많습니다. 3. 목표 비중이 낮기 때문에 샘플 표면이 마찰로 손상되기 쉽습니다. 4. 시생산 시 측벽에서 재료 누출이 발생했으며 현재 개선되었습니다. 5. 샘플 시생산 시 측벽에서 재료 누출, 넘침 또는 부족은 없었지만 샘플 표면에 작은 기포가 많았습니다."}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-01T16:15:37.188721+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.1-draft","sha256":"9c221c36b3dd57b0c78d37127cd840f363d2f43b9d084fe4dcb476f9ffc4383a"},{"file":"rd-report-fields.termbase.json","version":"0.1-draft","sha256":"76bfce4d8afc4cd44abe3818ecec665c1287275d89fd8203e9ad0fb31b086065"}],"translatedFields":["result"]}},{"id":"rt_mx48mwi5zrxkh","testNo":"1","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-1","recipeName":"9631/CTC TPU 007/CTC WHITE/","inputKg":18,"purpose":"新开发","result":"1. Large internal bubbles 2. Short shot","sampleQty":0,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1796101797389,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":18,"unit":"kg","lot":"","note":""},{"name":"CTC TPU 007","category":"CTC TPU原料","role":"aux","parts":10,"qty":1.8,"unit":"kg","lot":"","note":""},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.36,"unit":"kg","lot":"","note":""}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1. 内部大气泡 2. 欠注"},"en":{"result":"1. Large internal bubbles 2. Short shot"},"ko":{"result":"1. 내부 대기포 2. 미충전"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-01T16:15:37.188721+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.1-draft","sha256":"9c221c36b3dd57b0c78d37127cd840f363d2f43b9d084fe4dcb476f9ffc4383a"},{"file":"rd-report-fields.termbase.json","version":"0.1-draft","sha256":"76bfce4d8afc4cd44abe3818ecec665c1287275d89fd8203e9ad0fb31b086065"}],"translatedFields":["result"]}},{"id":"rt_ocr_sample_20261120","testNo":"OCR-1","date":"2026-11-20","machine":"","machineStatus":"","project":"OCR 样张 1195/8500","recipeName":"1195/8500 8/2","inputKg":null,"purpose":"其他","result":"物性测试报告；判定 PASS；硬度 46；弹性 47；拉力 1.1 MPa；撕裂 4.4 N/mm","sampleQty":null,"shipped":"","receiver":"联丰 Whistling","trackingNo":"","machineHours":null,"workers":"","note":"OCR 识别，提交前请核对；耐黄变 3，磨耗 395，平衡撕力 2.5；AD方法 哥伦比亚静态压缩: 22.62；收缩率 0.4 / 0.2 待确认","createdAt":1796140800000,"materials":[],"measurements":{"hardness":46,"specificGravity":0.16,"tensile":1.1,"tear":4.4,"elongation":229,"rebound":47,"compressionSet":43,"shrinkage":null,"conditions":"AD方法 哥伦比亚静态压缩：22.62"},"ocr":{"schema":"ssc.rd-ocr-evidence.v1","source":"现场物性测试报告样张（sg / adidas 物性测试模板）","sourceImageSha256":"4e25924ecc1739bf589642172b978b79e64db9230fb05465d1a4232a6cbfdd4f","sourceImageBytes":309820,"imageDimensions":"1080x1920","engine":"mediakit-image-ocr","model":"image-ocr","template":"sg-physical-properties-test-v1","taskId":"amk-tool-image-ocr-2253121585666","blockCount":96,"generatedAt":"2026-12-01T15:51:38.000Z","reviewStatus":"approved-for-static-preview","counts":{"total":16,"ok":8,"confirmed":5,"corrected":2,"pending":1},"fields":[{"key":"date","label":"检验日期","raw":"检验日期：26、1.20","value":"2026-11-20","candidates":[],"unit":"","confidence":0.924,"bbox":{"x1":656,"y1":659,"x2":934,"y2":682},"status":"confirmed","reason":"原图手写 26.11.20，OCR 分隔符粘连"},{"key":"material","label":"材料","raw":"材 料：1195/80 812 倍率：","value":"1195/8500 8/2","candidates":[],"unit":"","confidence":0.866,"bbox":{"x1":154,"y1":557,"x2":479,"y2":590},"status":"confirmed","reason":"OCR 原文 1195/80 812，按配方主数据核对为 1195A/8500 8/2"},{"key":"receiver","label":"送测单位","raw":"送测单位：联率whishtmng","value":"联丰 Whistling","candidates":[],"unit":"","confidence":0.835,"bbox":{"x1":656,"y1":610,"x2":952,"y2":635},"status":"confirmed","reason":"OCR 字形误差，按已知客户名修正"},{"key":"judgment","label":"判定","raw":"判定Judge 合格PASS 不合格FAIL","value":"PASS","candidates":["PASS","FAIL"],"unit":"","confidence":0.999,"bbox":{"x1":115,"y1":1448,"x2":836,"y2":1491},"status":"confirmed","reason":"OCR 同时识别到 PASS/FAIL，按原图勾选合格确认"},{"key":"hardness","label":"硬度","raw":"硬度HARDNESS/ GE-09 AskerC 46","value":46,"candidates":[],"unit":"","confidence":0.999,"bbox":{"x1":866,"y1":877,"x2":909,"y2":921},"status":"ok","reason":""},{"key":"specificGravity","label":"比重","raw":"密度SPECIFICGRAVITY GE-15 g/cbcm 0.16","value":0.16,"candidates":[],"unit":"g/cm³","confidence":0.957,"bbox":{"x1":874,"y1":1038,"x2":929,"y2":1080},"status":"ok","reason":""},{"key":"tensile","label":"拉伸强度","raw":"拉力TENSILESTRENGTH/ ST-03 MIN MPa 1","value":1.1,"candidates":[1,1.1],"unit":"MPa","confidence":0.989,"bbox":{"x1":906,"y1":1386,"x2":939,"y2":1425},"status":"corrected","reason":"OCR 读 1，原图小数点为 1.1"},{"key":"tear","label":"撕裂强度","raw":"撕裂TEARSTRENGTH ST-02 MIN N/mm 4.4","value":4.4,"candidates":[],"unit":"N/mm","confidence":0.968,"bbox":{"x1":872,"y1":1209,"x2":933,"y2":1248},"status":"ok","reason":""},{"key":"elongation","label":"伸长率","raw":"延伸BREAKINGELONGATION/ TST-03 MIN % 229","value":229,"candidates":[],"unit":"%","confidence":0.999,"bbox":{"x1":894,"y1":1324,"x2":946,"y2":1365},"status":"ok","reason":""},{"key":"rebound","label":"回弹","raw":"弹性RESILIENCE/ GE-12 MIN % 47","value":47,"candidates":[],"unit":"%","confidence":0.999,"bbox":{"x1":869,"y1":933,"x2":912,"y2":971},"status":"ok","reason":""},{"key":"compressionSet","label":"压缩永久变形","raw":"压缩COMPRESSIONSET/ GE-13 MAX % 43","value":43,"candidates":[],"unit":"%","confidence":1,"bbox":{"x1":881,"y1":989,"x2":933,"y2":1024},"status":"ok","reason":""},{"key":"shrinkage","label":"收缩率","raw":"收缩SHRINKAGE/ GE-16 MAX % 0.470.2","value":null,"candidates":[0.4,0.2],"unit":"%","confidence":0.9,"bbox":{"x1":843,"y1":1096,"x2":963,"y2":1131},"status":"pending","reason":"双值 0.4 / 0.2 无法确定对应样品，保留候选待确认"},{"key":"splitTear","label":"平衡撕力","raw":"平衡撕力SPLITTEAR ST-02 MIN N/mm 25","value":2.5,"candidates":[25,2.5],"unit":"N/mm","confidence":1,"bbox":{"x1":879,"y1":1267,"x2":934,"y2":1306},"status":"corrected","reason":"OCR 读 25，按 N/mm 量级与原图核对为 2.5"},{"key":"conditions","label":"条件","raw":"备注：AD方法 哥比亚静态压缩：22、62","value":"AD方法 哥伦比亚静态压缩：22.62","candidates":[],"unit":"","confidence":0.888,"bbox":{"x1":108,"y1":1515,"x2":743,"y2":1563},"status":"confirmed","reason":"备注文字置信度偏低，已按原图核对"},{"key":"yellowing","label":"耐黄变","raw":"耐黄变SUNTEST/ FT-11 MIN 3","value":3,"candidates":[],"unit":"","confidence":1,"bbox":{"x1":877,"y1":835,"x2":905,"y2":871},"status":"ok","reason":""},{"key":"abrasion","label":"磨耗","raw":"磨耗DINABRASION/ GE-27 MAX cbmm 395","value":395,"candidates":[],"unit":"","confidence":0.961,"bbox":{"x1":884,"y1":1150,"x2":949,"y2":1187},"status":"ok","reason":""}],"corrections":[{"field":"judgment","ocr":"PASS / FAIL 两选项","confirmed":"PASS","note":"按原图勾选确认"},{"field":"tensile","ocr":"1","confirmed":"1.1","note":"补回小数点"},{"field":"splitTear","ocr":"25","confirmed":"2.5","note":"按 N/mm 量级核对"},{"field":"shrinkage","ocr":"0.4 / 0.2","confirmed":null,"note":"保留候选，不自动填值"}],"pending":["shrinkage"]},"i18n":{"zh":{"result":"物性测试报告；判定 PASS；硬度 46；弹性 47；拉力 1.1 MPa；撕裂 4.4 N/mm","note":"OCR 识别，提交前请核对；耐黄变 3，磨耗 395，平衡撕力 2.5；AD方法 哥伦比亚静态压缩: 22.62；收缩率 0.4 / 0.2 待确认","project":"OCR 样张 1195/8500","receiver":"联丰 Whistling","conditions":"AD方法 哥伦比亚静态压缩：22.62"},"en":{"result":"Physical properties test report; judgment PASS; hardness 46; resilience 47; tensile strength 1.1 MPa; tear strength 4.4 N/mm","note":"OCR extraction, verify before saving; yellowing resistance 3; abrasion 395; split tear 2.5; AD method, Colombia static compression: 22.62; shrinkage 0.4 / 0.2 pending confirmation","project":"OCR sample 1195/8500","receiver":"Lianfeng Whistling","conditions":"AD method, Colombia static compression: 22.62"},"ko":{"result":"물성 테스트 보고서; 판정 PASS; 경도 46; 반발 탄성 47; 인장 강도 1.1 MPa; 인열 강도 4.4 N/mm","note":"OCR 인식, 저장 전 확인 필요; 내황변성 3; 마모 395; 분할 인열 2.5; AD 방법, 콜롬비아 정적 압축: 22.62; 수축률 0.4 / 0.2 확인 필요","project":"OCR 샘플 1195/8500","receiver":"롄펑 Whistling","conditions":"AD 방법, 콜롬비아 정적 압축: 22.62"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-01T16:15:37.188721+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.1-draft","sha256":"9c221c36b3dd57b0c78d37127cd840f363d2f43b9d084fe4dcb476f9ffc4383a"},{"file":"rd-report-fields.termbase.json","version":"0.1-draft","sha256":"76bfce4d8afc4cd44abe3818ecec665c1287275d89fd8203e9ad0fb31b086065"}],"translatedFields":["result","note","project","receiver","conditions"]}}]};</script>
 
 <script>
 (function () {
@@ -639,7 +670,13 @@
       emptyFilterTitle: '没有符合筛选条件的记录', emptyFilterDesc: '请调整搜索、机台或日期范围。',
       syncTime: '同步时间', dataUpdate: '数据更新', count: '共 {n} 条', countOne: '共 1 条', syncing: '正在同步…', syncFail: '同步失败',
       hardness: '硬度', specificGravity: '比重', tensile: '拉伸', tear: '撕裂', rebound: '回弹',
-      statusRun: '运行中', statusMaint: '维护中', statusBad: '故障', statusRest: '休息'
+      statusRun: '运行中', statusMaint: '维护中', statusBad: '故障', statusRest: '休息',
+      translationTag: '结果预翻译 · 待复核', ocrTag: 'OCR', ocrEvidence: '图像识别证据',
+      ocrEngineLabel: '识别引擎', ocrFieldsLabel: '字段', ocrReviewLabel: '待确认', ocrFixConfirm: '修正 / 确认',
+      ocrField: '字段', ocrRaw: 'OCR 原文', ocrValue: '确认值', ocrConfidence: '置信度', ocrStatus: '状态',
+      ocrStatusOk: '自动', ocrStatusConfirmed: '人工确认', ocrStatusCorrected: '人工修正', ocrStatusPending: '待确认',
+      ocrJudgment: '判定', ocrSplitTear: '平衡撕力', ocrYellowing: '耐黄变', ocrAbrasion: '磨耗', ocrReceiver: '送测单位',
+      ocrApproved: '已确认用于静态预览', ocrNote: 'OCR 结果已写入测试数据；待确认字段不写入测量值。'
     },
     en: {
       title: 'R&D Test Records', source: 'Source · R&D Test Records', readonly: 'Read-only',
@@ -662,7 +699,13 @@
       emptyFilterTitle: 'No matching records', emptyFilterDesc: 'Adjust search, machine or date range.',
       syncTime: 'Synced', dataUpdate: 'Updated', count: '{n} records', countOne: '1 record', syncing: 'Syncing…', syncFail: 'Sync failed',
       hardness: 'Hardness', specificGravity: 'S.G.', tensile: 'Tensile', tear: 'Tear', rebound: 'Rebound',
-      statusRun: 'Running', statusMaint: 'Maintenance', statusBad: 'Fault', statusRest: 'Rest'
+      statusRun: 'Running', statusMaint: 'Maintenance', statusBad: 'Fault', statusRest: 'Rest',
+      translationTag: 'Results pre-translated · review pending', ocrTag: 'OCR', ocrEvidence: 'OCR evidence',
+      ocrEngineLabel: 'Engine', ocrFieldsLabel: 'Fields', ocrReviewLabel: 'Pending', ocrFixConfirm: 'Corrected / confirmed',
+      ocrField: 'Field', ocrRaw: 'OCR raw', ocrValue: 'Confirmed', ocrConfidence: 'Confidence', ocrStatus: 'Status',
+      ocrStatusOk: 'Auto', ocrStatusConfirmed: 'Confirmed', ocrStatusCorrected: 'Corrected', ocrStatusPending: 'Pending',
+      ocrJudgment: 'Judgment', ocrSplitTear: 'Split tear', ocrYellowing: 'Yellowing resistance', ocrAbrasion: 'Abrasion', ocrReceiver: 'Submitting unit',
+      ocrApproved: 'Confirmed for static preview', ocrNote: 'OCR values are written into the test record; pending fields are not filled.'
     },
     ko: {
       title: 'R&D 테스트 기록', source: '데이터 출처 · R&D 테스트 기록', readonly: '읽기 전용',
@@ -685,7 +728,13 @@
       emptyFilterTitle: '필터 조건에 맞는 기록 없음', emptyFilterDesc: '검색, 설비 또는 날짜 범위를 조정하세요.',
       syncTime: '동기화 시간', dataUpdate: '데이터 업데이트', count: '총 {n}건', countOne: '총 1건', syncing: '동기화 중…', syncFail: '동기화 실패',
       hardness: '경도', specificGravity: '비중', tensile: '인장', tear: '인열', rebound: '반발',
-      statusRun: '가동 중', statusMaint: '정비 중', statusBad: '고장', statusRest: '휴식'
+      statusRun: '가동 중', statusMaint: '정비 중', statusBad: '고장', statusRest: '휴식',
+      translationTag: '결과 사전 번역 · 검토 대기', ocrTag: 'OCR', ocrEvidence: 'OCR 인식 근거',
+      ocrEngineLabel: '인식 엔진', ocrFieldsLabel: '필드', ocrReviewLabel: '확인 대기', ocrFixConfirm: '수정 / 확인',
+      ocrField: '필드', ocrRaw: 'OCR 원문', ocrValue: '확정값', ocrConfidence: '신뢰도', ocrStatus: '상태',
+      ocrStatusOk: '자동', ocrStatusConfirmed: '담당자 확인', ocrStatusCorrected: '담당자 수정', ocrStatusPending: '확인 대기',
+      ocrJudgment: '판정', ocrSplitTear: '분할 인열', ocrYellowing: '내황변성', ocrAbrasion: '마모', ocrReceiver: '의뢰처',
+      ocrApproved: '정적 미리보기용 확인 완료', ocrNote: 'OCR 결과가 테스트 데이터에 반영되었으며, 확인 대기 필드는 측정값에 입력하지 않았습니다.'
     }
   };
   var RESULT_I18N = {
@@ -729,6 +778,13 @@
     if (LANG === 'zh') return s;
     var hit = RESULT_I18N[s];
     return hit && hit[LANG] ? hit[LANG] : s;
+  }
+  function localizedField(row, field) {
+    if (row && row.i18n && row.i18n[LANG] && row.i18n[LANG][field]) return row.i18n[LANG][field];
+    if (field === 'result') return translateResult(row && row.result);
+    if (field === 'note') return String(row && row.note || '');
+    if (field === 'conditions') return String(row && row.measurements && row.measurements.conditions || '');
+    return String(row && row[field] || '');
   }
   function statusLabel(s) {
     s = String(s || '').trim();
@@ -816,9 +872,10 @@
     ];
   }
 
-  function measurementValue(item) {
+  function measurementValue(item, row) {
     if (item.key === 'conditions') {
-      return item.value ? esc(String(item.value)) : '<span class="muted">—</span>';
+      var conditions = localizedField(row, 'conditions');
+      return conditions ? esc(conditions) : '<span class="muted">—</span>';
     }
     if (item.value == null || item.value === '' || !isFinite(Number(item.value))) {
       return '<span class="muted">—</span>';
@@ -829,7 +886,7 @@
   function detailMeasureHtml(row) {
     return '<div class="detail-measures">' + measurementItems(row).map(function (item) {
       return '<div class="m-item"><span class="m-k">' + esc(item.label) + '</span>' +
-        '<span class="m-v">' + measurementValue(item) + '</span></div>';
+        '<span class="m-v">' + measurementValue(item, row) + '</span></div>';
     }).join('') + '</div>';
   }
 
@@ -853,15 +910,75 @@
     return '<div class="detail-materials"><table class="material-detail-table">' + head + '<tbody>' + body + '</tbody></table></div>';
   }
 
+  var OCR_FIELD_LABEL = {
+    date: 'colDate', material: 'materialName', receiver: 'ocrReceiver', judgment: 'ocrJudgment',
+    hardness: 'hardness', specificGravity: 'specificGravity', tensile: 'tensile', tear: 'tear',
+    elongation: 'elongation', rebound: 'rebound', compressionSet: 'compressionSet', shrinkage: 'shrinkage',
+    splitTear: 'ocrSplitTear', conditions: 'conditions', yellowing: 'ocrYellowing', abrasion: 'ocrAbrasion'
+  };
+  function ocrFieldLabel(field) {
+    var key = OCR_FIELD_LABEL[field.key];
+    return key ? t(key) : String(field.label || field.key || '—');
+  }
+  function ocrStatusText(field) {
+    if (field.status === 'confirmed') return t('ocrStatusConfirmed');
+    if (field.status === 'corrected') return t('ocrStatusCorrected');
+    if (field.status === 'pending' || field.status === 'review') return t('ocrStatusPending');
+    return t('ocrStatusOk');
+  }
+  function ocrValueText(field) {
+    var unit = field.unit ? ' ' + field.unit : '';
+    if (field.value != null && field.value !== '') {
+      return esc(typeof field.value === 'number' ? fmt(field.value) : String(field.value)) + (field.unit && String(field.value).indexOf(field.unit) < 0 ? esc(unit) : '');
+    }
+    var candidates = Array.isArray(field.candidates) ? field.candidates : [];
+    if (candidates.length) return esc('候选 ' + candidates.join(' / ') + unit);
+    return '<span class="muted">—</span>';
+  }
+  function detailOcrHtml(row) {
+    var ocr = row.ocr;
+    if (!ocr || !Array.isArray(ocr.fields)) return '';
+    var fields = ocr.fields;
+    var counts = ocr.counts || {};
+    var pending = fields.filter(function (f) { return f.status === 'pending' || f.status === 'review'; }).length;
+    var corrected = fields.filter(function (f) { return f.status === 'corrected'; }).length;
+    var confirmed = fields.filter(function (f) { return f.status === 'confirmed'; }).length;
+    var head = '<tr><th>' + esc(t('ocrField')) + '</th><th>' + esc(t('ocrRaw')) + '</th><th>' + esc(t('ocrValue')) + '</th>' +
+      '<th>' + esc(t('ocrConfidence')) + '</th><th>' + esc(t('ocrStatus')) + '</th></tr>';
+    var body = fields.map(function (field) {
+      var status = field.status || 'ok';
+      var confidence = Number.isFinite(Number(field.confidence)) ? (Math.round(Number(field.confidence) * 100) + '%') : '—';
+      return '<tr><td><b>' + esc(ocrFieldLabel(field)) + '</b></td>' +
+        '<td title="' + esc(field.raw || '') + '">' + esc(field.raw || '—') + '</td>' +
+        '<td>' + ocrValueText(field) + '</td>' +
+        '<td>' + esc(confidence) + '</td>' +
+        '<td><span class="e-status ' + esc(status) + '">' + esc(ocrStatusText(field)) + '</span></td></tr>';
+    }).join('');
+    var reviewStatus = ocr.reviewStatus === 'approved-for-static-preview'
+      ? t('ocrApproved') : String(ocr.reviewStatus || '—');
+    return '<section class="detail-box detail-ocr">' +
+      '<h3>' + esc(t('ocrEvidence')) + ' · ' + esc(reviewStatus) + '</h3>' +
+      '<div class="ocr-evidence">' +
+        '<div class="e-item"><span class="e-k">' + esc(t('ocrEngineLabel')) + '</span><span class="e-v">' + esc(String(ocr.engine || '—') + (ocr.model ? ' / ' + ocr.model : '')) + '</span></div>' +
+        '<div class="e-item"><span class="e-k">' + esc(t('ocrFieldsLabel')) + '</span><span class="e-v">' + fields.length + '</span></div>' +
+        '<div class="e-item"><span class="e-k">' + esc(t('ocrReviewLabel')) + '</span><span class="e-v">' + pending + '</span></div>' +
+        '<div class="e-item"><span class="e-k">' + esc(t('ocrFixConfirm')) + '</span><span class="e-v">' + corrected + ' / ' + confirmed + '</span></div>' +
+      '</div>' +
+      '<div class="ocr-field-wrap"><table class="ocr-field-table">' + head + '<tbody>' + body + '</tbody></table></div>' +
+      '<div class="detail-label">' + esc(t('ocrNote')) + '</div>' +
+    '</section>';
+  }
+
   function detailRowHtml(row) {
-    var resultText = row.result ? translateResult(row.result) : '';
-    var noteText = String(row.note || '');
+    var resultText = localizedField(row, 'result');
+    var noteText = localizedField(row, 'note');
     return '<tr class="detail-row" data-detail-for="' + esc(row.id) + '" hidden><td colspan="12">' +
       '<div class="detail-shell">' +
         '<div class="detail-head"><span>' + esc(t('detailTitle')) + '</span>' +
           '<span class="detail-badge">#' + esc(row.testNo || '—') + '</span>' +
-          '<span>' + esc(row.project || '—') + '</span>' +
-          '<span>' + esc(row.machine || '—') + '</span></div>' +
+          (row.ocr ? '<span class="ocr-pill">' + esc(t('ocrTag')) + '</span>' : '') +
+          (row.project ? '<span>' + esc(localizedField(row, 'project')) + '</span>' : '') +
+          (row.machine ? '<span>' + esc(row.machine) + '</span>' : '') + '</div>' +
         '<div class="detail-grid">' +
           '<section class="detail-box">' +
             '<h3>' + esc(t('detailResult')) + ' / ' + esc(t('detailNote')) + '</h3>' +
@@ -877,6 +994,7 @@
             '<h3>' + esc(t('detailMaterials')) + ' · ' + (Array.isArray(row.materials) ? row.materials.length : 0) + '</h3>' +
             detailMaterialsHtml(row) +
           '</section>' +
+          detailOcrHtml(row) +
         '</div>' +
       '</div></td></tr>';
   }
@@ -886,8 +1004,8 @@
       return [m.name, m.category, m.lot, m.note].join(' ');
     }).join(' ');
     var meas = measurementItems(row).map(function (item) { return String(item.value == null ? '' : item.value); }).join(' ');
-    return [row.testNo, row.date, row.machine, row.machineStatus, row.project, row.recipeName,
-      row.purpose, row.result, translateResult(row.result), row.note, row.receiver, row.trackingNo,
+    return [row.testNo, row.date, row.machine, row.machineStatus, row.project, localizedField(row, 'project'), row.recipeName,
+      row.purpose, row.result, localizedField(row, 'result'), localizedField(row, 'note'), row.receiver, localizedField(row, 'receiver'), row.trackingNo,
       row.workers, row.shipped, mats, meas].join(' ').toLowerCase();
   }
   function filteredRows() {
@@ -934,22 +1052,27 @@
     }
 
     $('tbody').innerHTML = rows.map(function (row) {
-      var resultText = row.result ? translateResult(row.result) : '';
-      var noteText = String(row.note || '');
+      var resultText = localizedField(row, 'result');
+      var noteText = localizedField(row, 'note');
+      var inputKg = row.inputKg == null || row.inputKg === '' ? '—' : fmt(row.inputKg) + ' kg';
       var sampleQty = row.sampleQty == null || row.sampleQty === '' ? '—' : fmt(row.sampleQty);
       var hours = row.machineHours == null || row.machineHours === '' ? '—' : fmt(row.machineHours) + ' h';
+      var projectText = localizedField(row, 'project');
+      var receiverText = localizedField(row, 'receiver');
       return '<tr class="main-row" data-id="' + esc(row.id) + '">' +
         '<td class="col-no"><span class="testno">' + esc(row.testNo || '—') + '</span>' +
+          (row.ocr ? '<span class="ocr-pill">' + esc(t('ocrTag')) + '</span>' : '') +
           '<button class="detail-toggle" type="button" data-detail-id="' + esc(row.id) + '" aria-expanded="false" aria-controls="detail-' + esc(row.id) + '">' + esc(t('detail')) + '</button></td>' +
         '<td>' + esc(row.date || '—') + '</td>' +
-        '<td><div class="project cell-clamp clamp-2" title="' + esc(row.project || '') + '">' + (row.project ? esc(row.project) : '<span class="muted">—</span>') + '</div></td>' +
-        '<td><span class="machine">' + esc(row.machine || '—') + '</span><span class="status ' + statusClass(row.machineStatus) + '">' + esc(statusLabel(row.machineStatus)) + '</span></td>' +
+        '<td><div class="project cell-clamp clamp-2" title="' + esc(projectText) + '">' + (projectText ? esc(projectText) : '<span class="muted">—</span>') + '</div></td>' +
+        '<td><span class="machine">' + (row.machine ? esc(row.machine) : '<span class="muted">—</span>') + '</span>' +
+          (row.machineStatus ? '<span class="status ' + statusClass(row.machineStatus) + '">' + esc(statusLabel(row.machineStatus)) + '</span>' : '') + '</td>' +
         '<td><div class="recipe cell-clamp clamp-2" title="' + esc(row.recipeName || '') + '">' + (row.recipeName ? esc(row.recipeName) : '<span class="muted">—</span>') + '</div></td>' +
-        '<td><span class="inputkg">' + esc(fmt(row.inputKg)) + ' kg</span></td>' +
+        '<td><span class="inputkg">' + esc(inputKg) + '</span></td>' +
         '<td><div class="purpose cell-clamp clamp-2">' + (row.purpose ? esc(translatePurpose(row.purpose)) : '<span class="muted">—</span>') + '</div></td>' +
         '<td class="result"><div class="cell-clamp" title="' + esc(resultText) + '">' + (resultText ? esc(resultText) : '<span class="muted">—</span>') + '</div></td>' +
         '<td><span class="field-main">' + esc(sampleQty) + '</span><span class="group-sub">' + esc(translateShipped(row.shipped)) + '</span></td>' +
-        '<td><span class="field-main">' + esc(row.receiver || '—') + '</span><span class="group-sub">' + esc(row.trackingNo || '—') + '</span></td>' +
+        '<td><span class="field-main">' + esc(receiverText || '—') + '</span><span class="group-sub">' + esc(row.trackingNo || '—') + '</span></td>' +
         '<td><span class="field-main">' + esc(hours) + '</span><span class="group-sub">' + esc(row.workers || '—') + '</span></td>' +
         '<td><div class="cell-clamp note clamp-2" title="' + esc(noteText) + '">' + (noteText ? esc(noteText) : '<span class="muted">—</span>') + '</div></td>' +
       '</tr>' + detailRowHtml(row);
