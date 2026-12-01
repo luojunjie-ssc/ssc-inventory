@@ -496,6 +496,7 @@
     gate.classList.add('off');
   }
   try {
+    if (sessionStorage.getItem('sscHomeAccess') === '1') { grant(); return; }
     if (localStorage.getItem(KEY) === '1') { grant(); return; }
   } catch (e) {}
 
