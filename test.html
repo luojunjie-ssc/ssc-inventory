@@ -255,6 +255,13 @@
     font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
   }
   .home-back:hover { color: var(--navy); border-color: #b9cdf1; background: #f7faff; }
+  .export-link {
+    display: inline-flex; align-items: center; height: 30px; padding: 0 11px;
+    border: 1px solid #cfdaea; border-radius: 9px; background: #fff; color: var(--navy);
+    font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  }
+  .export-link:hover { border-color: #9fb8e2; background: #f7faff; }
+  .export-link.primary { border-color: var(--navy); background: var(--navy); color: #fff; }
   .static-gate {
     position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 22px;
     background: rgba(243, 247, 253, .76); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
@@ -324,6 +331,8 @@
           <button class="lang-btn" type="button" data-lang="en">English</button>
           <button class="lang-btn" type="button" data-lang="ko">한국어</button>
         </div>
+        <a class="export-link primary" id="staticExportXlsx" href="test-records.xlsx" download="test-records.xlsx" data-i18n="exportXlsx">导出 Excel</a>
+        <a class="export-link" id="staticExportPdf" href="test-records-zh.pdf" download="test-records-zh.pdf" data-i18n="exportPdf">导出 PDF</a>
         <button class="refresh" id="refreshBtn" type="button" data-i18n="refresh">刷新数据</button>
       </div>
     </div>
@@ -524,7 +533,7 @@
     zh: {
       title: '研发测试记录', source: '数据来源 · 研发测试记录', readonly: '只读',
       static: '静态快照', backHome: '← 首页',
-      refresh: '刷新数据', search: '搜索', searchPlaceholder: '编号、项目名称、配方、结果、材料…',
+      refresh: '刷新数据', exportXlsx: '导出 Excel', exportPdf: '导出 PDF', search: '搜索', searchPlaceholder: '编号、项目名称、配方、结果、材料…',
       machine: '机台', allMachines: '全部机台', dateFrom: '开始日期', dateTo: '结束日期', clear: '清空筛选',
       colTestNo: '编号', colDate: '日期', colProject: '项目名称', colMachine: '机台', colRecipe: '配方',
       colInput: '投入量', colMaterials: '所用材料', colMeasure: '测量数据', colResult: '结果摘要',
@@ -539,7 +548,7 @@
     en: {
       title: 'R&D Test Records', source: 'Source · R&D Test Records', readonly: 'Read-only',
       static: 'Static snapshot', backHome: '← Home',
-      refresh: 'Refresh', search: 'Search', searchPlaceholder: 'No, project, recipe, result, material…',
+      refresh: 'Refresh', exportXlsx: 'Export Excel', exportPdf: 'Export PDF', search: 'Search', searchPlaceholder: 'No, project, recipe, result, material…',
       machine: 'Machine', allMachines: 'All machines', dateFrom: 'Start date', dateTo: 'End date', clear: 'Clear filters',
       colTestNo: 'No.', colDate: 'Date', colProject: 'Project', colMachine: 'Machine', colRecipe: 'Recipe',
       colInput: 'Input', colMaterials: 'Materials', colMeasure: 'Measurements', colResult: 'Result',
@@ -554,7 +563,7 @@
     ko: {
       title: 'R&D 테스트 기록', source: '데이터 출처 · R&D 테스트 기록', readonly: '읽기 전용',
       static: '정적 스냅샷', backHome: '← 홈',
-      refresh: '새로고침', search: '검색', searchPlaceholder: '번호, 프로젝트명, 레시피, 결과, 재료…',
+      refresh: '새로고침', exportXlsx: 'Excel 내보내기', exportPdf: 'PDF 내보내기', search: '검색', searchPlaceholder: '번호, 프로젝트명, 레시피, 결과, 재료…',
       machine: '설비', allMachines: '전체 설비', dateFrom: '시작일', dateTo: '종료일', clear: '필터 초기화',
       colTestNo: '번호', colDate: '날짜', colProject: '프로젝트명', colMachine: '설비', colRecipe: '레시피',
       colInput: '투입량', colMaterials: '사용 재료', colMeasure: '측정 데이터', colResult: '결과 요약',
@@ -745,6 +754,16 @@
     $('updatedTag').textContent = t('dataUpdate') + ' · ' + (meta.dataUpdatedAt ? fmtTime(meta.dataUpdatedAt) : '—');
   }
 
+  function updateExportLinks() {
+    var xlsx = $('staticExportXlsx');
+    var pdf = $('staticExportPdf');
+    if (xlsx) xlsx.href = 'test-records.xlsx';
+    if (pdf) {
+      pdf.href = 'test-records-' + LANG + '.pdf';
+      pdf.setAttribute('download', 'test-records-' + LANG + '.pdf');
+    }
+  }
+
   function setLanguage(lang) {
     if (!I18N[lang]) lang = 'zh';
     LANG = lang;
@@ -755,6 +774,7 @@
     if (homeLink) homeLink.href = 'index.html?lang=' + lang;
     renderMachineOptions();
     setSyncMeta(LAST_META);
+    updateExportLinks();
     render();
   }
 
@@ -845,6 +865,7 @@
   applyStaticI18n();
   var initialHomeLink = document.querySelector('.home-back');
   if (initialHomeLink) initialHomeLink.href = 'index.html?lang=' + LANG;
+  updateExportLinks();
   load();
 })();
 </script>
