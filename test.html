@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研发测试记录</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #6b778c;
+    --line: #e6ebf2;
+    --navy: #1e3a6e;
+    --blue: #2f6fed;
+    --green: #0f9f6e;
+    --soft: #f8fafc;
+    --amber: #8a4d00;
+    --shadow: 0 18px 50px rgba(23, 32, 51, .10);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 28px 0 36px;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 500px at 8% -10%, #dce8ff 0, transparent 60%),
+      radial-gradient(700px 500px at 100% 0, #e8f8f1 0, transparent 55%),
+      var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+  }
+
+  .table-card {
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #f0f3f8;
+    flex-wrap: wrap;
+  }
+
+  .meta-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lang-switch {
+    display: inline-flex; align-items: center; padding: 2px;
+    border: 1px solid #dce3ed; border-radius: 999px; background: #fff;
+  }
+  .lang-btn {
+    height: 26px; padding: 0 9px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted); font: inherit; font-size: 11px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .lang-btn:hover { color: var(--navy); }
+  .lang-btn.on { background: var(--navy); color: #fff; font-weight: 700; }
+
+  .tags { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #657287;
+    font-size: 11.5px;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .tag.source { color: #087454; border-color: #cfe3da; background: #effaf5; }
+  .tag.source .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .tag.readonly { color: #5d6b80; }
+  .tag.sync { color: #245aa8; border-color: #d4e0f6; background: #f2f7ff; }
+  .tag.data { color: #6b5b38; border-color: #e9ddc6; background: #fffaf1; }
+  .tag.count { color: var(--navy); border-color: #d4dfef; background: #f5f8fd; font-weight: 700; }
+
+  .refresh {
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid #cfdaea;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .refresh:hover:not(:disabled) { border-color: #9fb8e2; background: #f7faff; }
+  .refresh:disabled { opacity: .5; cursor: wait; }
+
+  .filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #edf1f6;
+    flex-wrap: wrap;
+    background: #fbfdff;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.grow { flex: 1 1 280px; min-width: 220px; }
+  .field label { color: #78859a; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; }
+  .input, select {
+    height: 34px;
+    width: 100%;
+    padding: 0 10px;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+    outline: 0;
+  }
+  .input:focus, select:focus { border-color: #9dbdf7; box-shadow: 0 0 0 3px rgba(47,111,237,.10); }
+  .filter-date { width: 142px; }
+  select { cursor: pointer; }
+  .btn {
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid #cfdaea;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #f7faff; border-color: #b9cdf1; }
+
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    min-width: 1080px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  caption {
+    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .col-no { width: 62px; padding-right: 8px !important; }
+  .col-project { width: 108px; }
+  thead th {
+    padding: 12px 16px;
+    background: #fafcff;
+    border-bottom: 1px solid var(--line);
+    color: #607086;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 14px 16px;
+    border-top: 1px solid #edf1f6;
+    color: #26334d;
+    font-size: 13px;
+    line-height: 1.55;
+    vertical-align: top;
+  }
+  tbody tr:first-child td { border-top: 0; }
+  tbody tr:hover td { background: #f8fbff; }
+
+  .testno { display: block; color: var(--blue); font-size: 15px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+  .project { color: var(--navy); font-size: 12.5px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+  .machine { display: block; color: var(--navy); font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+
+  .status {
+    display: inline-flex; align-items: center; margin-top: 5px; padding: 3px 8px;
+    border: 1px solid #dce3ed; border-radius: 999px; background: #f1f4f8;
+    color: #5d6b80; font-size: 10.5px; font-weight: 700; line-height: 1.3;
+  }
+  .status.run { background: #effaf5; border-color: #cfe3da; color: #087454; }
+  .status.maint { background: #fff2df; border-color: #f0d9b5; color: #8a4d00; }
+  .status.bad { background: #fdecef; border-color: #f2c9cf; color: #a52b39; }
+  .status.rest { background: #f1f4f8; border-color: #dce3ed; color: #5d6b80; }
+
+  .recipe { display: block; color: var(--ink); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .inputkg { color: var(--navy); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .materials { color: #506078; font-size: 12.5px; line-height: 1.75; }
+  .materials .qty { color: var(--navy); font-weight: 600; }
+  .measure { color: #506078; font-size: 12px; line-height: 1.75; }
+  .measure b { color: var(--navy); font-weight: 700; }
+  .result { color: #506078; font-size: 12.5px; line-height: 1.7; }
+  .muted { color: #9aa5b5; }
+
+  .empty { padding: 38px 18px 42px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.8; }
+  .empty b { display: block; color: var(--navy); font-size: 14px; margin-bottom: 4px; }
+
+  .pager {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px 14px; border-top: 1px solid #edf1f6; background: #fcfdff; flex-wrap: wrap;
+  }
+  .pager-info { color: var(--muted); font-size: 11.5px; }
+  .pager-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pager-btn, .pager-num, .pager-size {
+    height: 28px; border: 1px solid #dce3ed; border-radius: 6px;
+    background: #fff; color: var(--muted); font: inherit; font-size: 11.5px;
+    padding: 0 9px; cursor: pointer;
+  }
+  .pager-btn:hover:not(:disabled), .pager-num:hover, .pager-size:hover { color: var(--navy); border-color: #b9cdf1; }
+  .pager-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .pager-numbers { display: flex; gap: 4px; }
+  .pager-num { min-width: 28px; padding: 0 6px; }
+  .pager-num.on { color: var(--blue); border-color: #b9cdf1; background: #edf3ff; font-weight: 700; }
+  .pager-size { padding: 0 7px; width: auto; min-width: 94px; }
+  .pager-size option { background: #fff; color: var(--ink); }
+
+  @media (max-width: 760px) {
+    body { padding: 12px 0 20px; }
+    .page { width: calc(100% - 20px); }
+    .table-card { border-radius: 16px; }
+    .meta-bar, .filters { padding-left: 12px; padding-right: 12px; }
+    .field.grow { flex-basis: 100%; }
+    .filter-date { width: 100%; }
+    .field { flex: 1 1 140px; }
+    thead th, tbody td { padding: 10px 11px; }
+    .pager { padding: 10px 12px 12px; }
+  }
+
+  /* ===== 静态发布版：首页返回、访问密码门 ===== */
+  body.gated { overflow: hidden; }
+  body.gated .page { filter: blur(7px); transform: scale(.992); pointer-events: none; user-select: none; }
+  .home-back {
+    display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px;
+    border: 1px solid #dce3ed; border-radius: 9px; background: #fff; color: #5b6c83;
+    font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  }
+  .home-back:hover { color: var(--navy); border-color: #b9cdf1; background: #f7faff; }
+  .static-gate {
+    position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 22px;
+    background: rgba(243, 247, 253, .76); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+  }
+  .static-gate.off { display: none; }
+  .gate-card {
+    width: min(420px, 100%); padding: 30px 28px 24px; border: 1px solid #dfe7f2;
+    border-radius: 20px; background: #fff; box-shadow: 0 24px 70px rgba(23, 32, 51, .16);
+  }
+  .gate-kicker { color: #8290a5; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+  .gate-title { margin: 8px 0 0; color: var(--navy); font-size: 25px; line-height: 1.25; letter-spacing: -.03em; }
+  .gate-sub { margin: 10px 0 0; color: #6c7a90; font-size: 12.5px; line-height: 1.75; }
+  .gate-label { display: block; margin: 22px 0 7px; color: #64748b; font-size: 11.5px; font-weight: 700; }
+  .gate-input {
+    width: 100%; height: 44px; padding: 0 13px; border: 1px solid #cfdae9; border-radius: 11px;
+    background: #fbfdff; color: var(--ink); font: inherit; font-size: 14px; outline: none;
+  }
+  .gate-input:focus { border-color: #8fb4f4; box-shadow: 0 0 0 4px rgba(47, 111, 237, .12); background: #fff; }
+  .gate-btn {
+    width: 100%; height: 44px; margin-top: 12px; border: 0; border-radius: 11px;
+    background: var(--navy); color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .gate-btn:hover { background: #18325f; }
+  .gate-btn:disabled { opacity: .6; cursor: not-allowed; }
+  .gate-msg { min-height: 18px; margin: 10px 0 0; color: #a52b39; font-size: 11.5px; line-height: 1.5; }
+  .gate-msg.ok { color: #087454; }
+  .gate-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #edf1f6; color: #8b98aa; font-size: 11px; }
+  .gate-foot a { color: #5b6c83; text-decoration: none; font-weight: 700; }
+  .gate-foot a:hover { color: var(--navy); }
+  @media (max-width: 520px) {
+    .gate-card { padding: 24px 20px 20px; border-radius: 17px; }
+    .gate-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body class="gated">
+
+<div class="static-gate" id="staticGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <div class="gate-kicker">R&amp;D TESTS · ACCESS</div>
+    <h2 class="gate-title" id="gateTitle">需要访问密码</h2>
+    <p class="gate-sub" id="gateSub">请输入访问密码后查看研发测试记录。验证通过后，此浏览器会记住本次验证，下次直接进入；清除浏览器缓存后需重新输入密码。</p>
+    <form id="gateForm">
+      <label class="gate-label" id="gateLabel" for="gatePassword">访问密码</label>
+      <input class="gate-input" id="gatePassword" type="password" autocomplete="current-password" placeholder="请输入访问密码">
+      <button class="gate-btn" id="gateBtn" type="submit">进入测试项目</button>
+      <p class="gate-msg" id="gateMsg"></p>
+    </form>
+    <div class="gate-foot"><span id="gateFoot">只读页面 · 不修改数据</span><a id="gateHome" href="index.html?lang=zh">← 返回首页</a></div>
+  </div>
+</div>
+
+<main class="page">
+  <section class="table-card" aria-label="研发测试记录">
+    <div class="meta-bar">
+      <div class="tags">
+        <span class="tag source"><span class="dot"></span><span data-i18n="source">数据来源 · 研发测试记录</span></span>
+        <span class="tag readonly" data-i18n="readonly">只读</span><span class="tag static" data-i18n="static">静态快照</span>
+        <span class="tag sync" id="syncTag">同步时间 · 正在同步…</span>
+        <span class="tag data" id="updatedTag">数据更新 · —</span>
+        <span class="tag count" id="countTag">共 0 条</span>
+      </div>
+      <div class="meta-actions">
+        <a class="home-back" href="index.html?lang=zh" data-i18n="backHome">← 首页</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn on" type="button" data-lang="zh">中文</button>
+          <button class="lang-btn" type="button" data-lang="en">English</button>
+          <button class="lang-btn" type="button" data-lang="ko">한국어</button>
+        </div>
+        <button class="refresh" id="refreshBtn" type="button" data-i18n="refresh">刷新数据</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="field grow">
+        <label for="kw" data-i18n="search">搜索</label>
+        <input class="input" id="kw" data-i18n-placeholder="searchPlaceholder" placeholder="编号、项目名称、配方、结果、材料…">
+      </div>
+      <div class="field">
+        <label for="machineFilter" data-i18n="machine">机台</label>
+        <select id="machineFilter"><option value="" data-i18n="allMachines">全部机台</option></select>
+      </div>
+      <div class="field">
+        <label for="dateFrom" data-i18n="dateFrom">开始日期</label>
+        <input class="input filter-date" id="dateFrom" type="date">
+      </div>
+      <div class="field">
+        <label for="dateTo" data-i18n="dateTo">结束日期</label>
+        <input class="input filter-date" id="dateTo" type="date">
+      </div>
+      <button class="btn" id="clearFilter" type="button" data-i18n="clear">清空筛选</button>
+    </div>
+
+    <div class="table-scroll">
+      <table id="previewTable">
+        <caption>研发测试记录 · 只读预览</caption>
+        <colgroup>
+          <col style="width:6%">
+          <col style="width:8.5%">
+          <col style="width:10%">
+          <col style="width:9%">
+          <col style="width:17%">
+          <col style="width:7%">
+          <col style="width:16%">
+          <col style="width:12%">
+          <col style="width:14.5%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col" class="col-no" data-i18n="colTestNo">编号</th>
+            <th scope="col" data-i18n="colDate">日期</th>
+            <th scope="col" class="col-project" data-i18n="colProject">项目名称</th>
+            <th scope="col" data-i18n="colMachine">机台</th>
+            <th scope="col" data-i18n="colRecipe">配方</th>
+            <th scope="col" data-i18n="colInput">投入量</th>
+            <th scope="col" data-i18n="colMaterials">所用材料</th>
+            <th scope="col" data-i18n="colMeasure">测量数据</th>
+            <th scope="col" data-i18n="colResult">结果摘要</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="empty" id="empty" hidden>
+      <b id="emptyTitle">暂无研发测试记录</b>
+      <span id="emptyDesc">保存测试记录后，这里会自动显示。</span>
+    </div>
+
+    <div class="pager" id="pager" hidden>
+      <div class="pager-info" id="pageInfo">第 1 / 1 页 · 共 0 条</div>
+      <div class="pager-controls">
+        <button class="pager-btn" id="pagePrev" type="button" data-i18n="prev">上一页</button>
+        <div class="pager-numbers" id="pageNumbers"></div>
+        <button class="pager-btn" id="pageNext" type="button" data-i18n="next">下一页</button>
+        <select class="pager-size" id="pageSize" aria-label="每页条数">
+          <option value="10" data-i18n="pageSize10">10 条/页</option>
+          <option value="20" data-i18n="pageSize20">20 条/页</option>
+          <option value="50" data-i18n="pageSize50">50 条/页</option>
+        </select>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'rdTestsStaticAccess';
+  var gate = document.getElementById('staticGate');
+  if (!gate) return;
+  var form = document.getElementById('gateForm');
+  var input = document.getElementById('gatePassword');
+  var button = document.getElementById('gateBtn');
+  var msg = document.getElementById('gateMsg');
+  var title = document.getElementById('gateTitle');
+  var sub = document.getElementById('gateSub');
+  var label = document.getElementById('gateLabel');
+  var foot = document.getElementById('gateFoot');
+  var homeLink = document.getElementById('gateHome');
+
+  var GATE_I18N = {
+    zh: {
+      title: '需要访问密码',
+      sub: '请输入访问密码后查看研发测试记录。验证通过后，此浏览器会记住本次验证，下次直接进入；清除浏览器缓存后需重新输入密码。',
+      label: '访问密码',
+      placeholder: '请输入访问密码',
+      button: '进入测试项目',
+      empty: '请输入访问密码',
+      wrong: '密码不对，请重试',
+      ok: '验证通过，正在进入…',
+      foot: '只读页面 · 不修改数据',
+      home: '← 返回首页'
+    },
+    en: {
+      title: 'Access password required',
+      sub: 'Enter the access password to view R&D test records. Once verified, this browser will remember it and open directly next time; enter it again after clearing browser cache.',
+      label: 'Access password',
+      placeholder: 'Enter access password',
+      button: 'Enter test project',
+      empty: 'Enter the access password',
+      wrong: 'Incorrect password, try again',
+      ok: 'Verified, entering…',
+      foot: 'Read-only page · no data changes',
+      home: '← Back to home'
+    },
+    ko: {
+      title: '접근 비밀번호 필요',
+      sub: 'R&D 테스트 기록을 보려면 접근 비밀번호를 입력하세요. 인증 후 이 브라우저에 기억되며, 다음부터 바로 들어갑니다. 브라우저 캐시를 지우면 다시 입력해야 합니다.',
+      label: '접근 비밀번호',
+      placeholder: '접근 비밀번호 입력',
+      button: '테스트 프로젝트 열기',
+      empty: '접근 비밀번호를 입력하세요',
+      wrong: '비밀번호가 틀립니다. 다시 시도하세요',
+      ok: '확인되었습니다. 입장 중…',
+      foot: '읽기 전용 · 데이터 미변경',
+      home: '← 홈으로'
+    }
+  };
+  var gateLang = 'zh';
+  try {
+    var queryLang = new URLSearchParams(location.search).get('lang');
+    var savedLang = localStorage.getItem('rdPreviewLang') || localStorage.getItem('sscLang');
+    if (queryLang && GATE_I18N[queryLang]) gateLang = queryLang;
+    else if (savedLang && GATE_I18N[savedLang]) gateLang = savedLang;
+  } catch (e) {}
+  var copy = GATE_I18N[gateLang];
+  document.documentElement.lang = gateLang === 'zh' ? 'zh-CN' : gateLang;
+  title.textContent = copy.title;
+  sub.textContent = copy.sub;
+  label.textContent = copy.label;
+  input.setAttribute('placeholder', copy.placeholder);
+  button.textContent = copy.button;
+  foot.textContent = copy.foot;
+  homeLink.textContent = copy.home;
+  homeLink.href = 'index.html?lang=' + gateLang;
+
+  function hash(text) {
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+  function grant() {
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    document.body.classList.remove('gated');
+    gate.classList.add('off');
+  }
+  try {
+    if (localStorage.getItem(KEY) === '1') { grant(); return; }
+  } catch (e) {}
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var value = input.value;
+    if (!value) { msg.textContent = copy.empty; input.focus(); return; }
+    if (hash(value) !== 'b4d26e6a') {
+      msg.textContent = copy.wrong;
+      input.select();
+      return;
+    }
+    msg.className = 'gate-msg ok';
+    msg.textContent = copy.ok;
+    button.disabled = true;
+    setTimeout(grant, 180);
+  });
+})();
+</script>
+<script>window.RD_STATIC_DATA = {"syncedAt":"2026-12-01T07:24:43.604Z","dataUpdatedAt":"2026-12-01T06:55:04.667Z","total":2,"list":[{"id":"rt_mx4ce37d28gl5","testNo":"2","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-2","recipeName":"9631/CTCMB005     100/10","inputKg":15,"result":"1.发泡正常 2.内部有大气泡，边墙有小气泡","createdAt":1796108104633,"materials":[{"name":"9631","qty":15,"unit":"kg","role":"base"},{"name":"CTC MB 005","qty":1.5,"unit":"kg","role":"aux"}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"rebound":null}},{"id":"rt_mx48mwi5zrxkh","testNo":"1","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-1","recipeName":"9631/CTC TPU 007/CTC WHITE/","inputKg":18,"result":"1.内部大气泡 2.短射","createdAt":1796101797389,"materials":[{"name":"9631","qty":18,"unit":"kg","role":"base"},{"name":"CTC TPU 007","qty":1.8,"unit":"kg","role":"aux"},{"name":"WHITEM/B","qty":0.36,"unit":"kg","role":"aux"}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"rebound":null}}]};</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = [];
+  var MACHINES = [];
+  var PAGE_SIZE = 10;
+  var currentPage = 1;
+  var loading = false;
+  var LAST_META = {};
+  var LANG = 'zh';
+
+  var I18N = {
+    zh: {
+      title: '研发测试记录', source: '数据来源 · 研发测试记录', readonly: '只读',
+      static: '静态快照', backHome: '← 首页',
+      refresh: '刷新数据', search: '搜索', searchPlaceholder: '编号、项目名称、配方、结果、材料…',
+      machine: '机台', allMachines: '全部机台', dateFrom: '开始日期', dateTo: '结束日期', clear: '清空筛选',
+      colTestNo: '编号', colDate: '日期', colProject: '项目名称', colMachine: '机台', colRecipe: '配方',
+      colInput: '投入量', colMaterials: '所用材料', colMeasure: '测量数据', colResult: '结果摘要',
+      pageInfo: '第 {page} / {pages} 页 · 筛选 {total} 条 / 共 {all} 条',
+      prev: '上一页', next: '下一页', pageSize10: '10 条/页', pageSize20: '20 条/页', pageSize50: '50 条/页',
+      emptyTitle: '暂无研发测试记录', emptyDesc: '保存测试记录后，这里会自动显示。',
+      emptyFilterTitle: '没有符合筛选条件的记录', emptyFilterDesc: '请调整搜索、机台或日期范围。',
+      syncTime: '同步时间', dataUpdate: '数据更新', count: '共 {n} 条', countOne: '共 1 条', syncing: '正在同步…', syncFail: '同步失败',
+      hardness: '硬度', specificGravity: '比重', tensile: '拉伸', tear: '撕裂', rebound: '回弹',
+      statusRun: '运行中', statusMaint: '维护中', statusBad: '故障', statusRest: '休息'
+    },
+    en: {
+      title: 'R&D Test Records', source: 'Source · R&D Test Records', readonly: 'Read-only',
+      static: 'Static snapshot', backHome: '← Home',
+      refresh: 'Refresh', search: 'Search', searchPlaceholder: 'No, project, recipe, result, material…',
+      machine: 'Machine', allMachines: 'All machines', dateFrom: 'Start date', dateTo: 'End date', clear: 'Clear filters',
+      colTestNo: 'No.', colDate: 'Date', colProject: 'Project', colMachine: 'Machine', colRecipe: 'Recipe',
+      colInput: 'Input', colMaterials: 'Materials', colMeasure: 'Measurements', colResult: 'Result',
+      pageInfo: 'Page {page} / {pages} · {total} filtered / {all} total',
+      prev: 'Prev', next: 'Next', pageSize10: '10 / page', pageSize20: '20 / page', pageSize50: '50 / page',
+      emptyTitle: 'No R&D test records', emptyDesc: 'Records will appear here after saved.',
+      emptyFilterTitle: 'No matching records', emptyFilterDesc: 'Adjust search, machine or date range.',
+      syncTime: 'Synced', dataUpdate: 'Updated', count: '{n} records', countOne: '1 record', syncing: 'Syncing…', syncFail: 'Sync failed',
+      hardness: 'Hardness', specificGravity: 'S.G.', tensile: 'Tensile', tear: 'Tear', rebound: 'Rebound',
+      statusRun: 'Running', statusMaint: 'Maintenance', statusBad: 'Fault', statusRest: 'Rest'
+    },
+    ko: {
+      title: 'R&D 테스트 기록', source: '데이터 출처 · R&D 테스트 기록', readonly: '읽기 전용',
+      static: '정적 스냅샷', backHome: '← 홈',
+      refresh: '새로고침', search: '검색', searchPlaceholder: '번호, 프로젝트명, 레시피, 결과, 재료…',
+      machine: '설비', allMachines: '전체 설비', dateFrom: '시작일', dateTo: '종료일', clear: '필터 초기화',
+      colTestNo: '번호', colDate: '날짜', colProject: '프로젝트명', colMachine: '설비', colRecipe: '레시피',
+      colInput: '투입량', colMaterials: '사용 재료', colMeasure: '측정 데이터', colResult: '결과 요약',
+      pageInfo: '페이지 {page} / {pages} · 필터 {total}건 / 전체 {all}건',
+      prev: '이전', next: '다음', pageSize10: '10건/페이지', pageSize20: '20건/페이지', pageSize50: '50건/페이지',
+      emptyTitle: 'R&D 테스트 기록 없음', emptyDesc: '기록 저장 후 여기에 표시됩니다.',
+      emptyFilterTitle: '필터 조건에 맞는 기록 없음', emptyFilterDesc: '검색, 설비 또는 날짜 범위를 조정하세요.',
+      syncTime: '동기화 시간', dataUpdate: '데이터 업데이트', count: '총 {n}건', countOne: '총 1건', syncing: '동기화 중…', syncFail: '동기화 실패',
+      hardness: '경도', specificGravity: '비중', tensile: '인장', tear: '인열', rebound: '반발',
+      statusRun: '가동 중', statusMaint: '정비 중', statusBad: '고장', statusRest: '휴식'
+    }
+  };
+  var RESULT_I18N = {
+    '发泡良好': { en: 'Foaming good', ko: '발포 양호' },
+    '合格': { en: 'Pass', ko: '합격' },
+    '不合格': { en: 'Fail', ko: '불합격' }
+  };
+
+  function t(key, vars) {
+    var dict = I18N[LANG] || I18N.zh;
+    var text = dict[key] != null ? dict[key] : (I18N.zh[key] != null ? I18N.zh[key] : key);
+    return String(text).replace(/\{(\w+)\}/g, function (m, k) {
+      return vars && vars[k] != null ? String(vars[k]) : m;
+    });
+  }
+  function translateResult(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (LANG === 'zh') return s;
+    var hit = RESULT_I18N[s];
+    return hit && hit[LANG] ? hit[LANG] : s;
+  }
+  function statusLabel(s) {
+    s = String(s || '').trim();
+    if (!s) return '—';
+    if (s.indexOf('运行') >= 0) return t('statusRun');
+    if (s.indexOf('维护') >= 0) return t('statusMaint');
+    if (s.indexOf('故障') >= 0 || s.indexOf('停') >= 0) return t('statusBad');
+    return t('statusRest');
+  }
+  function applyStaticI18n() {
+    document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : LANG;
+    document.title = t('title');
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    document.querySelectorAll('.lang-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-lang') === LANG);
+    });
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmt(n) {
+    var x = Number(n);
+    if (!isFinite(x)) return '0';
+    return String(Math.round(x * 1000) / 1000);
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function fmtTime(v) {
+    if (!v) return '—';
+    var d = new Date(v);
+    if (!isFinite(d.getTime())) return String(v);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  function statusClass(s) {
+    s = String(s || '');
+    if (s.indexOf('运行') >= 0) return 'run';
+    if (s.indexOf('维护') >= 0) return 'maint';
+    if (s.indexOf('故障') >= 0 || s.indexOf('停') >= 0) return 'bad';
+    return 'rest';
+  }
+  function measHtml(row) {
+    var m = row.measurements || {};
+    var lines = [];
+    var a = [];
+    if (m.hardness != null) a.push('<b>' + t('hardness') + '</b> ' + esc(fmt(m.hardness)));
+    if (m.specificGravity != null) a.push('<b>' + t('specificGravity') + '</b> ' + esc(fmt(m.specificGravity)));
+    if (a.length) lines.push(a.join(' · '));
+    a = [];
+    if (m.tensile != null) a.push('<b>' + t('tensile') + '</b> ' + esc(fmt(m.tensile)) + ' MPa');
+    if (m.tear != null) a.push('<b>' + t('tear') + '</b> ' + esc(fmt(m.tear)) + ' N/mm');
+    if (a.length) lines.push(a.join(' · '));
+    if (m.rebound != null) lines.push('<b>' + t('rebound') + '</b> ' + esc(fmt(m.rebound)) + '%');
+    return lines.length ? lines.join('<br>') : '<span class="muted">—</span>';
+  }
+  function matsHtml(t) {
+    var mats = Array.isArray(t.materials) ? t.materials : [];
+    if (!mats.length) return '<span class="muted">—</span>';
+    return mats.map(function (m) {
+      return esc(m.name || '未知材料') + ' <span class="qty">' + esc(fmt(m.qty)) + ' ' + esc(m.unit || 'kg') + '</span>';
+    }).join('<br>');
+  }
+  function hayOf(row) {
+    var mats = (Array.isArray(row.materials) ? row.materials : []).map(function (m) { return m.name || ''; }).join(' ');
+    return [row.testNo, row.date, row.machine, row.machineStatus, row.project, row.recipeName, row.result, translateResult(row.result), mats]
+      .join(' ').toLowerCase();
+  }
+  function filteredRows() {
+    var kw = String($('kw').value || '').trim().toLowerCase();
+    var machine = $('machineFilter').value;
+    var from = $('dateFrom').value;
+    var to = $('dateTo').value;
+    return DATA.filter(function (t) {
+      if (machine && t.machine !== machine) return false;
+      if (from && String(t.date || '') < from) return false;
+      if (to && String(t.date || '') > to) return false;
+      return !kw || hayOf(t).indexOf(kw) >= 0;
+    });
+  }
+
+  function renderMachineOptions() {
+    var selected = $('machineFilter').value;
+    var names = [];
+    DATA.forEach(function (t) {
+      if (t.machine && names.indexOf(t.machine) < 0) names.push(t.machine);
+    });
+    names.sort();
+    $('machineFilter').innerHTML = '<option value="">' + esc(t('allMachines')) + '</option>' +
+      names.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
+    if (selected && names.indexOf(selected) >= 0) $('machineFilter').value = selected;
+  }
+
+  function render() {
+    var all = filteredRows();
+    var total = all.length;
+    var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > pages) currentPage = pages;
+    if (currentPage < 1) currentPage = 1;
+    var start = (currentPage - 1) * PAGE_SIZE;
+    var rows = all.slice(start, start + PAGE_SIZE);
+
+    $('countTag').textContent = t(DATA.length === 1 ? 'countOne' : 'count', { n: DATA.length });
+    $('previewTable').hidden = total === 0;
+    $('pager').hidden = total === 0;
+    $('empty').hidden = total > 0;
+    if (total === 0) {
+      $('emptyTitle').textContent = DATA.length ? t('emptyFilterTitle') : t('emptyTitle');
+      $('emptyDesc').textContent = DATA.length ? t('emptyFilterDesc') : t('emptyDesc');
+    }
+
+    $('tbody').innerHTML = rows.map(function (row) {
+      return '<tr>' +
+        '<td class="col-no"><span class="testno">' + esc(row.testNo || '—') + '</span></td>' +
+        '<td>' + esc(row.date || '—') + '</td>' +
+        '<td class="project">' + (row.project ? esc(row.project) : '<span class="muted">—</span>') + '</td>' +
+        '<td><span class="machine">' + esc(row.machine || '—') + '</span><span class="status ' + statusClass(row.machineStatus) + '">' + esc(statusLabel(row.machineStatus)) + '</span></td>' +
+        '<td><span class="recipe">' + (row.recipeName ? esc(row.recipeName) : '<span class="muted">—</span>') + '</span></td>' +
+        '<td><span class="inputkg">' + esc(fmt(row.inputKg)) + ' kg</span></td>' +
+        '<td class="materials">' + matsHtml(row) + '</td>' +
+        '<td class="measure">' + measHtml(row) + '</td>' +
+        '<td class="result">' + (row.result ? esc(translateResult(row.result)) : '<span class="muted">—</span>') + '</td>' +
+      '</tr>';
+    }).join('');
+
+    $('pageInfo').textContent = t('pageInfo', {
+      page: currentPage, pages: pages, total: total, all: DATA.length
+    });
+    $('pagePrev').disabled = currentPage <= 1;
+    $('pageNext').disabled = currentPage >= pages;
+
+    var pageBtns = [];
+    var first = Math.max(1, currentPage - 2);
+    var last = Math.min(pages, first + 4);
+    first = Math.max(1, last - 4);
+    if (first > 1) pageBtns.push('<button class="pager-num" data-page="1">1</button>');
+    if (first > 2) pageBtns.push('<span class="pager-info">…</span>');
+    for (var i = first; i <= last; i++) {
+      pageBtns.push('<button class="pager-num' + (i === currentPage ? ' on' : '') + '" data-page="' + i + '">' + i + '</button>');
+    }
+    if (last < pages - 1) pageBtns.push('<span class="pager-info">…</span>');
+    if (last < pages) pageBtns.push('<button class="pager-num" data-page="' + pages + '">' + pages + '</button>');
+    $('pageNumbers').innerHTML = pageBtns.join('');
+  }
+
+  function setSyncMeta(meta) {
+    meta = meta || {};
+    LAST_META = meta;
+    $('syncTag').textContent = t('syncTime') + ' · ' + (meta.syncedAt ? fmtTime(meta.syncedAt) : '—');
+    $('updatedTag').textContent = t('dataUpdate') + ' · ' + (meta.dataUpdatedAt ? fmtTime(meta.dataUpdatedAt) : '—');
+  }
+
+  function setLanguage(lang) {
+    if (!I18N[lang]) lang = 'zh';
+    LANG = lang;
+    try { localStorage.setItem('rdPreviewLang', lang); } catch (e) {}
+    try { localStorage.setItem('sscLang', lang); } catch (e) {}
+    applyStaticI18n();
+    var homeLink = document.querySelector('.home-back');
+    if (homeLink) homeLink.href = 'index.html?lang=' + lang;
+    renderMachineOptions();
+    setSyncMeta(LAST_META);
+    render();
+  }
+
+  function load() {
+    if (window.RD_STATIC_DATA) {
+      DATA = Array.isArray(window.RD_STATIC_DATA.list) ? window.RD_STATIC_DATA.list : [];
+      setSyncMeta(window.RD_STATIC_DATA);
+      renderMachineOptions();
+      currentPage = 1;
+      render();
+      loading = false;
+      $('refreshBtn').disabled = false;
+      return;
+    }
+    if (loading) return;
+    loading = true;
+    $('refreshBtn').disabled = true;
+    $('syncTag').textContent = t('syncTime') + ' · ' + t('syncing');
+    fetch('/api/public/rd-tests-preview', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (res) {
+        DATA = (res && Array.isArray(res.list)) ? res.list : [];
+        setSyncMeta(res || {});
+        renderMachineOptions();
+        currentPage = 1;
+        render();
+      })
+      .catch(function (err) {
+        DATA = [];
+        setSyncMeta({});
+        $('syncTag').textContent = t('syncTime') + ' · ' + t('syncFail');
+        render();
+        console.error('[rd-tests-preview] 数据同步失败', err);
+      })
+      .finally(function () {
+        loading = false;
+        $('refreshBtn').disabled = false;
+      });
+  }
+
+  ['kw', 'machineFilter', 'dateFrom', 'dateTo'].forEach(function (id) {
+    $(id).addEventListener('input', function () { currentPage = 1; render(); });
+    $(id).addEventListener('change', function () { currentPage = 1; render(); });
+  });
+  $('clearFilter').addEventListener('click', function () {
+    $('kw').value = '';
+    $('machineFilter').value = '';
+    $('dateFrom').value = '';
+    $('dateTo').value = '';
+    currentPage = 1;
+    render();
+  });
+  $('refreshBtn').addEventListener('click', load);
+  $('pagePrev').addEventListener('click', function () {
+    if (currentPage > 1) { currentPage -= 1; render(); }
+  });
+  $('pageNext').addEventListener('click', function () {
+    var pages = Math.max(1, Math.ceil(filteredRows().length / PAGE_SIZE));
+    if (currentPage < pages) { currentPage += 1; render(); }
+  });
+  $('pageNumbers').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-page]');
+    if (!btn) return;
+    currentPage = Number(btn.getAttribute('data-page')) || 1;
+    render();
+  });
+  $('pageSize').addEventListener('change', function () {
+    PAGE_SIZE = Math.max(1, Number(this.value) || 10);
+    currentPage = 1;
+    render();
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setLanguage(this.getAttribute('data-lang'));
+    });
+  });
+
+  try {
+    var queryLang = new URLSearchParams(location.search).get('lang');
+    var savedLang = localStorage.getItem('rdPreviewLang');
+    if (queryLang && I18N[queryLang]) LANG = queryLang;
+    else if (savedLang && I18N[savedLang]) LANG = savedLang;
+  } catch (e) {}
+  applyStaticI18n();
+  var initialHomeLink = document.querySelector('.home-back');
+  if (initialHomeLink) initialHomeLink.href = 'index.html?lang=' + LANG;
+  load();
+})();
+</script>
+</body>
+</html>
