@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="ssc-release" content="20261202210006-c9c52deb">
+<head><meta name="ssc-release" content="20261203091255-c9c52deb">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
@@ -168,7 +168,7 @@
   </div>
 </div>
 <main class="wrap">
-    <header class="topbar"><meta name="ssc-release" content="20261202210006-c9c52deb">
+    <header class="topbar"><meta name="ssc-release" content="20261203091255-c9c52deb">
       <div class="brand">
         <span class="brand-mark">SSC</span>
         <span><span class="brand-name" data-i18n="brand">SSC 材料系统</span><span class="brand-sub" data-i18n="brandSub"> · MATERIAL SYSTEM</span></span>
@@ -452,7 +452,10 @@
       }
 
       function grantHomeAccess() {
-        try { sessionStorage.setItem('sscHomeAccess', '1'); } catch (e) {}
+        try {
+          localStorage.setItem('sscHomeAccess', '1');
+          sessionStorage.setItem('sscHomeAccess', '1');
+        } catch (e) {}
         document.body.classList.remove('gated');
         var gate = document.getElementById('homeGate');
         if (gate) gate.classList.add('off');
@@ -487,7 +490,7 @@
           setTimeout(grantHomeAccess, 180);
         });
         try {
-          if (sessionStorage.getItem('sscHomeAccess') === '1') grantHomeAccess();
+          if (localStorage.getItem('sscHomeAccess') === '1' || sessionStorage.getItem('sscHomeAccess') === '1') grantHomeAccess();
         } catch (e) {}
       }
 
