@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="ssc-release" content="20261203091255-c9c52deb">
+<head><meta name="ssc-release" content="20261203164009-c9c52deb">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
@@ -51,6 +51,10 @@
     h1 .title-main{display:block;}
     h1 .title-sub{display:block; margin-top:8px; color:#7386a2; font-size:clamp(13px,1.5vw,16px); font-weight:700; letter-spacing:.10em; text-transform:uppercase;}
     .lede{margin:22px 0 0; max-width:650px; color:#65748b; font-size:14px; line-height:1.85;}
+    .cards-bar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 2px 12px; color:#8795a9; font-size:11px; font-weight:800; letter-spacing:.10em; text-transform:uppercase;}
+    .entry-sort{display:inline-flex; align-items:center; gap:7px; padding:5px 8px 5px 10px; border:1px solid #e0e6ef; border-radius:10px; background:#fff; color:#6f7f95; letter-spacing:.02em; text-transform:none; font-size:11.5px; font-weight:700;}
+    .entry-sort select{height:28px; border:0; background:transparent; color:#26354d; font:inherit; font-size:12px; font-weight:600; outline:none; cursor:pointer;}
+    .entry-sort:focus-within{border-color:#9dbdf7; box-shadow:0 0 0 3px rgba(47,111,237,.10);}
     .cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px;}
     .card{
       position:relative; display:flex; flex-direction:column; min-height:318px;
@@ -97,6 +101,9 @@
       .top-meta{display:none;}
       .cards{grid-template-columns:1fr;}
       .card{min-height:0; padding:26px 22px 20px; border-radius:21px;}
+      .cards-bar{margin-bottom:10px;}
+      .entry-sort{width:100%; justify-content:space-between;}
+      .entry-sort select{flex:1; text-align:right;}
       h1{font-size:40px;}
       .hero{margin-bottom:28px;}
       .desc{max-width:none;}
@@ -168,7 +175,7 @@
   </div>
 </div>
 <main class="wrap">
-    <header class="topbar"><meta name="ssc-release" content="20261203091255-c9c52deb">
+    <header class="topbar"><meta name="ssc-release" content="20261203164009-c9c52deb">
       <div class="brand">
         <span class="brand-mark">SSC</span>
         <span><span class="brand-name" data-i18n="brand">SSC 材料系统</span><span class="brand-sub" data-i18n="brandSub"> · MATERIAL SYSTEM</span></span>
@@ -189,8 +196,20 @@
       <p class="lede" data-i18n="lede">选择要查看的记录页。库存与研发测试两个入口，均为只读页面，不改动本地数据。</p>
     </section>
 
-    <section class="cards" aria-label="系统入口" data-i18n-aria="cardsAria">
-      <a class="card" id="inventoryCard" href="inventory.html">
+    <div class="cards-bar">
+      <span data-i18n="entries">系统入口</span>
+      <label class="entry-sort" for="entrySort">
+        <span data-i18n="entrySort">入口排序</span>
+        <select id="entrySort">
+          <option value="default" data-i18n="sortDefault">默认顺序</option>
+          <option value="name" data-i18n="sortName">名称 A→Z</option>
+          <option value="nameDesc" data-i18n="sortNameDesc">名称 Z→A</option>
+        </select>
+      </label>
+    </div>
+
+    <section class="cards" id="entryCards" aria-label="系统入口" data-i18n-aria="cardsAria">
+      <a class="card" id="inventoryCard" href="inventory.html" data-name-zh="库存记录" data-name-en="Material Inventory" data-name-ko="자재 재고">
         <div class="card-head">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -214,7 +233,7 @@
         <span class="go"><span data-i18n="invGo">进入库存记录</span><span class="arrow" aria-hidden="true">→</span></span>
       </a>
 
-      <a class="card test" id="testCard" href="test.html">
+      <a class="card test" id="testCard" href="test.html" data-name-zh="测试项目" data-name-en="R&amp;D Test Records" data-name-ko="R&amp;D 테스트 기록">
         <div class="card-head">
           <span class="icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -257,6 +276,11 @@
           titleSub: 'Material System',
           lede: '选择要查看的记录页。库存与研发测试两个入口，均为只读页面，不改动本地数据。',
           cardsAria: '系统入口',
+          entries: '系统入口',
+          entrySort: '入口排序',
+          sortDefault: '默认顺序',
+          sortName: '名称 A→Z',
+          sortNameDesc: '名称 Z→A',
           invKicker: '库存 · 只读',
           invName: '库存记录',
           invSub: 'Material Inventory',
@@ -284,6 +308,11 @@
           titleSub: 'SSC Material System',
           lede: 'Choose a record page. Inventory and R&D tests are both read-only and do not modify local data.',
           cardsAria: 'System entries',
+          entries: 'System entries',
+          entrySort: 'Entry order',
+          sortDefault: 'Default order',
+          sortName: 'Name A→Z',
+          sortNameDesc: 'Name Z→A',
           invKicker: 'INVENTORY · READ ONLY',
           invName: 'Material Inventory',
           invSub: 'SSC Inventory Snapshot',
@@ -311,6 +340,11 @@
           titleSub: 'Material System',
           lede: '확인할 기록 페이지를 선택하세요. 재고와 R&D 테스트는 모두 읽기 전용이며 로컬 데이터를 변경하지 않습니다.',
           cardsAria: '시스템 입구',
+          entries: '시스템 입구',
+          entrySort: '입구 순서',
+          sortDefault: '기본 순서',
+          sortName: '이름 A→Z',
+          sortNameDesc: '이름 Z→A',
           invKicker: '재고 · 읽기 전용',
           invName: '자재 재고',
           invSub: 'Material Inventory',
@@ -335,6 +369,37 @@
       var testCard = document.getElementById('testCard');
       var langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-btn'));
       var currentLang = 'en';
+      var entryCardsWrap = document.getElementById('entryCards');
+      var entryCards = entryCardsWrap ? Array.prototype.slice.call(entryCardsWrap.querySelectorAll('.card')) : [];
+      var entrySortSel = document.getElementById('entrySort');
+      var entrySortMode = 'default';
+      try {
+        var savedEntrySort = localStorage.getItem('sscHomeEntrySort');
+        if (['default', 'name', 'nameDesc'].indexOf(savedEntrySort) >= 0) entrySortMode = savedEntrySort;
+      } catch (e) {}
+      if (entrySortSel) entrySortSel.value = entrySortMode;
+
+      function padEntryIndex(n) { return n < 10 ? '0' + n : String(n); }
+      function applyEntrySort() {
+        if (!entryCardsWrap || !entryCards.length) return;
+        var list = entryCards.slice();
+        var mode = entrySortMode || 'default';
+        if (mode === 'name' || mode === 'nameDesc') {
+          var langKey = currentLang === 'ko' ? 'ko' : (currentLang === 'en' ? 'en' : 'zh');
+          var loc = currentLang === 'ko' ? 'ko' : (currentLang === 'en' ? 'en' : 'zh-CN');
+          list.sort(function (a, b) {
+            var an = a.getAttribute('data-name-' + langKey) || a.getAttribute('data-name-zh') || '';
+            var bn = b.getAttribute('data-name-' + langKey) || b.getAttribute('data-name-zh') || '';
+            var r = String(an).localeCompare(String(bn), loc, { numeric: true, sensitivity: 'base' });
+            return mode === 'nameDesc' ? -r : r;
+          });
+        }
+        list.forEach(function (card) { entryCardsWrap.appendChild(card); });
+        list.forEach(function (card, i) {
+          var idx = card.querySelector('.index');
+          if (idx) idx.textContent = padEntryIndex(i + 1);
+        });
+      }
 
       var GATE_I18N = {
         en: {
@@ -433,6 +498,7 @@
             history.replaceState(null, '', target);
           } catch (e) {}
         }
+        applyEntrySort();
       }
 
       var ACCESS_CIPHER = 'JDsqQUReXzEv';
@@ -506,6 +572,13 @@
           applyLanguage(btn.getAttribute('data-lang'), true);
         });
       });
+      if (entrySortSel) {
+        entrySortSel.addEventListener('change', function () {
+          entrySortMode = entrySortSel.value || 'default';
+          try { localStorage.setItem('sscHomeEntrySort', entrySortMode); } catch (e) {}
+          applyEntrySort();
+        });
+      }
     })();
   </script>
 </body>
