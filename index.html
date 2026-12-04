@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="ssc-release" content="20261203191855-76d1ad8e">
+<head><meta name="ssc-release" content="20261204194541-55a11e39">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
@@ -55,7 +55,7 @@
     .entry-sort{display:inline-flex; align-items:center; gap:7px; padding:5px 8px 5px 10px; border:1px solid #e0e6ef; border-radius:10px; background:#fff; color:#6f7f95; letter-spacing:.02em; text-transform:none; font-size:11.5px; font-weight:700;}
     .entry-sort select{height:28px; border:0; background:transparent; color:#26354d; font:inherit; font-size:12px; font-weight:600; outline:none; cursor:pointer;}
     .entry-sort:focus-within{border-color:#9dbdf7; box-shadow:0 0 0 3px rgba(47,111,237,.10);}
-    .cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px;}
+    .cards{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px;}
     .card{
       position:relative; display:flex; flex-direction:column; min-height:318px;
       padding:30px 28px 24px; border:1px solid rgba(228,234,243,.96); border-radius:26px;
@@ -65,6 +65,7 @@
     }
     .card:before{content:""; position:absolute; inset:0 0 auto 0; height:4px; background:linear-gradient(90deg,var(--blue),#76a8ff);}
     .card.test:before{background:linear-gradient(90deg,var(--green),#79d3b4);}
+    .card.recipe:before{background:linear-gradient(90deg,#c47b12,#f0b45c);}
     .card:hover{transform:translateY(-5px); border-color:#c9d9f2; box-shadow:var(--shadow-hover);}
     .card:focus-visible{outline:3px solid rgba(47,111,237,.30); outline-offset:3px;}
     .card-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px;}
@@ -73,6 +74,7 @@
       background:#edf3ff; color:var(--blue); border:1px solid #dce8ff;
     }
     .card.test .icon{background:#eafaf4; color:var(--green); border-color:#d2f0e5;}
+    .card.recipe .icon{background:#fff6e8; color:#b06f13; border-color:#f2dfc0;}
     .icon svg{width:27px; height:27px;}
     .index{color:#a2adbd; font-size:11px; font-weight:800; letter-spacing:.16em; padding-top:6px;}
     .card-body{margin-top:24px;}
@@ -92,6 +94,10 @@
     }
     .card:hover .go .arrow{background:var(--navy); border-color:var(--navy); color:#fff; transform:translateX(3px);}
     .card.test:hover .go .arrow{background:var(--green); border-color:var(--green);}
+    .card.recipe:hover .go .arrow{background:#b06f13; border-color:#b06f13;}
+    @media (max-width:1180px){
+      .cards{grid-template-columns:repeat(2,minmax(0,1fr));}
+    }
     .foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 22px; margin-top:28px; padding:0 4px; color:#8b98aa; font-size:11px; letter-spacing:.04em;}
     .foot b{color:#687a93; font-weight:700;}
     @media (max-width:820px){
@@ -175,7 +181,7 @@
   </div>
 </div>
 <main class="wrap">
-    <header class="topbar"><meta name="ssc-release" content="20261203191855-76d1ad8e">
+    <header class="topbar">
       <div class="brand">
         <span class="brand-mark">SSC</span>
         <span><span class="brand-name" data-i18n="brand">SSC 材料系统</span><span class="brand-sub" data-i18n="brandSub"> · MATERIAL SYSTEM</span></span>
@@ -256,6 +262,29 @@
         </div>
         <span class="go"><span data-i18n="testGo">进入测试项目</span><span class="arrow" aria-hidden="true">→</span></span>
       </a>
+
+      <a class="card recipe" id="recipeCard" href="recipe-test.html" data-name-zh="配方测试" data-name-en="Recipe Test" data-name-ko="배합 테스트">
+        <div class="card-head">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6M10 3v6l-4.4 9.2A2 2 0 0 0 7.4 21h9.2a2 2 0 0 0 1.8-2.8L14 9V3"/>
+              <path d="M7.4 15h9.2"/>
+            </svg>
+          </span>
+          <span class="index">03</span>
+        </div>
+        <div class="card-body">
+          <span class="kicker" data-i18n="recipeKicker">RECIPE TEST · READ ONLY</span>
+          <h2><span class="card-name" data-i18n="recipeName">配方测试</span><small data-i18n="recipeSub">Recipe Test</small></h2>
+          <p class="desc" data-i18n="recipeDesc">查看机器 shot 与配方关联后的测试清单，编号与配方名称固定冻结，可查看整行参数；支持中英韩切换。</p>
+          <div class="chips">
+            <span class="chip amber" data-i18n="recipeChip1">配方关联</span>
+            <span class="chip" data-i18n="recipeChip2">冻结列</span>
+            <span class="chip" data-i18n="recipeChip3">中英韩</span>
+          </div>
+        </div>
+        <span class="go"><span data-i18n="recipeGo">进入配方测试</span><span class="arrow" aria-hidden="true">→</span></span>
+      </a>
     </section>
 
     <footer class="foot">
@@ -274,7 +303,7 @@
           topMeta: 'GITHUB PAGES · 只读入口',
           title: '材料系统',
           titleSub: 'Material System',
-          lede: '选择要查看的记录页。库存与研发测试两个入口，均为只读页面，不改动本地数据。',
+          lede: '选择要查看的记录页。库存、研发测试与配方测试三个入口，均为只读页面，不改动本地数据。',
           cardsAria: '系统入口',
           entries: '系统入口',
           entrySort: '入口排序',
@@ -296,6 +325,14 @@
           testChip2: '研发测试',
           testChip3: '中英韩',
           testGo: '进入测试项目',
+          recipeKicker: '配方测试 · 只读',
+          recipeName: '配方测试',
+          recipeSub: 'Recipe Test',
+          recipeDesc: '查看机器 shot 与配方关联后的测试清单，编号与配方名称固定冻结，可查看整行参数；支持中英韩切换。',
+          recipeChip1: '配方关联',
+          recipeChip2: '冻结列',
+          recipeChip3: '中英韩',
+          recipeGo: '进入配方测试',
           foot1: ' · 只读记录入口',
           foot2: '数据以各页面快照为准 · 只读入口'
         },
@@ -306,7 +343,7 @@
           topMeta: 'GITHUB PAGES · READ-ONLY ENTRY',
           title: 'Material System',
           titleSub: 'SSC Material System',
-          lede: 'Choose a record page. Inventory and R&D tests are both read-only and do not modify local data.',
+          lede: 'Choose a record page. Inventory, R&D tests and recipe tests are all read-only and do not modify local data.',
           cardsAria: 'System entries',
           entries: 'System entries',
           entrySort: 'Entry order',
@@ -328,6 +365,14 @@
           testChip2: 'R&D tests',
           testChip3: 'ZH / EN / KO',
           testGo: 'Open test project',
+          recipeKicker: 'RECIPE TEST · READ ONLY',
+          recipeName: 'Recipe Test',
+          recipeSub: 'Machine Shots & Recipes',
+          recipeDesc: 'View machine shots linked to recipes, with No. and Recipe frozen on the left, full row parameters in a detail view. Chinese, English and Korean are supported.',
+          recipeChip1: 'Recipe linked',
+          recipeChip2: 'Frozen columns',
+          recipeChip3: 'ZH / EN / KO',
+          recipeGo: 'Open recipe test',
           foot1: ' · read-only record entry',
           foot2: 'Data reflects each page snapshot · read-only entry'
         },
@@ -338,7 +383,7 @@
           topMeta: 'GITHUB PAGES · 읽기 전용 입구',
           title: '자재 시스템',
           titleSub: 'Material System',
-          lede: '확인할 기록 페이지를 선택하세요. 재고와 R&D 테스트는 모두 읽기 전용이며 로컬 데이터를 변경하지 않습니다.',
+          lede: '확인할 기록 페이지를 선택하세요. 재고, R&D 테스트, 배합 테스트는 모두 읽기 전용이며 로컬 데이터를 변경하지 않습니다.',
           cardsAria: '시스템 입구',
           entries: '시스템 입구',
           entrySort: '입구 순서',
@@ -360,6 +405,14 @@
           testChip2: 'R&D 테스트',
           testChip3: '중 / 영 / 한',
           testGo: '테스트 프로젝트 보기',
+          recipeKicker: '배합 테스트 · 읽기 전용',
+          recipeName: '배합 테스트',
+          recipeSub: 'Recipe Test',
+          recipeDesc: '머신 shot과 배합을 연결한 테스트 목록을 확인합니다. 번호와 배합 이름은 왼쪽에 고정되며 상세 화면에서 전체 파라미터를 볼 수 있습니다. 중국어, 영어, 한국어를 지원합니다.',
+          recipeChip1: '배합 연결',
+          recipeChip2: '열 고정',
+          recipeChip3: '중 / 영 / 한',
+          recipeGo: '배합 테스트 보기',
           foot1: ' · 읽기 전용 기록 입구',
           foot2: '각 페이지 스냅샷 기준 · 읽기 전용 입구'
         }
@@ -367,6 +420,7 @@
 
       var inventoryCard = document.getElementById('inventoryCard');
       var testCard = document.getElementById('testCard');
+      var recipeCard = document.getElementById('recipeCard');
       var langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-btn'));
       var currentLang = 'en';
       var entryCardsWrap = document.getElementById('entryCards');
@@ -486,6 +540,7 @@
 
         inventoryCard.href = 'inventory.html?lang=' + lang;
         testCard.href = 'test.html?lang=' + lang;
+        if (recipeCard) recipeCard.href = 'recipe-test.html?lang=' + lang;
         langButtons.forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
         });

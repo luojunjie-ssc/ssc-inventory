@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head><meta name="ssc-release" content="20261204194541-55a11e39">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配方测试 · SSC</title>
+<style>
+  :root{
+    --navy:#12294f; --blue:#2f6fed; --ink:#1d2b44; --muted:#6b7a90;
+    --line:#e4eaf4; --card:#ffffff; --amber:#a9660d;
+    --shadow:0 18px 46px rgba(23,42,74,.07);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh; color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 420px at 8% 0%, rgba(47,111,237,.10), transparent 62%),
+      radial-gradient(760px 380px at 100% 4%, rgba(15,159,110,.09), transparent 60%),
+      linear-gradient(180deg,#f7faff 0%,#f3f7fd 100%);
+  }
+  .wrap{width:min(1460px,calc(100% - 56px));margin:32px auto 38px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;}
+  .brand-mark{
+    width:42px;height:42px;border-radius:12px;background:var(--navy);color:#fff;
+    display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.06em;flex:0 0 auto;
+  }
+  .brand-text{min-width:0;}
+  .brand-name{display:block;color:var(--navy);font-size:12px;font-weight:800;letter-spacing:.09em;white-space:nowrap;}
+  .brand-sub{display:block;margin-top:2px;color:#8b98ab;font-size:10px;font-weight:700;letter-spacing:.08em;}
+  .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #dce3ed;border-radius:999px;background:rgba(255,255,255,.92);}
+  .lang-btn{border:0;background:transparent;color:#55647c;border-radius:999px;padding:7px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;}
+  .lang-btn:hover{color:var(--blue);}
+  .lang-btn.active{background:var(--navy);color:#fff;}
+  .home-link{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #d7e1ef;border-radius:9px;
+    background:#fff;color:var(--navy);text-decoration:none;font-size:11.5px;font-weight:800;
+  }
+  .home-link:hover{border-color:#b9cdf1;background:#f7faff;}
+  .hero{margin:30px 0 18px;}
+  .kicker{display:inline-flex;align-items:center;gap:8px;color:#7d8da3;font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;}
+  .kicker:before{content:"";width:26px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--blue),#7aa9ff);}
+  h1{margin:10px 0 0;color:var(--navy);font-size:46px;line-height:1.06;letter-spacing:-.045em;}
+  .title-sub{display:block;margin-top:6px;color:#8190a6;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;}
+  .lede{margin:12px 0 0;max-width:760px;color:#66768d;font-size:13px;line-height:1.85;}
+  .pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #e0e8f3;border-radius:999px;background:#fff;color:#697b93;font-size:10.5px;font-weight:700;}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:#0f9f6e;}
+  .pill.amber{border-color:#f0dfc4;background:#fff9ef;color:#98601a;}
+  .panel{background:var(--card);border:1px solid rgba(228,234,243,.96);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 18px 0;}
+  .stat{padding:12px 14px;border:1px solid #e9eff8;border-radius:12px;background:#fbfdff;}
+  .stat span{display:block;color:#8795a9;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;}
+  .stat b{display:block;margin-top:5px;color:var(--navy);font-size:22px;line-height:1.1;letter-spacing:-.03em;}
+  .filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 18px 12px;}
+  .search{position:relative;flex:1 1 300px;min-width:220px;}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#8a97a9;}
+  .search input{
+    width:100%;height:38px;padding:0 12px 0 34px;border:1px solid #dce5f1;border-radius:9px;
+    background:#fbfdff;color:var(--ink);font:inherit;font-size:12px;outline:none;
+  }
+  .search input:focus{border-color:#9dbdf7;box-shadow:0 0 0 3px rgba(47,111,237,.10);background:#fff;}
+  select{height:38px;padding:0 28px 0 10px;border:1px solid #dce5f1;border-radius:9px;background:#fbfdff;color:#43546d;font:inherit;font-size:11.5px;outline:none;cursor:pointer;}
+  select:focus{border-color:#9dbdf7;box-shadow:0 0 0 3px rgba(47,111,237,.10);}
+  .filter-label{color:#8493a8;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}
+  .table-wrap{overflow:auto;max-height:62vh;border-top:1px solid #eef3f9;border-bottom:1px solid #eef3f9;}
+  .scroll-hint{display:none;padding:7px 12px;border-top:1px solid #eef3f9;background:#fbfdff;color:#8a97a9;font-size:10.5px;font-weight:700;text-align:center;letter-spacing:.02em;}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1240px;table-layout:fixed;}
+  th,td{padding:11px 10px;border-bottom:1px solid #eef3f9;text-align:left;vertical-align:top;font-size:12px;line-height:1.55;}
+  thead th{position:sticky;top:0;z-index:3;background:#f8fbff;color:#7c8ba0;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
+  tbody tr:hover td{background:#f7fbff;}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+  th.col-id,td.col-id{position:sticky;left:0;z-index:2;width:70px;min-width:70px;max-width:70px;background:#fff;}
+  th.col-recipe,td.col-recipe{position:sticky;left:70px;z-index:2;width:220px;min-width:220px;max-width:220px;background:#fff;box-shadow:1px 0 0 var(--line),8px 0 14px -10px rgba(0,0,0,.40);}
+  thead th.col-id,thead th.col-recipe{z-index:5;background:#f8fbff;}
+  tbody tr:hover td.col-id,tbody tr:hover td.col-recipe{background:#f7fbff;}
+  td.col-recipe b{display:block;color:var(--navy);font-size:12.5px;font-weight:800;line-height:1.45;overflow-wrap:anywhere;}
+  td.col-recipe small{display:block;margin-top:3px;color:#8a97a9;font-size:10px;}
+  .id-pill{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:2px 7px;border:1px solid #dbe6f5;border-radius:6px;background:#f5f9ff;color:var(--blue);font-size:11px;font-weight:800;}
+  .machine{color:var(--navy);font-weight:800;white-space:nowrap;}
+  .csv{color:#506078;overflow-wrap:anywhere;}
+  .time{white-space:nowrap;font-variant-numeric:tabular-nums;color:#5c6b80;}
+  .muted{color:#98a4b4;}
+  .detail-btn{
+    display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+    padding:4px 9px;border:1px solid #c9d9f2;border-radius:7px;background:#eef4ff;color:var(--navy);
+    font:inherit;font-size:10.5px;font-weight:800;cursor:pointer;
+  }
+  .detail-btn:hover{border-color:var(--blue);background:#e4efff;}
+  .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding:13px 18px;color:#8b98aa;font-size:11px;line-height:1.7;}
+  .foot b{color:#5d6d83;}
+  .empty{padding:40px 18px;text-align:center;color:#8b98aa;font-size:12px;}
+  .modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:18px;background:rgba(9,17,31,.48);backdrop-filter:blur(3px);}
+  .modal.open{display:grid;}
+  .modal-card{width:min(980px,96vw);max-height:88vh;display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(10,20,40,.3);}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px;border-bottom:1px solid #eef3f9;}
+  .modal-head h2{margin:0;color:var(--navy);font-size:18px;line-height:1.3;letter-spacing:-.02em;}
+  .modal-head p{margin:5px 0 0;color:#8391a5;font-size:11px;line-height:1.6;}
+  .modal-close{border:1px solid #dce6f3;background:#fff;color:#53647c;border-radius:8px;padding:6px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;}
+  .modal-close:hover{border-color:#b9cdf1;background:#f7faff;}
+  .modal-body{overflow:auto;padding:14px 18px 20px;}
+  .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;}
+  .kv-item{min-width:0;padding:7px 0;border-bottom:1px dashed #edf2f8;}
+  .kv-item b{display:block;color:#8a97a9;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}
+  .kv-item span{display:block;margin-top:3px;color:#34445b;font-size:12px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;}
+  .modal-note{margin:12px 0 0;padding:10px 12px;border:1px solid #f0dfc4;border-radius:9px;background:#fff9ef;color:#8a5a16;font-size:11px;line-height:1.7;}
+  @media (max-width:980px){
+    .wrap{width:calc(100% - 28px);margin:22px auto 28px;}
+    h1{font-size:38px;}
+    .stats{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 12px 0;}
+    .filters{padding:12px;}
+    .table-wrap{max-height:none;}
+    .kv{grid-template-columns:1fr;}
+  }
+  @media (max-width:640px){
+    h1{font-size:32px;}
+    .brand-name{font-size:11px;}
+    .top-actions{gap:7px;}
+    .lang-btn{padding:6px 8px;font-size:10.5px;}
+    .hero{margin:22px 0 14px;}
+    .stat b{font-size:19px;}
+    .filter-label{display:none;}
+    .filters select,.search{flex:1 1 100%;min-width:0;}
+    .scroll-hint{display:block;}
+    th.col-id,td.col-id{width:56px;min-width:56px;max-width:56px;}
+    th.col-recipe,td.col-recipe{left:56px;width:168px;min-width:168px;max-width:168px;}
+    table{min-width:1080px;}
+    .modal{padding:8px;}
+    .modal-card{max-height:94vh;}
+  }
+</style>
+</head>
+<body>
+<main class="wrap" id="recipeTestPage">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">SSC</span>
+      <span class="brand-text">
+        <span class="brand-name" data-i18n="brand">SSC 材料系统</span>
+        <span class="brand-sub" data-i18n="brandSub">MATERIAL SYSTEM · RECIPE TEST</span>
+      </span>
+    </div>
+    <div class="top-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+        <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+      </div>
+      <a class="home-link" id="homeLink" href="index.html?lang=zh"><span data-i18n="home">← 首页</span></a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="kicker" data-i18n="kicker">RECIPE TEST · READ ONLY</span>
+    <h1 data-i18n="title">配方测试</h1>
+    <span class="title-sub" data-i18n="titleSub">MACHINE SHOTS LINKED TO RECIPES</span>
+    <p class="lede" data-i18n="lede">在机器数据页逐行点「导出」并选择配方后进入这里；记录保存在本机 MySQL，本页是只读快照。编号与配方名称固定在左侧两列。</p>
+    <div class="pills">
+      <span class="pill"><span class="dot"></span><span data-i18n="readonly">只读快照</span></span>
+      <span class="pill amber" data-i18n="snapshot">数据快照</span>
+      <span class="pill" id="updatedPill">2026-12-04 18:00</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="stats">
+      <div class="stat"><span data-i18n="statRows">记录</span><b id="statRows">0</b></div>
+      <div class="stat"><span data-i18n="statRecipes">配方</span><b id="statRecipes">0</b></div>
+      <div class="stat"><span data-i18n="statMolds">模具</span><b id="statMolds">0</b></div>
+    </div>
+    <div class="filters">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="keyword" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="搜索配方、CSV 文件名、模具号、机台…">
+      </label>
+      <span class="filter-label" data-i18n="machineLabel">机台</span>
+      <select id="machineFilter"></select>
+      <span class="filter-label" data-i18n="recipeLabel">配方</span>
+      <select id="recipeFilter"></select>
+      <span class="filter-label" data-i18n="csvLabel">CSV</span>
+      <select id="csvFilter"></select>
+    </div>
+    <div class="scroll-hint" data-i18n="scrollHint">↔ 左右滑动表格查看更多列</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-id num" data-i18n="thId">编号</th>
+            <th class="col-recipe" data-i18n="thRecipe">配方名称</th>
+            <th style="width:86px" data-i18n="thMachine">机台</th>
+            <th style="width:150px" data-i18n="thTime">Shot 时间</th>
+            <th class="num" style="width:68px" data-i18n="thMold">模具号</th>
+            <th class="num" style="width:64px" data-i18n="thShot">模次</th>
+            <th style="width:250px" data-i18n="thCsv">CSV 文件名</th>
+            <th style="width:90px" data-i18n="thBy">加入人</th>
+            <th style="width:145px" data-i18n="thAt">加入时间</th>
+            <th style="width:76px" data-i18n="thAction">操作</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden data-i18n="empty">当前筛选没有记录</div>
+    </div>
+    <footer class="foot">
+      <span><b data-i18n="footSource">数据来源：本机 MySQL · machine_export_rows</b><span data-i18n="footNote"> · 只读，不改动远端 DWConfiguration</span></span>
+      <span id="footCount">0 / 0</span>
+    </footer>
+  </section>
+</main>
+
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2 id="detailTitle" data-i18n="detailTitle">记录详情</h2>
+        <p id="detailSub"></p>
+      </div>
+      <button class="modal-close" id="detailClose" type="button" data-i18n="close">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="kv" id="detailKv"></div>
+      <p class="modal-note" id="detailNote" hidden></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.__RECIPE_ROWS__ = [{"id":7,"machine":"CWMC2","machineLabel":"MC2","source_idx":725432,"shot_time":"2026-12-04 15:27:39","mold_number":5,"shot_number":111,"csv_name":"NB 85 E2611002_3phr 190 20.cvs","tag2":"9385","recipe_id":"r_mx8kxjlskqgxd","recipe_name":"8500/清寷E2611002-1 100/3","note":"","created_by_name":"杰","created_at_text":"2026-12-04 19:26:47","payload":{"idx":725432,"Cavity":0,"NGmark":0,"Shot_Time":"2026-12-04 15:27:39","TimeStamp":"2026-12-04 15:27:39","Cycle_Time":417,"Shot_Number":111,"Feeder_Speed":10,"Filling_Time":0,"Machine_Name":"CWMC2","Gass_Shot_Off":"189","Max_Screw_RPM":35.5,"Injection_Time":0.6200000047683716,"SFV_MoldNumber":5,"Clamp_open_time":5.880000114440918,"Set_Mold_Number":"265","Clamp_Close_Time":2.3499999046325684,"Cushion_Position":4.989999771118164,"Additional_Info_1":"NB 85 E2611002_3phr 190 20.cvs","Additional_Info_2":"9385","Average_Screw_RPM":31.399999618530273,"CPM_OutPut_Left_1":68.9000015258789,"CPM_OutPut_Left_2":71.0999984741211,"Max_Back_Pressure":24.799999237060547,"Plasticizing_Time":11.75,"CPM_OutPut_Right_1":33,"CPM_OutPut_Right_2":32.20000076293945,"Hopper_Temperature":55,"Mold_Temperature_1":204.8999938964844,"Mold_Temperature_2":204.5,"Mold_Temperature_3":204.8999938964844,"Mold_Temperature_4":204.6000061035156,"Mold_Temperature_5":204.3999938964844,"Mold_Temperature_6":205.1000061035156,"Mold_Temperature_7":204.6000061035156,"Mold_Temperature_8":205.8000030517578,"Mold_Temperature_9":205.8999938964844,"Clamp_Open_Position":260.1000061035156,"Max_Injection_Speed":122.5999984741211,"Mold_Temperature_10":0,"Mold_Temperature_11":0,"Mold_Temperature_12":0,"Barrel_Temperature_1":202.6999969482422,"Barrel_Temperature_2":202.8000030517578,"Barrel_Temperature_3":203,"Barrel_Temperature_4":203,"Barrel_Temperature_5":203.1000061035156,"Barrel_Temperature_6":201.6999969482422,"Barrel_Temperature_7":201.1000061035156,"CPM_Start_Pressure_1":0.30000001192092896,"CPM_Start_Pressure_2":22.100000381469727,"Feeder_OperationTime":0,"Switch_Over_Position":0,"Average_Back_Pressure":21.600000381469727,"Barrel_Front_Pressure":225,"Charge_A_TIP_Pressure":"219.6","Injection_Gate_Status":"00000321","Plasticizing_Position":18.200000762939453,"Max_Injection_Pressure":142.1999969482422,"Operation_Instructions":"260","SuckBack_A_TIP_Pressure":"183.5","Injection_A_TIP_Pressure":"222.4","Max_Switch_Over_Pressure":0,"ChargeLatency_A_TIP_Pressure":"190.9"}}];
+  window.__GENERATED_AT__ = '2026-12-04 19:45';
+</script>
+<script>
+(function () {
+  'use strict';
+  var ROWS = window.__RECIPE_ROWS__ || [];
+  var GENERATED_AT = window.__GENERATED_AT__ || '';
+  var I18N = {
+    zh: {
+      docTitle: '配方测试 · SSC',
+      brand: 'SSC 材料系统',
+      brandSub: 'MATERIAL SYSTEM · RECIPE TEST',
+      home: '← 首页',
+      kicker: 'RECIPE TEST · READ ONLY',
+      title: '配方测试',
+      titleSub: '机器 SHOT 与配方关联清单',
+      lede: '在机器数据页逐行点「导出」并选择配方后进入这里；记录保存在本机 MySQL，本页是只读快照。编号与配方名称固定在左侧两列。',
+      readonly: '只读快照',
+      snapshot: '数据快照',
+      statRows: '记录',
+      statRecipes: '配方',
+      statMolds: '模具',
+      searchPlaceholder: '搜索配方、CSV 文件名、模具号、机台…',
+      scrollHint: '↔ 左右滑动表格查看更多列',
+      machineLabel: '机台',
+      recipeLabel: '配方',
+      csvLabel: 'CSV',
+      allMachines: '全部机台',
+      allRecipes: '全部配方',
+      allCsv: '全部 CSV',
+      thId: '编号',
+      thRecipe: '配方名称',
+      thMachine: '机台',
+      thTime: 'Shot 时间',
+      thMold: '模具号',
+      thShot: '模次',
+      thCsv: 'CSV 文件名',
+      thBy: '加入人',
+      thAt: '加入时间',
+      thAction: '操作',
+      detail: '详情',
+      empty: '当前筛选没有记录',
+      footSource: '数据来源：本机 MySQL · machine_export_rows',
+      footNote: ' · 只读，不改动远端 DWConfiguration',
+      footCount: '{shown} / {total}',
+      detailTitle: '记录详情',
+      close: '关闭',
+      note: '补录说明',
+      valueEmpty: '--'
+    },
+    en: {
+      docTitle: 'Recipe Test · SSC',
+      brand: 'SSC Material System',
+      brandSub: 'MATERIAL SYSTEM · RECIPE TEST',
+      home: '← Home',
+      kicker: 'RECIPE TEST · READ ONLY',
+      title: 'Recipe Test',
+      titleSub: 'MACHINE SHOTS LINKED TO RECIPES',
+      lede: 'Rows are added from Machine Data by choosing Export and linking a recipe. Records live in local MySQL; this page is a read-only snapshot. No. and Recipe stay frozen on the left.',
+      readonly: 'Read-only snapshot',
+      snapshot: 'Data snapshot',
+      statRows: 'Records',
+      statRecipes: 'Recipes',
+      statMolds: 'Molds',
+      searchPlaceholder: 'Search recipe, CSV file, mold no., machine…',
+      scrollHint: '↔ Swipe the table sideways to see more columns',
+      machineLabel: 'Machine',
+      recipeLabel: 'Recipe',
+      csvLabel: 'CSV',
+      allMachines: 'All machines',
+      allRecipes: 'All recipes',
+      allCsv: 'All CSV',
+      thId: 'No.',
+      thRecipe: 'Recipe',
+      thMachine: 'Machine',
+      thTime: 'Shot time',
+      thMold: 'Mold',
+      thShot: 'Shot',
+      thCsv: 'CSV file',
+      thBy: 'Added by',
+      thAt: 'Added at',
+      thAction: 'Action',
+      detail: 'Details',
+      empty: 'No records match the current filters.',
+      footSource: 'Source: local MySQL · machine_export_rows',
+      footNote: ' · read-only; remote DWConfiguration is not modified',
+      footCount: '{shown} / {total}',
+      detailTitle: 'Record details',
+      close: 'Close',
+      note: 'Supplement note',
+      valueEmpty: '--'
+    },
+    ko: {
+      docTitle: '배합 테스트 · SSC',
+      brand: 'SSC 자재 시스템',
+      brandSub: 'MATERIAL SYSTEM · RECIPE TEST',
+      home: '← 홈',
+      kicker: 'RECIPE TEST · READ ONLY',
+      title: '배합 테스트',
+      titleSub: '머신 SHOT과 배합 연결 목록',
+      lede: '머신 데이터 페이지에서 행별로 「내보내기」를 누르고 배합을 선택하면 이곳에 들어옵니다. 기록은 로컬 MySQL에 저장되며 이 페이지는 읽기 전용 스냅샷입니다. 번호와 배합 이름은 왼쪽 두 열에 고정됩니다.',
+      readonly: '읽기 전용 스냅샷',
+      snapshot: '데이터 스냅샷',
+      statRows: '기록',
+      statRecipes: '배합',
+      statMolds: '금형',
+      searchPlaceholder: '배합, CSV 파일, 금형 번호, 머신 검색…',
+      scrollHint: '↔ 표를 좌우로 밀어 더 많은 열 보기',
+      machineLabel: '머신',
+      recipeLabel: '배합',
+      csvLabel: 'CSV',
+      allMachines: '전체 머신',
+      allRecipes: '전체 배합',
+      allCsv: '전체 CSV',
+      thId: '번호',
+      thRecipe: '배합 이름',
+      thMachine: '머신',
+      thTime: 'Shot 시간',
+      thMold: '금형',
+      thShot: '타수',
+      thCsv: 'CSV 파일',
+      thBy: '추가한 사람',
+      thAt: '추가 시간',
+      thAction: '작업',
+      detail: '상세',
+      empty: '현재 필터에 맞는 기록이 없습니다.',
+      footSource: '데이터 출처: 로컬 MySQL · machine_export_rows',
+      footNote: ' · 읽기 전용, 원격 DWConfiguration은 수정하지 않습니다',
+      footCount: '{shown} / {total}',
+      detailTitle: '기록 상세',
+      close: '닫기',
+      note: '보충 설명',
+      valueEmpty: '--'
+    }
+  };
+
+  var lang = 'zh';
+  var keywordEl = document.getElementById('keyword');
+  var machineEl = document.getElementById('machineFilter');
+  var recipeEl = document.getElementById('recipeFilter');
+  var csvEl = document.getElementById('csvFilter');
+  var rowsEl = document.getElementById('rows');
+  var emptyEl = document.getElementById('empty');
+  var statRowsEl = document.getElementById('statRows');
+  var statRecipesEl = document.getElementById('statRecipes');
+  var statMoldsEl = document.getElementById('statMolds');
+  var footCountEl = document.getElementById('footCount');
+  var updatedPill = document.getElementById('updatedPill');
+  var homeLink = document.getElementById('homeLink');
+  var modal = document.getElementById('detailModal');
+  var detailTitle = document.getElementById('detailTitle');
+  var detailSub = document.getElementById('detailSub');
+  var detailKv = document.getElementById('detailKv');
+  var detailNote = document.getElementById('detailNote');
+  var detailClose = document.getElementById('detailClose');
+
+  function t(key) {
+    var dict = I18N[lang] || I18N.zh;
+    return dict[key] != null ? dict[key] : (I18N.zh[key] != null ? I18N.zh[key] : key);
+  }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function val(v) {
+    if (v === null || v === undefined || v === '') return '<span class="muted">' + esc(t('valueEmpty')) + '</span>';
+    return esc(v);
+  }
+  function displayValue(v) {
+    if (typeof v === 'number' && isFinite(v)) {
+      var rounded = Math.round(v * 1000) / 1000;
+      return String(rounded);
+    }
+    return v;
+  }
+  function unique(values) {
+    var seen = {};
+    var out = [];
+    values.forEach(function (v) {
+      if (v === null || v === undefined || v === '') return;
+      var key = String(v);
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(v);
+    });
+    return out;
+  }
+  function fillSelect(sel, values, allLabel, current) {
+    sel.innerHTML = '';
+    var first = document.createElement('option');
+    first.value = '';
+    first.textContent = allLabel;
+    sel.appendChild(first);
+    values.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = String(v);
+      o.textContent = String(v);
+      sel.appendChild(o);
+    });
+    sel.value = current || '';
+  }
+
+  function filteredRows() {
+    var q = keywordEl.value.trim().toLowerCase();
+    var m = machineEl.value;
+    var r = recipeEl.value;
+    var c = csvEl.value;
+    return ROWS.filter(function (row) {
+      if (m && String(row.machine) !== m) return false;
+      if (r && String(row.recipe_name) !== r) return false;
+      if (c && String(row.csv_name) !== c) return false;
+      if (!q) return true;
+      return [row.id, row.recipe_name, row.csv_name, row.machine, row.machineLabel, row.mold_number, row.shot_number, row.shot_time, row.created_by_name]
+        .join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function renderStats() {
+    statRowsEl.textContent = String(ROWS.length);
+    statRecipesEl.textContent = String(unique(ROWS.map(function (r) { return r.recipe_name; })).length);
+    statMoldsEl.textContent = String(unique(ROWS.map(function (r) { return r.machine + '#' + r.mold_number; })).length);
+  }
+
+  function render() {
+    renderStats();
+    var list = filteredRows();
+    rowsEl.innerHTML = '';
+    list.forEach(function (row) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="col-id num"><span class="id-pill">' + esc(row.id) + '</span></td>' +
+        '<td class="col-recipe"><b>' + val(row.recipe_name) + '</b><small>' + esc(row.recipe_id || '') + '</small></td>' +
+        '<td><span class="machine">' + val(row.machineLabel || row.machine) + '</span></td>' +
+        '<td><span class="time">' + val(row.shot_time) + '</span></td>' +
+        '<td class="num">' + val(row.mold_number) + '</td>' +
+        '<td class="num">' + val(row.shot_number) + '</td>' +
+        '<td><span class="csv">' + val(row.csv_name) + '</span></td>' +
+        '<td>' + val(row.created_by_name) + '</td>' +
+        '<td><span class="time">' + val(row.created_at_text) + '</span></td>' +
+        '<td><button type="button" class="detail-btn">' + esc(t('detail')) + '</button></td>';
+      tr.querySelector('.detail-btn').addEventListener('click', function () { openDetail(row); });
+      rowsEl.appendChild(tr);
+    });
+    emptyEl.hidden = list.length > 0;
+    footCountEl.textContent = t('footCount').replace('{shown}', String(list.length)).replace('{total}', String(ROWS.length));
+  }
+
+  function openDetail(row) {
+    detailTitle.textContent = t('detailTitle') + ' · #' + row.id;
+    detailSub.textContent = (row.machineLabel || row.machine) + ' · ' + (row.shot_time || '--') + ' · ' + (row.recipe_name || '--');
+    detailKv.innerHTML = '';
+    var payload = row.payload || {};
+    var keys = Object.keys(payload).filter(function (k) {
+      var v = payload[k];
+      return v !== null && v !== undefined && String(v).trim() !== '' && typeof v !== 'object';
+    });
+    var priority = ['idx', 'Machine_Name', 'Shot_Time', 'SFV_MoldNumber', 'Shot_Number', 'Additional_Info_1', 'Additional_Info_2'];
+    keys.sort(function (a, b) {
+      var ia = priority.indexOf(a); var ib = priority.indexOf(b);
+      if (ia < 0) ia = 999; if (ib < 0) ib = 999;
+      if (ia !== ib) return ia - ib;
+      return a.localeCompare(b);
+    });
+    keys.forEach(function (k) {
+      var item = document.createElement('div');
+      item.className = 'kv-item';
+      item.innerHTML = '<b>' + esc(k.replace(/_/g, ' ')) + '</b><span>' + esc(displayValue(payload[k])) + '</span>';
+      detailKv.appendChild(item);
+    });
+    if (row.note) {
+      detailNote.hidden = false;
+      detailNote.textContent = t('note') + '：' + row.note;
+    } else {
+      detailNote.hidden = true;
+      detailNote.textContent = '';
+    }
+    modal.classList.add('open');
+  }
+
+  function closeDetail() {
+    modal.classList.remove('open');
+  }
+
+  function buildFilterOptions() {
+    var machines = unique(ROWS.map(function (r) { return r.machine; }));
+    var recipes = unique(ROWS.map(function (r) { return r.recipe_name; })).sort(function (a, b) { return String(a).localeCompare(String(b), 'zh-CN'); });
+    var csvs = unique(ROWS.map(function (r) { return r.csv_name; })).sort(function (a, b) { return String(a).localeCompare(String(b), 'zh-CN'); });
+    var m = machineEl.value; var r = recipeEl.value; var c = csvEl.value;
+    fillSelect(machineEl, machines, t('allMachines'), m);
+    fillSelect(recipeEl, recipes, t('allRecipes'), r);
+    fillSelect(csvEl, csvs, t('allCsv'), c);
+  }
+
+  function applyLang(next, persist) {
+    lang = I18N[next] ? next : 'zh';
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+    document.title = t('docTitle');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-placeholder]'), function (el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.lang-btn'), function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+    });
+    homeLink.href = 'index.html?lang=' + lang;
+    if (persist) {
+      try { localStorage.setItem('sscLang', lang); } catch (e) {}
+      try {
+        var url = new URL(location.href);
+        url.searchParams.set('lang', lang);
+        history.replaceState(null, '', url);
+      } catch (e) {}
+    }
+    buildFilterOptions();
+    render();
+  }
+
+  var params = new URLSearchParams(location.search);
+  var initial = params.get('lang');
+  if (!initial) { try { initial = localStorage.getItem('sscLang'); } catch (e) {} }
+  if (!I18N[initial]) initial = 'zh';
+  applyLang(initial, false);
+  updatedPill.textContent = GENERATED_AT || '--';
+
+  Array.prototype.forEach.call(document.querySelectorAll('.lang-btn'), function (btn) {
+    btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang'), true); });
+  });
+  keywordEl.addEventListener('input', render);
+  machineEl.addEventListener('change', render);
+  recipeEl.addEventListener('change', render);
+  csvEl.addEventListener('change', render);
+  detailClose.addEventListener('click', closeDetail);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeDetail(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetail(); });
+})();
+</script>
+</body>
+</html>
