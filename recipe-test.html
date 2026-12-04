@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh">
-<head><meta name="ssc-release" content="20261204195212-55a11e39">
+<head><meta name="ssc-release" content="20261204201956-55a11e39">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>配方测试 · SSC</title>
@@ -40,6 +40,13 @@
     background:#fff;color:var(--navy);text-decoration:none;font-size:11.5px;font-weight:800;
   }
   .home-link:hover{border-color:#b9cdf1;background:#f7faff;}
+  .export-btn{
+    display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:1px solid #cfdaea;border-radius:9px;
+    background:#fff;color:var(--navy);text-decoration:none;font-size:11.5px;font-weight:800;white-space:nowrap;
+  }
+  .export-btn:hover{border-color:#9fb8e2;background:#f7faff;}
+  .export-btn.primary{border-color:var(--navy);background:var(--navy);color:#fff;}
+  .export-btn.primary:hover{background:#18325f;border-color:#18325f;}
   .hero{margin:30px 0 18px;}
   .kicker{display:inline-flex;align-items:center;gap:8px;color:#7d8da3;font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;}
   .kicker:before{content:"";width:26px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--blue),#7aa9ff);}
@@ -68,18 +75,20 @@
   .filter-label{color:#8493a8;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}
   .table-wrap{overflow:auto;max-height:62vh;border-top:1px solid #eef3f9;border-bottom:1px solid #eef3f9;}
   .scroll-hint{display:none;padding:7px 12px;border-top:1px solid #eef3f9;background:#fbfdff;color:#8a97a9;font-size:10.5px;font-weight:700;text-align:center;letter-spacing:.02em;}
-  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1240px;table-layout:fixed;}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;table-layout:fixed;}
   th,td{padding:11px 10px;border-bottom:1px solid #eef3f9;text-align:left;vertical-align:top;font-size:12px;line-height:1.55;}
   thead th{position:sticky;top:0;z-index:3;background:#f8fbff;color:#7c8ba0;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
   tbody tr:hover td{background:#f7fbff;}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
-  th.col-id,td.col-id{position:sticky;left:0;z-index:2;width:70px;min-width:70px;max-width:70px;background:#fff;}
-  th.col-recipe,td.col-recipe{position:sticky;left:70px;z-index:2;width:220px;min-width:220px;max-width:220px;background:#fff;box-shadow:1px 0 0 var(--line),8px 0 14px -10px rgba(0,0,0,.40);}
+  th.col-id,td.col-id{position:sticky;left:0;z-index:2;width:84px;min-width:84px;max-width:84px;background:#fff;}
+  th.col-recipe,td.col-recipe{position:sticky;left:84px;z-index:2;width:220px;min-width:220px;max-width:220px;background:#fff;box-shadow:1px 0 0 var(--line),8px 0 14px -10px rgba(0,0,0,.40);}
   thead th.col-id,thead th.col-recipe{z-index:5;background:#f8fbff;}
   tbody tr:hover td.col-id,tbody tr:hover td.col-recipe{background:#f7fbff;}
   td.col-recipe b{display:block;color:var(--navy);font-size:12.5px;font-weight:800;line-height:1.45;overflow-wrap:anywhere;}
   td.col-recipe small{display:block;margin-top:3px;color:#8a97a9;font-size:10px;}
   .id-pill{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:2px 7px;border:1px solid #dbe6f5;border-radius:6px;background:#f5f9ff;color:var(--blue);font-size:11px;font-weight:800;}
+  .id-stack{display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
+  .id-stack .detail-btn{font-size:9.5px;padding:3px 6px;}
   .machine{color:var(--navy);font-weight:800;white-space:nowrap;}
   .csv{color:#506078;overflow-wrap:anywhere;}
   .time{white-space:nowrap;font-variant-numeric:tabular-nums;color:#5c6b80;}
@@ -95,17 +104,24 @@
   .empty{padding:40px 18px;text-align:center;color:#8b98aa;font-size:12px;}
   .modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:18px;background:rgba(9,17,31,.48);backdrop-filter:blur(3px);}
   .modal.open{display:grid;}
-  .modal-card{width:min(980px,96vw);max-height:88vh;display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(10,20,40,.3);}
+  .modal-card{width:min(1080px,96vw);max-height:88vh;display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(10,20,40,.3);}
   .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px;border-bottom:1px solid #eef3f9;}
   .modal-head h2{margin:0;color:var(--navy);font-size:18px;line-height:1.3;letter-spacing:-.02em;}
   .modal-head p{margin:5px 0 0;color:#8391a5;font-size:11px;line-height:1.6;}
   .modal-close{border:1px solid #dce6f3;background:#fff;color:#53647c;border-radius:8px;padding:6px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;}
   .modal-close:hover{border-color:#b9cdf1;background:#f7faff;}
   .modal-body{overflow:auto;padding:14px 18px 20px;}
-  .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;}
-  .kv-item{min-width:0;padding:7px 0;border-bottom:1px dashed #edf2f8;}
-  .kv-item b{display:block;color:#8a97a9;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}
-  .kv-item span{display:block;margin-top:3px;color:#34445b;font-size:12px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;}
+  .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;}
+  .kv-item{min-width:0;padding:6px 0;border-bottom:1px dashed #edf2f8;}
+  .kv-item b{display:block;color:#8a97a9;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;}
+  .kv-item span{display:block;margin-top:3px;color:#34445b;font-size:11.5px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap;}
+  .more-data{margin-top:14px;border:1px solid #e6edf7;border-radius:10px;background:#fbfdff;}
+  .more-data summary{cursor:pointer;padding:9px 11px;color:#5c6d84;font-size:11px;font-weight:800;list-style:none;}
+  .more-data summary::-webkit-details-marker{display:none;}
+  .more-data summary:before{content:"+";display:inline-block;width:14px;color:var(--blue);font-weight:900;}
+  .more-data[open] summary:before{content:"−";}
+  .more-data .kv{padding:0 11px 10px;}
+  .more-data .kv-item b{text-transform:none;letter-spacing:0;font-size:10px;}
   .modal-note{margin:12px 0 0;padding:10px 12px;border:1px solid #f0dfc4;border-radius:9px;background:#fff9ef;color:#8a5a16;font-size:11px;line-height:1.7;}
   @media (max-width:980px){
     .wrap{width:calc(100% - 28px);margin:22px auto 28px;}
@@ -113,7 +129,7 @@
     .stats{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 12px 0;}
     .filters{padding:12px;}
     .table-wrap{max-height:none;}
-    .kv{grid-template-columns:1fr;}
+    .kv{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media (max-width:640px){
     h1{font-size:32px;}
@@ -125,9 +141,10 @@
     .filter-label{display:none;}
     .filters select,.search{flex:1 1 100%;min-width:0;}
     .scroll-hint{display:block;}
-    th.col-id,td.col-id{width:56px;min-width:56px;max-width:56px;}
-    th.col-recipe,td.col-recipe{left:56px;width:168px;min-width:168px;max-width:168px;}
+    th.col-id,td.col-id{width:70px;min-width:70px;max-width:70px;}
+    th.col-recipe,td.col-recipe{left:70px;width:168px;min-width:168px;max-width:168px;}
     table{min-width:1080px;}
+    .kv{grid-template-columns:1fr;}
     .modal{padding:8px;}
     .modal-card{max-height:94vh;}
   }
@@ -149,18 +166,17 @@
         <button type="button" class="lang-btn" data-lang="en">English</button>
         <button type="button" class="lang-btn" data-lang="ko">한국어</button>
       </div>
+      <a class="export-btn" id="exportXlsx" href="recipe-test.xlsx" download data-i18n="exportXlsx">导出表格</a>
+      <a class="export-btn primary" id="exportPdf" href="recipe-test-zh.pdf" download data-i18n="exportPdf">导出 PDF</a>
       <a class="home-link" id="homeLink" href="index.html?lang=zh"><span data-i18n="home">← 首页</span></a>
     </div>
   </header>
 
   <section class="hero">
-    <span class="kicker" data-i18n="kicker">RECIPE TEST · READ ONLY</span>
+    <span class="kicker" data-i18n="kicker">RECIPE TEST</span>
     <h1 data-i18n="title">配方测试</h1>
-    <span class="title-sub" data-i18n="titleSub">MACHINE SHOTS LINKED TO RECIPES</span>
-    <p class="lede" data-i18n="lede">在机器数据页逐行点「导出」并选择配方后进入这里；记录保存在本机 MySQL，本页是只读快照。编号与配方名称固定在左侧两列。</p>
     <div class="pills">
-      <span class="pill"><span class="dot"></span><span data-i18n="readonly">只读快照</span></span>
-      <span class="pill amber" data-i18n="snapshot">数据快照</span>
+      <span class="pill"><span class="dot"></span><span data-i18n="readonly">只读</span></span>
       <span class="pill" id="updatedPill">2026-12-04 18:00</span>
     </div>
   </section>
@@ -197,17 +213,12 @@
             <th style="width:250px" data-i18n="thCsv">CSV 文件名</th>
             <th style="width:90px" data-i18n="thBy">加入人</th>
             <th style="width:145px" data-i18n="thAt">加入时间</th>
-            <th style="width:76px" data-i18n="thAction">操作</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
       <div class="empty" id="empty" hidden data-i18n="empty">当前筛选没有记录</div>
     </div>
-    <footer class="foot">
-      <span><b data-i18n="footSource">数据来源：本机 MySQL · machine_export_rows</b><span data-i18n="footNote"> · 只读，不改动远端 DWConfiguration</span></span>
-      <span id="footCount">0 / 0</span>
-    </footer>
   </section>
 </main>
 
@@ -222,6 +233,10 @@
     </div>
     <div class="modal-body">
       <div class="kv" id="detailKv"></div>
+      <details class="more-data" id="moreData" hidden>
+        <summary><span data-i18n="moreData">其它数据</span> · <span id="moreCount">0</span></summary>
+        <div class="kv" id="extraKv"></div>
+      </details>
       <p class="modal-note" id="detailNote" hidden></p>
     </div>
   </div>
@@ -229,25 +244,26 @@
 
 <script>
   window.__RECIPE_ROWS__ = [{"id":7,"machine":"CWMC2","machineLabel":"MC2","source_idx":725432,"shot_time":"2026-12-04 15:27:39","mold_number":5,"shot_number":111,"csv_name":"NB 85 E2611002_3phr 190 20.cvs","tag2":"9385","recipe_id":"r_mx8kxjlskqgxd","recipe_name":"8500/清寷E2611002-1 100/3","note":"","created_by_name":"杰","created_at_text":"2026-12-04 19:26:47","payload":{"idx":725432,"Cavity":0,"NGmark":0,"Shot_Time":"2026-12-04 15:27:39","TimeStamp":"2026-12-04 15:27:39","Cycle_Time":417,"Shot_Number":111,"Feeder_Speed":10,"Filling_Time":0,"Machine_Name":"CWMC2","Gass_Shot_Off":"189","Max_Screw_RPM":35.5,"Injection_Time":0.6200000047683716,"SFV_MoldNumber":5,"Clamp_open_time":5.880000114440918,"Set_Mold_Number":"265","Clamp_Close_Time":2.3499999046325684,"Cushion_Position":4.989999771118164,"Additional_Info_1":"NB 85 E2611002_3phr 190 20.cvs","Additional_Info_2":"9385","Average_Screw_RPM":31.399999618530273,"CPM_OutPut_Left_1":68.9000015258789,"CPM_OutPut_Left_2":71.0999984741211,"Max_Back_Pressure":24.799999237060547,"Plasticizing_Time":11.75,"CPM_OutPut_Right_1":33,"CPM_OutPut_Right_2":32.20000076293945,"Hopper_Temperature":55,"Mold_Temperature_1":204.8999938964844,"Mold_Temperature_2":204.5,"Mold_Temperature_3":204.8999938964844,"Mold_Temperature_4":204.6000061035156,"Mold_Temperature_5":204.3999938964844,"Mold_Temperature_6":205.1000061035156,"Mold_Temperature_7":204.6000061035156,"Mold_Temperature_8":205.8000030517578,"Mold_Temperature_9":205.8999938964844,"Clamp_Open_Position":260.1000061035156,"Max_Injection_Speed":122.5999984741211,"Mold_Temperature_10":0,"Mold_Temperature_11":0,"Mold_Temperature_12":0,"Barrel_Temperature_1":202.6999969482422,"Barrel_Temperature_2":202.8000030517578,"Barrel_Temperature_3":203,"Barrel_Temperature_4":203,"Barrel_Temperature_5":203.1000061035156,"Barrel_Temperature_6":201.6999969482422,"Barrel_Temperature_7":201.1000061035156,"CPM_Start_Pressure_1":0.30000001192092896,"CPM_Start_Pressure_2":22.100000381469727,"Feeder_OperationTime":0,"Switch_Over_Position":0,"Average_Back_Pressure":21.600000381469727,"Barrel_Front_Pressure":225,"Charge_A_TIP_Pressure":"219.6","Injection_Gate_Status":"00000321","Plasticizing_Position":18.200000762939453,"Max_Injection_Pressure":142.1999969482422,"Operation_Instructions":"260","SuckBack_A_TIP_Pressure":"183.5","Injection_A_TIP_Pressure":"222.4","Max_Switch_Over_Pressure":0,"ChargeLatency_A_TIP_Pressure":"190.9"}}];
-  window.__GENERATED_AT__ = '2026-12-04 19:52';
+  window.__RECIPE_SCHEMA__ = [{"key":"Id","zh":"编号","en":"No.","ko":"번호","unit":"","section":"shot"},{"key":"Recipe_Name","zh":"配方名称","en":"Recipe","ko":"배합 이름","unit":"","section":"shot"},{"key":"Machine_Label","zh":"机台","en":"Machine","ko":"머신","unit":"","section":"shot"},{"key":"Shot_Time","zh":"Shot 时间","en":"Shot time","ko":"Shot 시간","unit":"","section":"shot"},{"key":"SFV_MoldNumber","zh":"模具号","en":"Mold","ko":"금형","unit":"","section":"shot"},{"key":"Shot_Number","zh":"模次","en":"Shot","ko":"타수","unit":"","section":"shot"},{"key":"Additional_Info_1","zh":"附加信息 1","en":"Additional info 1","ko":"추가 정보 1","unit":"","section":"shot"},{"key":"Additional_Info_2","zh":"附加信息 2","en":"Additional info 2","ko":"추가 정보 2","unit":"","section":"shot"},{"key":"NGmark","zh":"NG","en":"NG","ko":"NG","unit":"","section":"extra"},{"key":"Injection_Time","zh":"注射时间(s)","en":"Injection time (s)","ko":"사출 시간(s)","unit":"s","section":"process"},{"key":"Filling_Time","zh":"填充时间(s)","en":"Filling time (s)","ko":"충전 시간(s)","unit":"s","section":"process"},{"key":"Plasticizing_Time","zh":"塑化时间(s)","en":"Plasticizing time (s)","ko":"가소화 시간(s)","unit":"s","section":"process"},{"key":"Cycle_Time","zh":"周期(s)","en":"Cycle time (s)","ko":"사이클(s)","unit":"s","section":"process"},{"key":"Clamp_Close_Time","zh":"合模时间(s)","en":"Clamp close time (s)","ko":"형체 시간(s)","unit":"s","section":"process"},{"key":"Cushion_Position","zh":"缓冲位置","en":"Cushion position","ko":"쿠션 위치","unit":"","section":"process"},{"key":"Switch_Over_Position","zh":"转压位置","en":"Switch-over position","ko":"전환 위치","unit":"","section":"process"},{"key":"Plasticizing_Position","zh":"塑化位置","en":"Plasticizing position","ko":"가소화 위치","unit":"","section":"process"},{"key":"Clamp_Open_Position","zh":"开模位置","en":"Clamp open position","ko":"형개 위치","unit":"","section":"process"},{"key":"Max_Injection_Speed","zh":"最大注射速度","en":"Max injection speed","ko":"최대 사출 속도","unit":"","section":"process"},{"key":"Max_Screw_RPM","zh":"最大螺杆转速","en":"Max screw RPM","ko":"최대 스크류 회전수","unit":"rpm","section":"process"},{"key":"Average_Screw_RPM","zh":"平均螺杆转速","en":"Average screw RPM","ko":"평균 스크류 회전수","unit":"rpm","section":"process"},{"key":"Max_Injection_Pressure","zh":"最大注射压力","en":"Max injection pressure","ko":"최대 사출 압력","unit":"","section":"process"},{"key":"Max_Switch_Over_Pressure","zh":"最大转压压力","en":"Max switch-over pressure","ko":"최대 전환 압력","unit":"","section":"process"},{"key":"Max_Back_Pressure","zh":"最大背压","en":"Max back pressure","ko":"최대 배압","unit":"","section":"process"},{"key":"Average_Back_Pressure","zh":"平均背压","en":"Average back pressure","ko":"평균 배압","unit":"","section":"process"},{"key":"Barrel_Temperature_1","zh":"料筒温度1","en":"Barrel temp 1","ko":"배럴 온도 1","unit":"°C","section":"process"},{"key":"Barrel_Temperature_2","zh":"料筒温度2","en":"Barrel temp 2","ko":"배럴 온도 2","unit":"°C","section":"process"},{"key":"Barrel_Temperature_3","zh":"料筒温度3","en":"Barrel temp 3","ko":"배럴 온도 3","unit":"°C","section":"process"},{"key":"Barrel_Temperature_4","zh":"料筒温度4","en":"Barrel temp 4","ko":"배럴 온도 4","unit":"°C","section":"process"},{"key":"Barrel_Temperature_5","zh":"料筒温度5","en":"Barrel temp 5","ko":"배럴 온도 5","unit":"°C","section":"process"},{"key":"Barrel_Temperature_6","zh":"料筒温度6","en":"Barrel temp 6","ko":"배럴 온도 6","unit":"°C","section":"process"},{"key":"Barrel_Temperature_7","zh":"料筒温度7","en":"Barrel temp 7","ko":"배럴 온도 7","unit":"°C","section":"process"},{"key":"Hopper_Temperature","zh":"料斗温度","en":"Hopper temp","ko":"호퍼 온도","unit":"°C","section":"process"},{"key":"Mold_Temperature_1","zh":"模具温度1","en":"Mold temp 1","ko":"금형 온도 1","unit":"°C","section":"process"},{"key":"Mold_Temperature_2","zh":"模具温度2","en":"Mold temp 2","ko":"금형 온도 2","unit":"°C","section":"process"},{"key":"Mold_Temperature_3","zh":"模具温度3","en":"Mold temp 3","ko":"금형 온도 3","unit":"°C","section":"process"},{"key":"Mold_Temperature_4","zh":"模具温度4","en":"Mold temp 4","ko":"금형 온도 4","unit":"°C","section":"process"},{"key":"Cavity","zh":"模穴数","en":"Cavity","ko":"캐비티 수","unit":"pcs","section":"process"},{"key":"AInjection_Time","zh":"A组注射时间","en":"A-side injection time","ko":"A측 사출 시간","unit":"s","section":"extra"},{"key":"Max_AInjection_Pressure","zh":"A组最大注射压力","en":"A-side max injection pressure","ko":"A측 최대 사출 압력","unit":"","section":"extra"},{"key":"Average_ABack_Pressure","zh":"A组平均背压","en":"A-side average back pressure","ko":"A측 평균 배압","unit":"","section":"extra"},{"key":"idx","zh":"源记录 idx","en":"Source record idx","ko":"원본 기록 idx","unit":"","section":"extra"},{"key":"Created_By","zh":"加入人","en":"Added by","ko":"추가한 사람","unit":"","section":"shot"},{"key":"Created_At_Text","zh":"加入时间","en":"Added at","ko":"추가 시간","unit":"","section":"shot"}];
+  window.__GENERATED_AT__ = '2026-12-04 20:19';
 </script>
 <script>
 (function () {
   'use strict';
   var ROWS = window.__RECIPE_ROWS__ || [];
+  var SCHEMA = window.__RECIPE_SCHEMA__ || [];
   var GENERATED_AT = window.__GENERATED_AT__ || '';
   var I18N = {
     zh: {
       docTitle: '配方测试 · SSC',
       brand: 'SSC 材料系统',
-      brandSub: 'MATERIAL SYSTEM · RECIPE TEST',
+      brandSub: 'MATERIAL SYSTEM',
       home: '← 首页',
-      kicker: 'RECIPE TEST · READ ONLY',
+      kicker: 'RECIPE TEST',
       title: '配方测试',
-      titleSub: '机器 SHOT 与配方关联清单',
-      lede: '在机器数据页逐行点「导出」并选择配方后进入这里；记录保存在本机 MySQL，本页是只读快照。编号与配方名称固定在左侧两列。',
-      readonly: '只读快照',
-      snapshot: '数据快照',
+      readonly: '只读',
+      exportXlsx: '导出表格',
+      exportPdf: '导出 PDF',
       statRows: '记录',
       statRecipes: '配方',
       statMolds: '模具',
@@ -268,28 +284,24 @@
       thCsv: 'CSV 文件名',
       thBy: '加入人',
       thAt: '加入时间',
-      thAction: '操作',
       detail: '详情',
       empty: '当前筛选没有记录',
-      footSource: '数据来源：本机 MySQL · machine_export_rows',
-      footNote: ' · 只读，不改动远端 DWConfiguration',
-      footCount: '{shown} / {total}',
       detailTitle: '记录详情',
       close: '关闭',
       note: '补录说明',
+      moreData: '其它数据',
       valueEmpty: '--'
     },
     en: {
       docTitle: 'Recipe Test · SSC',
       brand: 'SSC Material System',
-      brandSub: 'MATERIAL SYSTEM · RECIPE TEST',
+      brandSub: 'MATERIAL SYSTEM',
       home: '← Home',
-      kicker: 'RECIPE TEST · READ ONLY',
+      kicker: 'RECIPE TEST',
       title: 'Recipe Test',
-      titleSub: 'MACHINE SHOTS LINKED TO RECIPES',
-      lede: 'Rows are added from Machine Data by choosing Export and linking a recipe. Records live in local MySQL; this page is a read-only snapshot. No. and Recipe stay frozen on the left.',
-      readonly: 'Read-only snapshot',
-      snapshot: 'Data snapshot',
+      readonly: 'Read-only',
+      exportXlsx: 'Export Excel',
+      exportPdf: 'Export PDF',
       statRows: 'Records',
       statRecipes: 'Recipes',
       statMolds: 'Molds',
@@ -310,28 +322,24 @@
       thCsv: 'CSV file',
       thBy: 'Added by',
       thAt: 'Added at',
-      thAction: 'Action',
       detail: 'Details',
       empty: 'No records match the current filters.',
-      footSource: 'Source: local MySQL · machine_export_rows',
-      footNote: ' · read-only; remote DWConfiguration is not modified',
-      footCount: '{shown} / {total}',
       detailTitle: 'Record details',
       close: 'Close',
       note: 'Supplement note',
+      moreData: 'Other data',
       valueEmpty: '--'
     },
     ko: {
       docTitle: '배합 테스트 · SSC',
       brand: 'SSC 자재 시스템',
-      brandSub: 'MATERIAL SYSTEM · RECIPE TEST',
+      brandSub: 'MATERIAL SYSTEM',
       home: '← 홈',
-      kicker: 'RECIPE TEST · READ ONLY',
+      kicker: 'RECIPE TEST',
       title: '배합 테스트',
-      titleSub: '머신 SHOT과 배합 연결 목록',
-      lede: '머신 데이터 페이지에서 행별로 「내보내기」를 누르고 배합을 선택하면 이곳에 들어옵니다. 기록은 로컬 MySQL에 저장되며 이 페이지는 읽기 전용 스냅샷입니다. 번호와 배합 이름은 왼쪽 두 열에 고정됩니다.',
-      readonly: '읽기 전용 스냅샷',
-      snapshot: '데이터 스냅샷',
+      readonly: '읽기 전용',
+      exportXlsx: 'Excel 내보내기',
+      exportPdf: 'PDF 내보내기',
       statRows: '기록',
       statRecipes: '배합',
       statMolds: '금형',
@@ -352,15 +360,12 @@
       thCsv: 'CSV 파일',
       thBy: '추가한 사람',
       thAt: '추가 시간',
-      thAction: '작업',
       detail: '상세',
       empty: '현재 필터에 맞는 기록이 없습니다.',
-      footSource: '데이터 출처: 로컬 MySQL · machine_export_rows',
-      footNote: ' · 읽기 전용, 원격 DWConfiguration은 수정하지 않습니다',
-      footCount: '{shown} / {total}',
       detailTitle: '기록 상세',
       close: '닫기',
       note: '보충 설명',
+      moreData: '기타 데이터',
       valueEmpty: '--'
     }
   };
@@ -375,13 +380,17 @@
   var statRowsEl = document.getElementById('statRows');
   var statRecipesEl = document.getElementById('statRecipes');
   var statMoldsEl = document.getElementById('statMolds');
-  var footCountEl = document.getElementById('footCount');
   var updatedPill = document.getElementById('updatedPill');
   var homeLink = document.getElementById('homeLink');
+  var exportXlsx = document.getElementById('exportXlsx');
+  var exportPdf = document.getElementById('exportPdf');
   var modal = document.getElementById('detailModal');
   var detailTitle = document.getElementById('detailTitle');
   var detailSub = document.getElementById('detailSub');
   var detailKv = document.getElementById('detailKv');
+  var extraKv = document.getElementById('extraKv');
+  var moreData = document.getElementById('moreData');
+  var moreCount = document.getElementById('moreCount');
   var detailNote = document.getElementById('detailNote');
   var detailClose = document.getElementById('detailClose');
 
@@ -405,6 +414,42 @@
     }
     return v;
   }
+  function firstFilled() {
+    for (var i = 0; i < arguments.length; i++) {
+      var v = arguments[i];
+      if (v !== null && v !== undefined && String(v).trim() !== '') return v;
+    }
+    return '';
+  }
+  function columnValue(row, key) {
+    var p = row.payload || {};
+    switch (key) {
+      case 'Id': return row.id;
+      case 'Recipe_Name': return row.recipe_name;
+      case 'Machine_Label': return firstFilled(row.machineLabel, row.machine);
+      case 'Shot_Time': return firstFilled(row.shot_time, p.Shot_Time);
+      case 'SFV_MoldNumber': return firstFilled(row.mold_number, p.SFV_MoldNumber);
+      case 'Shot_Number': return firstFilled(row.shot_number, p.Shot_Number);
+      case 'Additional_Info_1': return firstFilled(row.csv_name, p.Additional_Info_1);
+      case 'Additional_Info_2': return firstFilled(row.tag2, p.Additional_Info_2);
+      case 'idx': return firstFilled(row.source_idx, p.idx);
+      case 'Created_By': return firstFilled(row.created_by_name, row.created_by);
+      case 'Created_At_Text': return row.created_at_text;
+      default: return p[key];
+    }
+  }
+  function extraValue(v) {
+    if (v !== null && typeof v === 'object') {
+      try { return JSON.stringify(v); } catch (e) { return String(v); }
+    }
+    return v;
+  }
+  var SCHEMA_KEYS = {};
+  SCHEMA.forEach(function (col) { SCHEMA_KEYS[col.key] = true; });
+  var EXTRA_ALIAS = {
+    Machine_Name: true, Shot_Time: true, SFV_MoldNumber: true, Shot_Number: true,
+    Additional_Info_1: true, Additional_Info_2: true, idx: true, TimeStamp: true
+  };
   function unique(values) {
     var seen = {};
     var out = [];
@@ -460,45 +505,47 @@
     list.forEach(function (row) {
       var tr = document.createElement('tr');
       tr.innerHTML =
-        '<td class="col-id num"><span class="id-pill">' + esc(row.id) + '</span></td>' +
-        '<td class="col-recipe"><b>' + val(row.recipe_name) + '</b><small>' + esc(row.recipe_id || '') + '</small></td>' +
+        '<td class="col-id num"><div class="id-stack"><span class="id-pill">' + esc(row.id) + '</span>' +
+        '<button type="button" class="detail-btn">' + esc(t('detail')) + '</button></div></td>' +
+        '<td class="col-recipe"><b>' + val(row.recipe_name) + '</b></td>' +
         '<td><span class="machine">' + val(row.machineLabel || row.machine) + '</span></td>' +
         '<td><span class="time">' + val(row.shot_time) + '</span></td>' +
         '<td class="num">' + val(row.mold_number) + '</td>' +
         '<td class="num">' + val(row.shot_number) + '</td>' +
         '<td><span class="csv">' + val(row.csv_name) + '</span></td>' +
         '<td>' + val(row.created_by_name) + '</td>' +
-        '<td><span class="time">' + val(row.created_at_text) + '</span></td>' +
-        '<td><button type="button" class="detail-btn">' + esc(t('detail')) + '</button></td>';
+        '<td><span class="time">' + val(row.created_at_text) + '</span></td>';
       tr.querySelector('.detail-btn').addEventListener('click', function () { openDetail(row); });
       rowsEl.appendChild(tr);
     });
     emptyEl.hidden = list.length > 0;
-    footCountEl.textContent = t('footCount').replace('{shown}', String(list.length)).replace('{total}', String(ROWS.length));
   }
 
   function openDetail(row) {
     detailTitle.textContent = t('detailTitle') + ' · #' + row.id;
-    detailSub.textContent = (row.machineLabel || row.machine) + ' · ' + (row.shot_time || '--') + ' · ' + (row.recipe_name || '--');
+    detailSub.textContent = (row.machineLabel || row.machine) + ' · ' + (row.shot_time || '--');
     detailKv.innerHTML = '';
-    var payload = row.payload || {};
-    var keys = Object.keys(payload).filter(function (k) {
-      var v = payload[k];
-      return v !== null && v !== undefined && String(v).trim() !== '' && typeof v !== 'object';
-    });
-    var priority = ['idx', 'Machine_Name', 'Shot_Time', 'SFV_MoldNumber', 'Shot_Number', 'Additional_Info_1', 'Additional_Info_2'];
-    keys.sort(function (a, b) {
-      var ia = priority.indexOf(a); var ib = priority.indexOf(b);
-      if (ia < 0) ia = 999; if (ib < 0) ib = 999;
-      if (ia !== ib) return ia - ib;
-      return a.localeCompare(b);
-    });
-    keys.forEach(function (k) {
+    extraKv.innerHTML = '';
+    SCHEMA.forEach(function (col) {
       var item = document.createElement('div');
       item.className = 'kv-item';
-      item.innerHTML = '<b>' + esc(k.replace(/_/g, ' ')) + '</b><span>' + esc(displayValue(payload[k])) + '</span>';
+      var v = columnValue(row, col.key);
+      item.innerHTML = '<b>' + esc(col[lang] || col.zh) + '</b><span>' + val(displayValue(extraValue(v))) + '</span>';
       detailKv.appendChild(item);
     });
+    var payload = row.payload || {};
+    var extraKeys = Object.keys(payload).filter(function (k) {
+      return !SCHEMA_KEYS[k] && !EXTRA_ALIAS[k] && payload[k] !== null && payload[k] !== undefined && String(payload[k]).trim() !== '';
+    }).sort();
+    extraKeys.forEach(function (k) {
+      var item = document.createElement('div');
+      item.className = 'kv-item';
+      item.innerHTML = '<b>' + esc(k) + '</b><span>' + val(displayValue(extraValue(payload[k]))) + '</span>';
+      extraKv.appendChild(item);
+    });
+    moreData.hidden = extraKeys.length === 0;
+    moreData.open = false;
+    moreCount.textContent = String(extraKeys.length);
     if (row.note) {
       detailNote.hidden = false;
       detailNote.textContent = t('note') + '：' + row.note;
@@ -537,6 +584,9 @@
       btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
     });
     homeLink.href = 'index.html?lang=' + lang;
+    exportXlsx.href = 'recipe-test.xlsx';
+    exportPdf.href = 'recipe-test-' + lang + '.pdf';
+    exportPdf.setAttribute('download', 'recipe-test-' + lang + '.pdf');
     if (persist) {
       try { localStorage.setItem('sscLang', lang); } catch (e) {}
       try {

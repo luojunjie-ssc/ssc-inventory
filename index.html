@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="ssc-release" content="20261204195212-55a11e39">
+<head><meta name="ssc-release" content="20261204201956-55a11e39">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
@@ -177,7 +177,7 @@
       <button class="gate-btn" id="homeGateBtn" type="submit">Open workspace</button>
       <p class="gate-msg" id="gateMsg"></p>
     </form>
-    <div class="gate-foot"><span id="gateFoot">Read-only pages · no data changes</span><span>SSC</span></div>
+    <div class="gate-foot"><span>SSC</span><span id="gateFoot">Read-only</span></div>
   </div>
 </div>
 <main class="wrap">
@@ -192,14 +192,12 @@
           <button type="button" class="lang-btn" data-lang="en">English</button>
           <button type="button" class="lang-btn" data-lang="ko">한국어</button>
         </div>
-        <div class="top-meta"><span class="dot"></span><span data-i18n="topMeta">GITHUB PAGES · 只读入口</span></div>
       </div>
     </header>
 
     <section class="hero">
       <div class="eyebrow">SSC WORKSPACE</div>
       <h1><span class="title-main" data-i18n="title">材料系统</span><span class="title-sub" data-i18n="titleSub">Material System</span></h1>
-      <p class="lede" data-i18n="lede">选择要查看的记录页。库存与研发测试两个入口，均为只读页面，不改动本地数据。</p>
     </section>
 
     <div class="cards-bar">
@@ -229,7 +227,6 @@
         <div class="card-body">
           <span class="kicker" data-i18n="invKicker">INVENTORY · READ ONLY</span>
           <h2><span class="card-name" data-i18n="invName">库存记录</span><small data-i18n="invSub">Material Inventory</small></h2>
-          <p class="desc" data-i18n="invDesc">查看材料库存快照、分类汇总和最新更新时间，可直接导出 PDF 或 Excel 表格。</p>
           <div class="chips">
             <span class="chip green" data-i18n="invChip1">免登录 · 只读</span>
             <span class="chip" data-i18n="invChip2">材料 · 分组</span>
@@ -253,7 +250,6 @@
         <div class="card-body">
           <span class="kicker" data-i18n="testKicker">R&amp;D TESTS · READ ONLY</span>
           <h2><span class="card-name" data-i18n="testName">测试项目</span><small data-i18n="testSub">R&amp;D Test Records</small></h2>
-          <p class="desc" data-i18n="testDesc">查看研发测试记录的项目、配方、投入量、所用材料、测量数据与结果摘要，支持中英韩切换。</p>
           <div class="chips">
             <span class="chip amber" data-i18n="testChip1">访问密码</span>
             <span class="chip" data-i18n="testChip2">研发测试</span>
@@ -276,7 +272,6 @@
         <div class="card-body">
           <span class="kicker" data-i18n="recipeKicker">RECIPE TEST · READ ONLY</span>
           <h2><span class="card-name" data-i18n="recipeName">配方测试</span><small data-i18n="recipeSub">Recipe Test</small></h2>
-          <p class="desc" data-i18n="recipeDesc">查看机器 shot 与配方关联后的测试清单，编号与配方名称固定冻结，可查看整行参数；支持中英韩切换。</p>
           <div class="chips">
             <span class="chip amber" data-i18n="recipeChip1">配方关联</span>
             <span class="chip" data-i18n="recipeChip2">冻结列</span>
@@ -288,8 +283,7 @@
     </section>
 
     <footer class="foot">
-      <span><b>SSC MATERIAL SYSTEM</b><span data-i18n="foot1"> · 只读记录入口</span></span>
-      <span data-i18n="foot2">数据以各页面快照为准 · 只读入口</span>
+      <span><b>SSC MATERIAL SYSTEM</b></span>
     </footer>
   </main>
   <script>
@@ -467,7 +461,7 @@
           empty: 'Enter the access password',
           wrong: 'Incorrect password, try again',
           ok: 'Verified, opening…',
-          foot: 'Read-only pages · no data changes'
+          foot: 'Read-only'
         },
         zh: {
           brand: 'SSC 材料系统',
@@ -480,7 +474,7 @@
           empty: '请输入访问密码',
           wrong: '密码不对，请重试',
           ok: '验证通过，正在进入…',
-          foot: '只读页面 · 不修改数据'
+          foot: '只读'
         },
         ko: {
           brand: 'SSC 자재 시스템',
@@ -493,7 +487,7 @@
           empty: '접근 비밀번호를 입력하세요',
           wrong: '비밀번호가 틀립니다. 다시 시도하세요',
           ok: '확인되었습니다. 입장 중…',
-          foot: '읽기 전용 페이지 · 데이터 미변경'
+          foot: '읽기 전용'
         }
       };
 
