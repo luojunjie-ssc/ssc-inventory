@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="ssc-release" content="20261208210040-1fa7b80d">
+<head><meta name="ssc-release" content="20261209201953">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>研发测试记录</title>
@@ -156,6 +156,46 @@
     white-space: nowrap;
   }
   .btn:hover { background: #f7faff; border-color: #b9cdf1; }
+
+  /* ===== 投入量合计：默认全部记录，日期筛选后同步更新 ===== */
+  .input-summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 16px; border-bottom: 1px solid #edf1f6; flex-wrap: wrap;
+    background: linear-gradient(100deg, #f3f8ff 0%, #fbfdff 62%, #fff 100%);
+  }
+  .input-summary-main { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; min-width: 0; }
+  .input-summary-copy { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .input-summary-label { color: #78859a; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+  .input-summary-value { color: var(--navy); font-size: 28px; font-weight: 850; letter-spacing: -.03em; line-height: 1.08; font-variant-numeric: tabular-nums; }
+  .input-summary-value span { margin-left: 2px; color: #657287; font-size: 12px; font-weight: 700; letter-spacing: 0; }
+  .input-summary-meta { color: #7c8ca0; font-size: 11px; font-weight: 600; }
+  .input-summary-breakdown { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: #78859a; font-size: 11px; }
+  .input-summary-breakdown b { color: #405068; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .input-detail-btn { flex: 0 0 auto; }
+  .input-detail-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .input-detail-wrap { overflow-x: auto; }
+  .input-detail-table { width: 100%; min-width: 560px; border-collapse: collapse; table-layout: fixed; }
+  .input-detail-table th, .input-detail-table td {
+    padding: 7px 8px; border-top: 1px solid #edf2f8; text-align: left;
+    font-size: 11px; line-height: 1.5; vertical-align: top;
+  }
+  .input-detail-table th {
+    border-top: 0; background: #f5f9ff; color: #69798e; font-size: 10px; font-weight: 800;
+    white-space: nowrap;
+  }
+  .input-detail-table td { color: #405068; overflow-wrap: anywhere; }
+  .input-detail-table .qty { color: var(--navy); font-weight: 800; white-space: nowrap; }
+  .input-detail-table .recs { color: #7c8ca0; font-size: 10px; }
+  .input-detail-table .role { display: inline-block; margin-left: 5px; padding: 1px 5px; border-radius: 999px; background: #eef4ff; color: var(--blue); font-size: 9px; font-weight: 700; }
+  .input-detail-table .role.aux { background: #fff6e7; color: #986000; }
+  .input-detail-empty { padding: 20px 8px; color: #9aa5b5; font-size: 12px; }
+
+  @media (max-width: 860px) {
+    .input-summary { align-items: flex-start; padding: 12px; }
+    .input-summary-main { gap: 8px 12px; }
+    .input-summary-breakdown { flex: 1 1 100%; }
+    .input-detail-btn { width: 100%; }
+  }
 
   .table-scroll { overflow-x: auto; }
 
@@ -621,6 +661,22 @@
       <button class="btn" id="clearFilter" type="button" data-i18n="clear">清空筛选</button>
     </div>
 
+    <div class="input-summary" id="inputSummary">
+      <div class="input-summary-main">
+        <div class="input-summary-copy">
+          <span class="input-summary-label" data-i18n="inputTotalLabel">投入量合计</span>
+          <div class="input-summary-value"><b id="inputTotalValue">0</b><span>kg</span></div>
+          <span class="input-summary-meta" id="inputTotalMeta"></span>
+        </div>
+        <div class="input-summary-breakdown" id="inputTotalBreakdown">
+          <span><span data-i18n="inputBase">主料投入</span> <b id="inputBaseTotal">0 kg</b></span>
+          <span><span data-i18n="inputAux">辅料投入</span> <b id="inputAuxTotal">0 kg</b></span>
+          <span><span data-i18n="inputMaterialTotal">材料合计</span> <b id="inputMaterialTotal">0 kg</b></span>
+        </div>
+      </div>
+      <button class="btn input-detail-btn" id="inputDetailBtn" type="button" data-i18n="inputDetailBtn">投入量详情</button>
+    </div>
+
     <div class="table-scroll">
       <table id="previewTable">
         <caption data-i18n="caption">研发测试记录 · 只读预览</caption>
@@ -834,6 +890,11 @@
       colInput: '投入量', colMaterials: '所用材料', colMeasure: '测量数据', colResult: '结果摘要',
       colMachineStatus: '机台 / 状态', colPurpose: '目的', colSample: '样品 / 寄出',
       colLogistics: '接收方 / 运单号', colLabor: '工时 / 人员', colNote: '备注',
+      inputTotalLabel: '投入量合计', inputDetailBtn: '投入量详情', inputDetailTitle: '投入量详情',
+      inputDetailKicker: 'INPUT SUMMARY · MATERIALS', inputAll: '全部记录', inputFiltered: '当前筛选',
+      inputBase: '主料投入', inputAux: '辅料投入', inputMaterialTotal: '材料合计',
+      inputMaterialTable: '材料汇总', inputRecordTable: '按记录明细', inputUsedIn: '用于记录',
+      inputNoData: '当前筛选没有投入记录',
       showMore: '展开', showLess: '收起', detail: '详情', detailTitle: '测试详情',
       modalKicker: '测试记录 · 全部信息', modalClose: '关闭',
       fieldDate: '日期', fieldProject: '项目名称', fieldMachine: '机台', fieldStatus: '状态',
@@ -871,6 +932,11 @@
       colInput: 'Input', colMaterials: 'Materials', colMeasure: 'Measurements', colResult: 'Result',
       colMachineStatus: 'Machine / Status', colPurpose: 'Purpose', colSample: 'Sample / Shipped',
       colLogistics: 'Receiver / Tracking', colLabor: 'Hours / Workers', colNote: 'Note',
+      inputTotalLabel: 'Total input', inputDetailBtn: 'Input details', inputDetailTitle: 'Input details',
+      inputDetailKicker: 'INPUT SUMMARY · MATERIALS', inputAll: 'All records', inputFiltered: 'Current filters',
+      inputBase: 'Base input', inputAux: 'Auxiliary input', inputMaterialTotal: 'Material total',
+      inputMaterialTable: 'Material summary', inputRecordTable: 'Per-record details', inputUsedIn: 'Used in',
+      inputNoData: 'No input records for the current filters',
       showMore: 'More', showLess: 'Less', detail: 'Details', detailTitle: 'Test details',
       modalKicker: 'TEST RECORD · FULL DETAILS', modalClose: 'Close',
       fieldDate: 'Date', fieldProject: 'Project', fieldMachine: 'Machine', fieldStatus: 'Status',
@@ -908,6 +974,11 @@
       colInput: '투입량', colMaterials: '사용 재료', colMeasure: '측정 데이터', colResult: '결과 요약',
       colMachineStatus: '설비 / 상태', colPurpose: '목적', colSample: '샘플 / 출고',
       colLogistics: '수령처 / 운송장', colLabor: '공수 / 인원', colNote: '비고',
+      inputTotalLabel: '총 투입량', inputDetailBtn: '투입량 상세', inputDetailTitle: '투입량 상세',
+      inputDetailKicker: 'INPUT SUMMARY · MATERIALS', inputAll: '전체 기록', inputFiltered: '현재 필터',
+      inputBase: '주재료 투입', inputAux: '보조재 투입', inputMaterialTotal: '재료 합계',
+      inputMaterialTable: '재료 집계', inputRecordTable: '기록별 상세', inputUsedIn: '사용 기록',
+      inputNoData: '현재 필터에 투입 기록이 없습니다',
       showMore: '더보기', showLess: '접기', detail: '상세', detailTitle: '테스트 상세',
       modalKicker: '테스트 기록 · 전체 정보', modalClose: '닫기',
       fieldDate: '날짜', fieldProject: '프로젝트명', fieldMachine: '설비', fieldStatus: '상태',
@@ -1314,18 +1385,25 @@
   }
 
   var lastModalFocus = null;
-  function openDetailModal(row) {
-    if (!row) return;
+  function openModalHtml(title, kicker, bodyHtml) {
     var modal = $('detailModal');
     if (!modal) return;
     lastModalFocus = document.activeElement;
-    $('modalTitle').textContent = t('detailTitle') + ' · #' + (row.testNo || '—');
-    $('modalKicker').textContent = t('modalKicker');
-    $('modalBody').innerHTML = modalHtml(row);
+    $('modalTitle').textContent = title;
+    $('modalKicker').textContent = kicker;
+    $('modalBody').innerHTML = bodyHtml;
     modal.hidden = false;
     document.body.classList.add('modal-open');
     var close = $('modalClose');
     if (close) close.focus();
+  }
+  function openDetailModal(row) {
+    if (!row) return;
+    openModalHtml(t('detailTitle') + ' · #' + (row.testNo || '—'), t('modalKicker'), modalHtml(row));
+  }
+  function openInputDetailModal() {
+    var rows = filteredRows();
+    openModalHtml(t('inputDetailTitle'), t('inputDetailKicker'), inputDetailHtml(rows));
   }
 
   function closeDetailModal() {
@@ -1395,6 +1473,120 @@
     return sortRows(list);
   }
 
+  /* ===== 投入量合计：默认统计全部记录；日期/搜索/机台筛选后按当前结果统计 ===== */
+  function inputStats(rows) {
+    var base = 0;
+    var aux = 0;
+    var groups = {};
+    (rows || []).forEach(function (row) {
+      var rowBase = Number(row.inputKg);
+      if (isFinite(rowBase)) base += rowBase;
+      (Array.isArray(row.materials) ? row.materials : []).forEach(function (m) {
+        var qty = Number(m.qty);
+        if (!isFinite(qty)) qty = 0;
+        if (m.role === 'aux') aux += qty;
+        var key = [String(m.name || ''), String(m.unit || 'kg'), String(m.role || 'base'), String(m.category || '')].join('|');
+        var item = groups[key];
+        if (!item) {
+          item = groups[key] = {
+            name: localizedMaterialName(m) || String(m.name || '—'),
+            unit: String(m.unit || 'kg'),
+            category: m.category || '',
+            role: m.role || 'base',
+            qty: 0,
+            records: []
+          };
+        }
+        item.qty += qty;
+        var no = String(row.testNo == null ? '' : row.testNo).trim();
+        if (no && item.records.indexOf(no) < 0) item.records.push(no);
+      });
+    });
+    var materials = Object.keys(groups).map(function (key) { return groups[key]; }).sort(function (a, b) {
+      if (b.qty !== a.qty) return b.qty - a.qty;
+      return String(a.name).localeCompare(String(b.name), 'zh-CN', { numeric: true, sensitivity: 'base' });
+    });
+    return { base: base, aux: aux, material: base + aux, rows: rows || [], materials: materials };
+  }
+
+  function inputScopeText() {
+    var from = String($('dateFrom').value || '').trim();
+    var to = String($('dateTo').value || '').trim();
+    if (from && to) return from + ' – ' + to;
+    if (from) return from + ' –';
+    if (to) return '– ' + to;
+    if (String($('kw').value || '').trim() || String($('machineFilter').value || '').trim()) return t('inputFiltered');
+    return t('inputAll');
+  }
+
+  function inputSummaryText(rows) {
+    return inputScopeText() + ' · ' + t('count', { n: (rows || []).length });
+  }
+
+  function renderInputSummary(rows) {
+    if (!$('inputTotalValue')) return;
+    var stats = inputStats(rows);
+    $('inputTotalValue').textContent = fmt(stats.base);
+    $('inputBaseTotal').textContent = fmt(stats.base) + ' kg';
+    $('inputAuxTotal').textContent = fmt(stats.aux) + ' kg';
+    $('inputMaterialTotal').textContent = fmt(stats.material) + ' kg';
+    $('inputTotalMeta').textContent = inputSummaryText(rows);
+    $('inputDetailBtn').disabled = !(rows && rows.length);
+  }
+
+  function inputMaterialTableHtml(materials) {
+    if (!materials.length) return '<div class="input-detail-empty">' + esc(t('detailNoMaterial')) + '</div>';
+    var head = '<thead><tr><th>' + esc(t('materialName')) + '</th><th>' + esc(t('materialCategory')) + '</th>' +
+      '<th>' + esc(t('materialQty')) + '</th><th>' + esc(t('inputUsedIn')) + '</th></tr></thead>';
+    var body = materials.map(function (m) {
+      var role = m.role === 'aux' ? t('roleAux') : t('roleBase');
+      var roleClass = m.role === 'aux' ? 'role aux' : 'role';
+      return '<tr><td>' + esc(m.name) + '<span class="' + roleClass + '">' + esc(role) + '</span></td>' +
+        '<td>' + esc(translateCategory(m.category) || '—') + '</td>' +
+        '<td><span class="qty">' + esc(fmt(m.qty) + ' ' + m.unit) + '</span></td>' +
+        '<td class="recs">' + (m.records.length ? esc(m.records.map(function (n) { return '#' + n; }).join(' / ')) : '<span class="muted">—</span>') + '</td></tr>';
+    }).join('');
+    return '<div class="input-detail-wrap"><table class="material-detail-table input-detail-table">' + head + '<tbody>' + body + '</tbody></table></div>';
+  }
+
+  function inputRecordTableHtml(rows) {
+    if (!rows.length) return '<div class="input-detail-empty">' + esc(t('inputNoData')) + '</div>';
+    var head = '<thead><tr><th>' + esc(t('colTestNo')) + '</th><th>' + esc(t('colDate')) + '</th>' +
+      '<th>' + esc(t('fieldInput')) + '</th><th>' + esc(t('detailMaterials')) + '</th></tr></thead>';
+    var body = rows.map(function (row) {
+      var mats = Array.isArray(row.materials) ? row.materials : [];
+      var matText = mats.length ? mats.map(function (m) {
+        return esc(localizedMaterialName(m) || m.name || '—') + ' <span class="qty">' + esc(fmt(m.qty) + ' ' + (m.unit || 'kg')) + '</span>';
+      }).join('<br>') : '<span class="muted">—</span>';
+      return '<tr><td><b>#' + esc(row.testNo || '—') + '</b></td>' +
+        '<td>' + esc(row.date || '—') + '</td>' +
+        '<td><span class="qty">' + (row.inputKg == null || row.inputKg === '' ? '—' : esc(fmt(row.inputKg) + ' kg')) + '</span></td>' +
+        '<td>' + matText + '</td></tr>';
+    }).join('');
+    return '<div class="input-detail-wrap"><table class="material-detail-table input-detail-table">' + head + '<tbody>' + body + '</tbody></table></div>';
+  }
+
+  function inputDetailHtml(rows) {
+    if (!rows || !rows.length) return '<div class="detail-empty">' + esc(t('inputNoData')) + '</div>';
+    var stats = inputStats(rows);
+    return '<div class="modal-summary">' +
+        '<div class="modal-idline"><span class="m-testno">' + esc(fmt(stats.base)) + ' kg</span>' +
+          '<span class="m-date">' + esc(inputScopeText()) + '</span>' +
+          '<span class="tag count">' + esc(t('count', { n: rows.length })) + '</span></div>' +
+        '<div class="modal-fields">' +
+          modalField(t('inputBase'), fmt(stats.base) + ' kg', '', true) +
+          modalField(t('inputAux'), fmt(stats.aux) + ' kg') +
+          modalField(t('inputMaterialTotal'), fmt(stats.material) + ' kg', '', true) +
+        '</div>' +
+      '</div>' +
+      '<div class="detail-grid">' +
+        '<section class="detail-box detail-materials"><h3>' + esc(t('inputMaterialTable')) + ' · ' + stats.materials.length + '</h3>' +
+          inputMaterialTableHtml(stats.materials) + '</section>' +
+        '<section class="detail-box detail-materials"><h3>' + esc(t('inputRecordTable')) + ' · ' + rows.length + '</h3>' +
+          inputRecordTableHtml(rows) + '</section>' +
+      '</div>';
+  }
+
   function renderMachineOptions() {
     var selected = $('machineFilter').value;
     var names = [];
@@ -1447,6 +1639,7 @@
 
   function render() {
     var all = filteredRows();
+    renderInputSummary(all);
     var total = all.length;
     var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     if (currentPage > pages) currentPage = pages;
@@ -1662,6 +1855,7 @@
     $(id).addEventListener('input', function () { currentPage = 1; render(); });
     $(id).addEventListener('change', function () { currentPage = 1; render(); });
   });
+  $('inputDetailBtn').addEventListener('click', openInputDetailModal);
   $('clearFilter').addEventListener('click', function () {
     $('kw').value = '';
     $('machineFilter').value = '';
