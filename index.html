@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="ssc-release" content="20261208210040-1fa7b80d">
+<head><meta name="ssc-release" content="20261209210025-a7d7a325">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
@@ -566,6 +566,17 @@
         }
       }
 
+      function nextPage() {
+        try {
+          var raw = new URLSearchParams(location.search).get('next') || '';
+          if (!/^[A-Za-z0-9._-]+\.html(?:[?#][^\s]*)?$/.test(raw)) return '';
+          if (raw === 'index.html' || raw.indexOf('index.html?') === 0) return '';
+          return raw;
+        } catch (e) {
+          return '';
+        }
+      }
+
       function grantHomeAccess() {
         try {
           localStorage.setItem('sscHomeAccess', '1');
@@ -574,6 +585,8 @@
         document.body.classList.remove('gated');
         var gate = document.getElementById('homeGate');
         if (gate) gate.classList.add('off');
+        var next = nextPage();
+        if (next) setTimeout(function () { location.replace(next); }, 120);
       }
 
       var homeGate = document.getElementById('homeGate');
