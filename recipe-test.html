@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh">
-<head><meta name="ssc-release" content="20261210210026-881d6818">
+<head><meta name="ssc-release" content="20261211210024-012555bf">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>配方测试 · SSC</title>
@@ -102,6 +102,10 @@
   .id-stack{display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
   .id-top{display:flex;align-items:center;gap:7px;}
   .id-stack .detail-btn{font-size:9.5px;padding:3px 6px;}
+  .id-stack .del-btn{font-size:9.5px;padding:3px 6px;border-color:#f0cfd0;background:#fff5f5;color:#b4383a;}
+  .id-stack .del-btn:hover{border-color:#e08c8e;background:#ffecec;}
+  .id-stack .del-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .id-ops{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
   .machine{color:var(--navy);font-weight:800;white-space:nowrap;}
   .csv{color:#506078;overflow-wrap:anywhere;}
   .time{white-space:nowrap;font-variant-numeric:tabular-nums;color:#5c6b80;}
@@ -124,6 +128,27 @@
   .modal-close{border:1px solid #dce6f3;background:#fff;color:#53647c;border-radius:8px;padding:6px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;}
   .modal-close:hover{border-color:#b9cdf1;background:#f7faff;}
   .modal-body{overflow:auto;padding:14px 18px 20px;background:#f3f7fc;}
+  .modal-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:11px 18px;border-top:1px solid #eef3f9;background:#fff;}
+  .modal-foot .foot-state{color:#7886a0;font-size:11px;line-height:1.5;min-height:16px;}
+  .modal-foot .foot-state.ok{color:#1a7f4b;font-weight:800;}
+  .modal-foot .foot-state.err{color:#c23934;font-weight:800;}
+  .modal-foot .foot-btns{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;}
+  .modal-foot button{font:inherit;font-size:11.5px;font-weight:800;border-radius:8px;padding:7px 13px;cursor:pointer;white-space:nowrap;}
+  .btn-primary{border:1px solid var(--navy);background:var(--navy);color:#fff;}
+  .btn-primary:hover{background:#22314f;}
+  .btn-ghost{border:1px solid #d7e2f1;background:#fff;color:#42546c;}
+  .btn-ghost:hover{border-color:#b9cdf1;background:#f7faff;}
+  .btn-ghost:disabled,.btn-primary:disabled{opacity:.55;cursor:not-allowed;}
+  .tds-sheet.editing .tds-value,.tds-sheet.editing .tds-title{padding:0;}
+  .tds-input{width:100%;box-sizing:border-box;border:1px solid #c3d3ea;border-radius:4px;background:#fffdf3;color:#172033;font:inherit;font-size:11px;font-weight:700;padding:3px 6px;text-align:right;line-height:1.35;}
+  .tds-input:focus{outline:2px solid rgba(37,99,235,.28);border-color:#5f8fe0;background:#fff;}
+  .tds-title .tds-input{font-size:16px;font-weight:900;padding:4px 7px;text-align:left;margin:-4px 0;}
+  .tds-meta .tds-input{font-size:10px;font-weight:700;padding:2px 5px;text-align:left;max-width:230px;}
+  .tds-unit .tds-input{text-align:center;font-size:10px;}
+  .tds-formulation .tds-input{text-align:left;}
+  .tds-note .tds-input{font-size:10.5px;font-weight:600;text-align:left;resize:vertical;}
+  .tds-input.is-changed{background:#fff4d6;border-color:#e0b34d;}
+  .edit-pill{display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;background:#fff4d6;border:1px solid #e6c675;color:#8a6a12;font-size:9px;font-weight:800;}
   .detail-doc{max-width:820px;margin:0 auto;padding:24px 28px 20px;background:#fff;border:1px solid #e2eaf4;border-radius:14px;box-shadow:0 12px 28px rgba(21,44,84,.08);}
   .mold-doc-title{margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #1c2b45;color:#172033;font-size:19px;font-weight:900;line-height:1.3;letter-spacing:-.01em;word-break:break-word;overflow-wrap:anywhere;}
   .tds-kicker{margin:0 0 4px;color:#788696;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;}
@@ -146,9 +171,7 @@
   .tds-table .tds-unit{color:#6e7c8c;text-align:center;font-size:9.5px;font-weight:700;text-transform:none;white-space:nowrap;}
   .tds-table .tds-value{color:#172033;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:pre-wrap;}
   .tds-table .tds-polymer{text-align:left;font-weight:800;}
-  .tds-formulation col.tds-c1{width:40%;}
-  .tds-formulation col.tds-c2{width:14%;}
-  .tds-formulation col.tds-c3{width:46%;}
+  .tds-formulation th,.tds-formulation td{width:100%;}
   .tds-note{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;margin-top:10px;padding:7px 8px;border:1px solid #cfd5dc;background:#f7f8f9;color:#33445a;font-size:10.5px;line-height:1.5;}
   .tds-note b{font-weight:900;text-transform:uppercase;}
   .tds-note span{white-space:pre-wrap;overflow-wrap:anywhere;}
@@ -375,13 +398,22 @@
       </details>
       <p class="modal-note" id="detailNote" hidden></p>
     </div>
+    <div class="modal-foot" id="detailFoot" hidden>
+      <span class="foot-state" id="detailState"></span>
+      <div class="foot-btns">
+        <button type="button" class="btn-ghost" id="detailReset">重置为原始 CSV 数据</button>
+        <button type="button" class="btn-ghost" id="detailCancel" hidden>取消</button>
+        <button type="button" class="btn-primary" id="detailEdit">编辑</button>
+        <button type="button" class="btn-primary" id="detailSave" hidden>保存</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-  window.__RECIPE_ROWS__ = [{"id":9,"machine":"CWMC1","machineLabel":"MC1","source_idx":725673,"shot_time":"2026-12-07 16:51:41","mold_number":3,"shot_number":94,"csv_name":"RF_1018tcx_3phr.csv","tag2":"BP_E85","recipe_id":"r_mxcv5asmhcbmn","recipe_name":"8500/RF-18-1018TCX/100/3","note":"","created_by_name":"杰","created_at_text":"2026-12-07 19:29:51","payload":{"idx":725673,"Cavity":0,"NGmark":0,"Shot_Time":"2026-12-07 16:51:41","TimeStamp":"2026-12-07 16:51:41","Cycle_Time":890,"Shot_Number":94,"Feeder_Speed":0,"Filling_Time":0,"Machine_Name":"CWMC1","Gass_Shot_Off":"190","Max_Screw_RPM":39.70000076293945,"Injection_Time":0.7699999809265137,"SFV_MoldNumber":3,"Clamp_open_time":0.009999999776482582,"Set_Mold_Number":"nb","Clamp_Close_Time":4.170000076293945,"Cushion_Position":5,"Additional_Info_1":"RF_1018tcx_3phr.csv","Additional_Info_2":"BP_E85","Average_Screw_RPM":31.100000381469727,"CPM_OutPut_Left_1":66.9000015258789,"CPM_OutPut_Left_2":67.5,"Max_Back_Pressure":24.399999618530273,"Plasticizing_Time":16.6299991607666,"CPM_OutPut_Right_1":70.4000015258789,"CPM_OutPut_Right_2":73,"Hopper_Temperature":51.5,"Mold_Temperature_1":205.1000061035156,"Mold_Temperature_2":205,"Mold_Temperature_3":205.1999969482422,"Mold_Temperature_4":204.8000030517578,"Mold_Temperature_5":205.6999969482422,"Mold_Temperature_6":205.3999938964844,"Mold_Temperature_7":205,"Mold_Temperature_8":205.1999969482422,"Mold_Temperature_9":204.8999938964844,"Clamp_Open_Position":260.1000061035156,"Max_Injection_Speed":118.4000015258789,"Mold_Temperature_10":0,"Mold_Temperature_11":0,"Mold_Temperature_12":0,"Barrel_Temperature_1":201.6000061035156,"Barrel_Temperature_2":201.8999938964844,"Barrel_Temperature_3":201.8999938964844,"Barrel_Temperature_4":202.1000061035156,"Barrel_Temperature_5":201.8999938964844,"Barrel_Temperature_6":200.1000061035156,"Barrel_Temperature_7":200.1999969482422,"CPM_Start_Pressure_1":0.10000000149011612,"CPM_Start_Pressure_2":22.100000381469727,"Feeder_OperationTime":0,"Switch_Over_Position":0,"Average_Back_Pressure":21.5,"Barrel_Front_Pressure":218.6999969482422,"Charge_A_TIP_Pressure":"217.9","Injection_Gate_Status":"07000321","Plasticizing_Position":8,"Max_Injection_Pressure":123.6999969482422,"Operation_Instructions":"","SuckBack_A_TIP_Pressure":"180.5","Injection_A_TIP_Pressure":"221.4","Max_Switch_Over_Pressure":0,"ChargeLatency_A_TIP_Pressure":"195.6","AInjection_Time":0.7599999904632568,"Max_AInjection_Pressure":123.19999694824219,"Average_ABack_Pressure":22},"rec":{"rec_idx":725663,"Barrel_Temperature":"202.0/202.0/202.0/202.0/202.0/200.0/200.0/55.0","Mold_Temperature":"205.0/205.0/205.0/205.0/205.0/205.0/205.0/205.0/205.0/100.0/0.0/0.0","Chg_Speed":"32.0/32.0/32.0/0.0","BackPressure":"22.50/22.50/22.70/0.00","Chg_Position":"10.0/20.0/53.0/0.0","Inj_Velocity":"120.0/0.0/0.0/37.0/0.0/0.0/0.0/0.0/0.0/0.0","Inj_Pressure":"140.0/0.0/20.0/54.7/0.0/0.0/0.0/0.0/0.0/0.0","CPM_OutPut":"75/75/65/65","CPM_Start_Pressure_1":0,"CPM_Start_Pressure_2":22,"Additional_Info_2":"BP_E85","SFV_MoldNumber":3,"Suckback_Position":"26.0/23.8"}},{"id":7,"machine":"CWMC2","machineLabel":"MC2","source_idx":725432,"shot_time":"2026-12-04 15:27:39","mold_number":5,"shot_number":111,"csv_name":"NB 85 E2611002_3phr 190 20.cvs","tag2":"9385","recipe_id":"r_mx8kxjlskqgxd","recipe_name":"8500/清寷E2611002-1 100/3","note":"","created_by_name":"杰","created_at_text":"2026-12-04 19:26:47","payload":{"idx":725432,"Cavity":0,"NGmark":0,"Shot_Time":"2026-12-04 15:27:39","TimeStamp":"2026-12-04 15:27:39","Cycle_Time":417,"Shot_Number":111,"Feeder_Speed":10,"Filling_Time":0,"Machine_Name":"CWMC2","Gass_Shot_Off":"189","Max_Screw_RPM":35.5,"Injection_Time":0.6200000047683716,"SFV_MoldNumber":5,"Clamp_open_time":5.880000114440918,"Set_Mold_Number":"265","Clamp_Close_Time":2.3499999046325684,"Cushion_Position":4.989999771118164,"Additional_Info_1":"NB 85 E2611002_3phr 190 20.cvs","Additional_Info_2":"9385","Average_Screw_RPM":31.399999618530273,"CPM_OutPut_Left_1":68.9000015258789,"CPM_OutPut_Left_2":71.0999984741211,"Max_Back_Pressure":24.799999237060547,"Plasticizing_Time":11.75,"CPM_OutPut_Right_1":33,"CPM_OutPut_Right_2":32.20000076293945,"Hopper_Temperature":55,"Mold_Temperature_1":204.8999938964844,"Mold_Temperature_2":204.5,"Mold_Temperature_3":204.8999938964844,"Mold_Temperature_4":204.6000061035156,"Mold_Temperature_5":204.3999938964844,"Mold_Temperature_6":205.1000061035156,"Mold_Temperature_7":204.6000061035156,"Mold_Temperature_8":205.8000030517578,"Mold_Temperature_9":205.8999938964844,"Clamp_Open_Position":260.1000061035156,"Max_Injection_Speed":122.5999984741211,"Mold_Temperature_10":0,"Mold_Temperature_11":0,"Mold_Temperature_12":0,"Barrel_Temperature_1":202.6999969482422,"Barrel_Temperature_2":202.8000030517578,"Barrel_Temperature_3":203,"Barrel_Temperature_4":203,"Barrel_Temperature_5":203.1000061035156,"Barrel_Temperature_6":201.6999969482422,"Barrel_Temperature_7":201.1000061035156,"CPM_Start_Pressure_1":0.30000001192092896,"CPM_Start_Pressure_2":22.100000381469727,"Feeder_OperationTime":0,"Switch_Over_Position":0,"Average_Back_Pressure":21.600000381469727,"Barrel_Front_Pressure":225,"Charge_A_TIP_Pressure":"219.6","Injection_Gate_Status":"00000321","Plasticizing_Position":18.200000762939453,"Max_Injection_Pressure":142.1999969482422,"Operation_Instructions":"260","SuckBack_A_TIP_Pressure":"183.5","Injection_A_TIP_Pressure":"222.4","Max_Switch_Over_Pressure":0,"ChargeLatency_A_TIP_Pressure":"190.9","AInjection_Time":0.6200000047683716,"Max_AInjection_Pressure":144.89999389648438,"Average_ABack_Pressure":21.100000381469727},"rec":{"rec_idx":725422,"Barrel_Temperature":"203.0/203.0/203.0/203.0/203.0/201.0/201.0/55.0","Mold_Temperature":"205.0/205.0/205.0/205.0/205.0/205.0/205.0/205.0/205.0/25.0/0.0/0.0","Chg_Speed":"32.0/32.0/32.0/0.0","BackPressure":"22.50/22.50/22.70/0.00","Chg_Position":"10.0/20.0/38.0/0.0","Inj_Velocity":"130.0/0.0/0.0/37.0/0.0/0.0/0.0/0.0/0.0/0.0","Inj_Pressure":"150.0/0.0/0.0/48.5/0.0/0.0/0.0/0.0/0.0/0.0","CPM_OutPut":"90/90/50/50","CPM_Start_Pressure_1":0,"CPM_Start_Pressure_2":22,"Additional_Info_2":"9385","SFV_MoldNumber":5,"Suckback_Position":"28.0/22.0"}}];
+  window.__RECIPE_ROWS__ = [{"id":11,"machine":"CWMC2","machineLabel":"MC2","source_idx":726712,"shot_time":"2026-12-10 19:34:01","mold_number":2,"shot_number":535,"csv_name":"9631fly85wh_100_5_2.csv","tag2":"9385","recipe_id":"r_mxgxhtd0ecbvn","recipe_name":"9631/FLY85/WHITE/100/5/2","note":"","overrides":{"gas":"190","gir":"71.9%","phr":"5","rpm":"38/38/38","back":"23/23/23.3","date":"2026/12/10","load":"28.0/37.0","shape":"SL72-87（2号模具）","title":"9631/FLY85/WHITE/100/5/2","trial":"9385","barrel":"212.5/212.5/210.5/210.5/209.5/208.5/208.5/55","remark":"9385","cpmTime":"0.7","injSpeed":"140","cpmOutput":"50%","hotRunner":"214/214/214/214/214/214/214/214/214","cpmPressure":"22","injPressure":"150"},"created_by_name":"杰","created_at_text":"2026-12-10 23:17:58","payload":{"idx":726712,"Cavity":0,"NGmark":0,"Shot_Time":"2026-12-10 19:34:01","TimeStamp":"2026-12-10 19:34:01","Cycle_Time":556,"Shot_Number":535,"Feeder_Speed":10,"Filling_Time":0,"Machine_Name":"CWMC2","Gass_Shot_Off":"190","Max_Screw_RPM":41.70000076293945,"Injection_Time":0.6600000262260437,"SFV_MoldNumber":2,"AInjection_Time":0.6600000262260437,"Clamp_open_time":5.920000076293945,"Set_Mold_Number":"sl72-87","Clamp_Close_Time":2.680000066757202,"Cushion_Position":5,"Additional_Info_1":"9631fly85wh_100_5_2.csv","Additional_Info_2":"9385","Average_Screw_RPM":37.70000076293945,"CPM_OutPut_Left_1":88.80000305175781,"CPM_OutPut_Left_2":89,"Max_Back_Pressure":23.799999237060547,"Plasticizing_Time":25.11000061035156,"CPM_OutPut_Right_1":48.5,"CPM_OutPut_Right_2":48.79999923706055,"Hopper_Temperature":56.099998474121094,"Mold_Temperature_1":214.3999938964844,"Mold_Temperature_2":214.3000030517578,"Mold_Temperature_3":214.3999938964844,"Mold_Temperature_4":214.3000030517578,"Mold_Temperature_5":214.3000030517578,"Mold_Temperature_6":214.1999969482422,"Mold_Temperature_7":214.3000030517578,"Mold_Temperature_8":213.8000030517578,"Mold_Temperature_9":214,"Clamp_Open_Position":260.20001220703125,"Max_Injection_Speed":132.39999389648438,"Mold_Temperature_10":0,"Mold_Temperature_11":0,"Mold_Temperature_12":0,"Barrel_Temperature_1":212.3999938964844,"Barrel_Temperature_2":212.5,"Barrel_Temperature_3":210.5,"Barrel_Temperature_4":210.5,"Barrel_Temperature_5":209.5,"Barrel_Temperature_6":208.5,"Barrel_Temperature_7":208.6000061035156,"CPM_Start_Pressure_1":0.20000000298023224,"CPM_Start_Pressure_2":22,"Feeder_OperationTime":0,"Switch_Over_Position":0,"Average_Back_Pressure":21.5,"Barrel_Front_Pressure":259.79998779296875,"Charge_A_TIP_Pressure":"263.9","Injection_Gate_Status":"00000301","Plasticizing_Position":7.789999961853027,"Average_ABack_Pressure":21.899999618530273,"Max_Injection_Pressure":82.30000305175781,"Operation_Instructions":"","Max_AInjection_Pressure":81,"SuckBack_A_TIP_Pressure":"183","Injection_A_TIP_Pressure":"261.9","Max_Switch_Over_Pressure":0,"ChargeLatency_A_TIP_Pressure":"199.8"},"rec":{"rec_idx":726702,"Barrel_Temperature":"212.5/212.5/210.5/210.5/209.5/208.5/208.5/55.0","Mold_Temperature":"214.0/214.0/214.0/214.0/214.0/214.0/214.0/214.0/214.0/25.0/0.0/0.0","Chg_Speed":"38.0/38.0/38.0/0.0","BackPressure":"23.00/23.00/23.30/0.00","Chg_Position":"10.0/20.0/37.0/0.0","Inj_Velocity":"140.0/0.0/39.0/37.0/0.0/0.0/0.0/0.0/0.0/0.0","Inj_Pressure":"150.0/0.0/0.0/65.0/0.0/0.0/0.0/0.0/0.0/0.0","CPM_OutPut":"90/90/50/50","CPM_Start_Pressure_1":0,"CPM_Start_Pressure_2":22,"Additional_Info_2":"9385","SFV_MoldNumber":2,"Suckback_Position":"28.0/26.5"}},{"id":10,"machine":"CWMC2","machineLabel":"MC2","source_idx":726715,"shot_time":"2026-12-10 19:41:40","mold_number":5,"shot_number":538,"csv_name":"9631fly85wh_100_5_2.csv","tag2":"9385","recipe_id":"r_mxgxhtd0ecbvn","recipe_name":"9631/FLY85/WHITE/100/5/2","note":"","overrides":{"gas":"190","gir":"90.2%","rpm":"38/38/38","back":"23/23/23","date":"2026/12/10","load":"28.0/30.5","shape":"SMALLSLAB-62（5号模具）","title":"9631/FLY85/WHITE/100/5/2","barrel":"212.5/212.5/210.5/210.5/209.5/208.5/208.5/55","chargeA":"5","cpmTime":"0.5","injSpeed":"140","cpmOutput":"65%","hotRunner":"214/214/214/214/214/214/214/214/214","cpmPressure":"22.1","injPressure":"155"},"created_by_name":"杰","created_at_text":"2026-12-10 22:52:42","payload":{"idx":726715,"Cavity":0,"NGmark":0,"Shot_Time":"2026-12-10 19:41:40","TimeStamp":"2026-12-10 19:41:40","Cycle_Time":607,"Shot_Number":538,"Feeder_Speed":10,"Filling_Time":0,"Machine_Name":"CWMC2","Gass_Shot_Off":"190","Max_Screw_RPM":41.70000076293945,"Injection_Time":0.5199999809265137,"SFV_MoldNumber":5,"AInjection_Time":0.5099999904632568,"Clamp_open_time":5.480000019073486,"Set_Mold_Number":"smallslab-62","Clamp_Close_Time":1.8700000047683716,"Cushion_Position":5,"Additional_Info_1":"9631fly85wh_100_5_2.csv","Additional_Info_2":"9385","Average_Screw_RPM":37.70000076293945,"CPM_OutPut_Left_1":88.5999984741211,"CPM_OutPut_Left_2":88.9000015258789,"Max_Back_Pressure":23.700000762939453,"Plasticizing_Time":20.13999938964844,"CPM_OutPut_Right_1":73.30000305175781,"CPM_OutPut_Right_2":74,"Hopper_Temperature":57.099998474121094,"Mold_Temperature_1":214.3000030517578,"Mold_Temperature_2":214.1000061035156,"Mold_Temperature_3":214.3000030517578,"Mold_Temperature_4":214.1000061035156,"Mold_Temperature_5":214.1000061035156,"Mold_Temperature_6":214.1000061035156,"Mold_Temperature_7":214,"Mold_Temperature_8":214.3000030517578,"Mold_Temperature_9":214,"Clamp_Open_Position":260.20001220703125,"Max_Injection_Speed":114.3000030517578,"Mold_Temperature_10":0,"Mold_Temperature_11":0,"Mold_Temperature_12":0,"Barrel_Temperature_1":212.5,"Barrel_Temperature_2":212.6000061035156,"Barrel_Temperature_3":210.5,"Barrel_Temperature_4":210.5,"Barrel_Temperature_5":209.6999969482422,"Barrel_Temperature_6":208.8000030517578,"Barrel_Temperature_7":208.6999969482422,"CPM_Start_Pressure_1":0.30000001192092896,"CPM_Start_Pressure_2":22.100000381469727,"Feeder_OperationTime":0,"Switch_Over_Position":0,"Average_Back_Pressure":20.899999618530273,"Barrel_Front_Pressure":265.79998779296875,"Charge_A_TIP_Pressure":"265","Injection_Gate_Status":"00000020","Plasticizing_Position":0.5,"Average_ABack_Pressure":21.5,"Max_Injection_Pressure":85.30000305175781,"Operation_Instructions":"","Max_AInjection_Pressure":84,"SuckBack_A_TIP_Pressure":"183.2","Injection_A_TIP_Pressure":"264.5","Max_Switch_Over_Pressure":0,"ChargeLatency_A_TIP_Pressure":"203.4"},"rec":{"rec_idx":726705,"Barrel_Temperature":"212.5/212.5/210.5/210.5/209.5/208.5/208.5/55.0","Mold_Temperature":"214.0/214.0/214.0/214.0/214.0/214.0/214.0/214.0/214.0/25.0/0.0/0.0","Chg_Speed":"38.0/38.0/38.0/0.0","BackPressure":"23.00/23.00/23.30/0.00","Chg_Position":"10.0/20.0/30.5/0.0","Inj_Velocity":"140.0/0.0/28.0/37.0/0.0/0.0/0.0/0.0/0.0/0.0","Inj_Pressure":"155.0/0.0/22.0/48.5/0.0/0.0/0.0/0.0/0.0/0.0","CPM_OutPut":"90/90/65/65","CPM_Start_Pressure_1":0,"CPM_Start_Pressure_2":22,"Additional_Info_2":"9385","SFV_MoldNumber":5,"Suckback_Position":"28.0/22.0"}},{"id":9,"machine":"CWMC1","machineLabel":"MC1","source_idx":725673,"shot_time":"2026-12-07 16:51:41","mold_number":3,"shot_number":94,"csv_name":"RF_1018tcx_3phr.csv","tag2":"BP_E85","recipe_id":"r_mxcv5asmhcbmn","recipe_name":"8500/RF-18-1018TCX/100/3","note":"","overrides":null,"created_by_name":"杰","created_at_text":"2026-12-07 19:29:51","payload":{"idx":725673,"Cavity":0,"NGmark":0,"Shot_Time":"2026-12-07 16:51:41","TimeStamp":"2026-12-07 16:51:41","Cycle_Time":890,"Shot_Number":94,"Feeder_Speed":0,"Filling_Time":0,"Machine_Name":"CWMC1","Gass_Shot_Off":"190","Max_Screw_RPM":39.70000076293945,"Injection_Time":0.7699999809265137,"SFV_MoldNumber":3,"Clamp_open_time":0.009999999776482582,"Set_Mold_Number":"nb","Clamp_Close_Time":4.170000076293945,"Cushion_Position":5,"Additional_Info_1":"RF_1018tcx_3phr.csv","Additional_Info_2":"BP_E85","Average_Screw_RPM":31.100000381469727,"CPM_OutPut_Left_1":66.9000015258789,"CPM_OutPut_Left_2":67.5,"Max_Back_Pressure":24.399999618530273,"Plasticizing_Time":16.6299991607666,"CPM_OutPut_Right_1":70.4000015258789,"CPM_OutPut_Right_2":73,"Hopper_Temperature":51.5,"Mold_Temperature_1":205.1000061035156,"Mold_Temperature_2":205,"Mold_Temperature_3":205.1999969482422,"Mold_Temperature_4":204.8000030517578,"Mold_Temperature_5":205.6999969482422,"Mold_Temperature_6":205.3999938964844,"Mold_Temperature_7":205,"Mold_Temperature_8":205.1999969482422,"Mold_Temperature_9":204.8999938964844,"Clamp_Open_Position":260.1000061035156,"Max_Injection_Speed":118.4000015258789,"Mold_Temperature_10":0,"Mold_Temperature_11":0,"Mold_Temperature_12":0,"Barrel_Temperature_1":201.6000061035156,"Barrel_Temperature_2":201.8999938964844,"Barrel_Temperature_3":201.8999938964844,"Barrel_Temperature_4":202.1000061035156,"Barrel_Temperature_5":201.8999938964844,"Barrel_Temperature_6":200.1000061035156,"Barrel_Temperature_7":200.1999969482422,"CPM_Start_Pressure_1":0.10000000149011612,"CPM_Start_Pressure_2":22.100000381469727,"Feeder_OperationTime":0,"Switch_Over_Position":0,"Average_Back_Pressure":21.5,"Barrel_Front_Pressure":218.6999969482422,"Charge_A_TIP_Pressure":"217.9","Injection_Gate_Status":"07000321","Plasticizing_Position":8,"Max_Injection_Pressure":123.6999969482422,"Operation_Instructions":"","SuckBack_A_TIP_Pressure":"180.5","Injection_A_TIP_Pressure":"221.4","Max_Switch_Over_Pressure":0,"ChargeLatency_A_TIP_Pressure":"195.6","AInjection_Time":0.7599999904632568,"Max_AInjection_Pressure":123.19999694824219,"Average_ABack_Pressure":22},"rec":{"rec_idx":725663,"Barrel_Temperature":"202.0/202.0/202.0/202.0/202.0/200.0/200.0/55.0","Mold_Temperature":"205.0/205.0/205.0/205.0/205.0/205.0/205.0/205.0/205.0/100.0/0.0/0.0","Chg_Speed":"32.0/32.0/32.0/0.0","BackPressure":"22.50/22.50/22.70/0.00","Chg_Position":"10.0/20.0/53.0/0.0","Inj_Velocity":"120.0/0.0/0.0/37.0/0.0/0.0/0.0/0.0/0.0/0.0","Inj_Pressure":"140.0/0.0/20.0/54.7/0.0/0.0/0.0/0.0/0.0/0.0","CPM_OutPut":"75/75/65/65","CPM_Start_Pressure_1":0,"CPM_Start_Pressure_2":22,"Additional_Info_2":"BP_E85","SFV_MoldNumber":3,"Suckback_Position":"26.0/23.8"}},{"id":7,"machine":"CWMC2","machineLabel":"MC2","source_idx":725432,"shot_time":"2026-12-04 15:27:39","mold_number":5,"shot_number":111,"csv_name":"NB 85 E2611002_3phr 190 20.cvs","tag2":"9385","recipe_id":"r_mx8kxjlskqgxd","recipe_name":"8500/清寷E2611002-1 100/3","note":"","overrides":null,"created_by_name":"杰","created_at_text":"2026-12-04 19:26:47","payload":{"idx":725432,"Cavity":0,"NGmark":0,"Shot_Time":"2026-12-04 15:27:39","TimeStamp":"2026-12-04 15:27:39","Cycle_Time":417,"Shot_Number":111,"Feeder_Speed":10,"Filling_Time":0,"Machine_Name":"CWMC2","Gass_Shot_Off":"189","Max_Screw_RPM":35.5,"Injection_Time":0.6200000047683716,"SFV_MoldNumber":5,"Clamp_open_time":5.880000114440918,"Set_Mold_Number":"265","Clamp_Close_Time":2.3499999046325684,"Cushion_Position":4.989999771118164,"Additional_Info_1":"NB 85 E2611002_3phr 190 20.cvs","Additional_Info_2":"9385","Average_Screw_RPM":31.399999618530273,"CPM_OutPut_Left_1":68.9000015258789,"CPM_OutPut_Left_2":71.0999984741211,"Max_Back_Pressure":24.799999237060547,"Plasticizing_Time":11.75,"CPM_OutPut_Right_1":33,"CPM_OutPut_Right_2":32.20000076293945,"Hopper_Temperature":55,"Mold_Temperature_1":204.8999938964844,"Mold_Temperature_2":204.5,"Mold_Temperature_3":204.8999938964844,"Mold_Temperature_4":204.6000061035156,"Mold_Temperature_5":204.3999938964844,"Mold_Temperature_6":205.1000061035156,"Mold_Temperature_7":204.6000061035156,"Mold_Temperature_8":205.8000030517578,"Mold_Temperature_9":205.8999938964844,"Clamp_Open_Position":260.1000061035156,"Max_Injection_Speed":122.5999984741211,"Mold_Temperature_10":0,"Mold_Temperature_11":0,"Mold_Temperature_12":0,"Barrel_Temperature_1":202.6999969482422,"Barrel_Temperature_2":202.8000030517578,"Barrel_Temperature_3":203,"Barrel_Temperature_4":203,"Barrel_Temperature_5":203.1000061035156,"Barrel_Temperature_6":201.6999969482422,"Barrel_Temperature_7":201.1000061035156,"CPM_Start_Pressure_1":0.30000001192092896,"CPM_Start_Pressure_2":22.100000381469727,"Feeder_OperationTime":0,"Switch_Over_Position":0,"Average_Back_Pressure":21.600000381469727,"Barrel_Front_Pressure":225,"Charge_A_TIP_Pressure":"219.6","Injection_Gate_Status":"00000321","Plasticizing_Position":18.200000762939453,"Max_Injection_Pressure":142.1999969482422,"Operation_Instructions":"260","SuckBack_A_TIP_Pressure":"183.5","Injection_A_TIP_Pressure":"222.4","Max_Switch_Over_Pressure":0,"ChargeLatency_A_TIP_Pressure":"190.9","AInjection_Time":0.6200000047683716,"Max_AInjection_Pressure":144.89999389648438,"Average_ABack_Pressure":21.100000381469727},"rec":{"rec_idx":725422,"Barrel_Temperature":"203.0/203.0/203.0/203.0/203.0/201.0/201.0/55.0","Mold_Temperature":"205.0/205.0/205.0/205.0/205.0/205.0/205.0/205.0/205.0/25.0/0.0/0.0","Chg_Speed":"32.0/32.0/32.0/0.0","BackPressure":"22.50/22.50/22.70/0.00","Chg_Position":"10.0/20.0/38.0/0.0","Inj_Velocity":"130.0/0.0/0.0/37.0/0.0/0.0/0.0/0.0/0.0/0.0","Inj_Pressure":"150.0/0.0/0.0/48.5/0.0/0.0/0.0/0.0/0.0/0.0","CPM_OutPut":"90/90/50/50","CPM_Start_Pressure_1":0,"CPM_Start_Pressure_2":22,"Additional_Info_2":"9385","SFV_MoldNumber":5,"Suckback_Position":"28.0/22.0"}}];
   window.__RECIPE_SCHEMA__ = [{"key":"Id","zh":"编号","en":"No.","ko":"번호","unit":"","section":"shot"},{"key":"Recipe_Name","zh":"配方名称","en":"Recipe","ko":"배합 이름","unit":"","section":"shot"},{"key":"Machine_Label","zh":"机台","en":"Machine","ko":"머신","unit":"","section":"shot"},{"key":"Shot_Time","zh":"Shot 时间","en":"Shot time","ko":"Shot 시간","unit":"","section":"shot"},{"key":"SFV_MoldNumber","zh":"模具号","en":"Mold","ko":"금형","unit":"","section":"shot"},{"key":"Shot_Number","zh":"模次","en":"Shot","ko":"타수","unit":"","section":"shot"},{"key":"Additional_Info_1","zh":"附加信息 1","en":"Additional info 1","ko":"추가 정보 1","unit":"","section":"shot"},{"key":"Additional_Info_2","zh":"附加信息 2","en":"Additional info 2","ko":"추가 정보 2","unit":"","section":"shot"},{"key":"NGmark","zh":"NG","en":"NG","ko":"NG","unit":"","section":"extra"},{"key":"Injection_Time","zh":"注射时间(s)","en":"Injection time (s)","ko":"사출 시간(s)","unit":"s","section":"process"},{"key":"Filling_Time","zh":"填充时间(s)","en":"Filling time (s)","ko":"충전 시간(s)","unit":"s","section":"process"},{"key":"Plasticizing_Time","zh":"塑化时间(s)","en":"Plasticizing time (s)","ko":"가소화 시간(s)","unit":"s","section":"process"},{"key":"Cycle_Time","zh":"周期(s)","en":"Cycle time (s)","ko":"사이클(s)","unit":"s","section":"process"},{"key":"Clamp_Close_Time","zh":"合模时间(s)","en":"Clamp close time (s)","ko":"형체 시간(s)","unit":"s","section":"process"},{"key":"Cushion_Position","zh":"缓冲位置","en":"Cushion position","ko":"쿠션 위치","unit":"","section":"process"},{"key":"Switch_Over_Position","zh":"转压位置","en":"Switch-over position","ko":"전환 위치","unit":"","section":"process"},{"key":"Plasticizing_Position","zh":"塑化位置","en":"Plasticizing position","ko":"가소화 위치","unit":"","section":"process"},{"key":"Clamp_Open_Position","zh":"开模位置","en":"Clamp open position","ko":"형개 위치","unit":"","section":"process"},{"key":"Max_Injection_Speed","zh":"最大注射速度","en":"Max injection speed","ko":"최대 사출 속도","unit":"","section":"process"},{"key":"Max_Screw_RPM","zh":"最大螺杆转速","en":"Max screw RPM","ko":"최대 스크류 회전수","unit":"rpm","section":"process"},{"key":"Average_Screw_RPM","zh":"平均螺杆转速","en":"Average screw RPM","ko":"평균 스크류 회전수","unit":"rpm","section":"process"},{"key":"Max_Injection_Pressure","zh":"最大注射压力","en":"Max injection pressure","ko":"최대 사출 압력","unit":"","section":"process"},{"key":"Max_Switch_Over_Pressure","zh":"最大转压压力","en":"Max switch-over pressure","ko":"최대 전환 압력","unit":"","section":"process"},{"key":"Max_Back_Pressure","zh":"最大背压","en":"Max back pressure","ko":"최대 배압","unit":"","section":"process"},{"key":"Average_Back_Pressure","zh":"平均背压","en":"Average back pressure","ko":"평균 배압","unit":"","section":"process"},{"key":"Barrel_Temperature_1","zh":"料筒温度1","en":"Barrel temp 1","ko":"배럴 온도 1","unit":"°C","section":"process"},{"key":"Barrel_Temperature_2","zh":"料筒温度2","en":"Barrel temp 2","ko":"배럴 온도 2","unit":"°C","section":"process"},{"key":"Barrel_Temperature_3","zh":"料筒温度3","en":"Barrel temp 3","ko":"배럴 온도 3","unit":"°C","section":"process"},{"key":"Barrel_Temperature_4","zh":"料筒温度4","en":"Barrel temp 4","ko":"배럴 온도 4","unit":"°C","section":"process"},{"key":"Barrel_Temperature_5","zh":"料筒温度5","en":"Barrel temp 5","ko":"배럴 온도 5","unit":"°C","section":"process"},{"key":"Barrel_Temperature_6","zh":"料筒温度6","en":"Barrel temp 6","ko":"배럴 온도 6","unit":"°C","section":"process"},{"key":"Barrel_Temperature_7","zh":"料筒温度7","en":"Barrel temp 7","ko":"배럴 온도 7","unit":"°C","section":"process"},{"key":"Hopper_Temperature","zh":"料斗温度","en":"Hopper temp","ko":"호퍼 온도","unit":"°C","section":"process"},{"key":"Mold_Temperature_1","zh":"模具温度1","en":"Mold temp 1","ko":"금형 온도 1","unit":"°C","section":"process"},{"key":"Mold_Temperature_2","zh":"模具温度2","en":"Mold temp 2","ko":"금형 온도 2","unit":"°C","section":"process"},{"key":"Mold_Temperature_3","zh":"模具温度3","en":"Mold temp 3","ko":"금형 온도 3","unit":"°C","section":"process"},{"key":"Mold_Temperature_4","zh":"模具温度4","en":"Mold temp 4","ko":"금형 온도 4","unit":"°C","section":"process"},{"key":"Cavity","zh":"模穴数","en":"Cavity","ko":"캐비티 수","unit":"pcs","section":"process"},{"key":"AInjection_Time","zh":"A组注射时间","en":"A-side injection time","ko":"A측 사출 시간","unit":"s","section":"extra"},{"key":"Max_AInjection_Pressure","zh":"A组最大注射压力","en":"A-side max injection pressure","ko":"A측 최대 사출 압력","unit":"","section":"extra"},{"key":"Average_ABack_Pressure","zh":"A组平均背压","en":"A-side average back pressure","ko":"A측 평균 배압","unit":"","section":"extra"},{"key":"idx","zh":"源记录 idx","en":"Source record idx","ko":"원본 기록 idx","unit":"","section":"extra"},{"key":"Created_By","zh":"加入人","en":"Added by","ko":"추가한 사람","unit":"","section":"shot"},{"key":"Created_At_Text","zh":"加入时间","en":"Added at","ko":"추가 시간","unit":"","section":"shot"}];
-  window.__GENERATED_AT__ = '2026-12-10 21:00';
+  window.__GENERATED_AT__ = '2026-12-11 21:00';
 </script>
 <script>/** @license
  *
@@ -1066,6 +1098,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   var moreCount = document.getElementById('moreCount');
   var detailNote = document.getElementById('detailNote');
   var detailClose = document.getElementById('detailClose');
+  var detailFoot = document.getElementById('detailFoot');
+  var detailStateEl = document.getElementById('detailState');
+  var detailEditBtn = document.getElementById('detailEdit');
+  var detailSaveBtn = document.getElementById('detailSave');
+  var detailCancelBtn = document.getElementById('detailCancel');
+  var detailResetBtn = document.getElementById('detailReset');
+  /* 只有本机服务端注入的预览页才允许改（GitHub Pages / 双击打开的 html 一律只读） */
+  var EDITABLE = !!window.__RECIPE_EDITABLE__;
+  var detailRow = null;
+  var detailEditing = false;
+  var detailBusy = false;
 
   function t(key) {
     var dict = I18N[lang] || I18N.zh;
@@ -1316,7 +1359,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var p = row.payload || {};
     var rec = row.rec || {};
     var date = String(row.shot_time || p.TimeStamp || '').trim().split(/\s+/)[0];
-    return {
+    var out = {
       date: date ? date.replace(/-/g, '/') : '',
       shape: moldShape(row),
       trial: String(p.Additional_Info_2 || row.tag2 || '').trim(),
@@ -1341,12 +1384,25 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       cpmTime: moldNum(p.Injection_Time || p.AInjection_Time),
       chargeA: '',
       cpmOutput: (function () {
-        var out = rec.CPM_OutPut ? moldProfileText(rec.CPM_OutPut, 1, true)
+        var out = rec.CPM_OutPut ? moldProfileText(rec.CPM_OutPut, 4, true)
           : moldMax([p.CPM_OutPut_Left_1, p.CPM_OutPut_Right_1, p.CPM_OutPut_Left_2, p.CPM_OutPut_Right_2]);
         return out ? out + '%' : '';
       })(),
       note: String(p.Operation_Instructions || row.note || '').trim()
     };
+    return applyRowOverrides(out, row);
+  }
+  /* 记录详情里手改过的值优先：只覆盖展示，不改原始 payload / rec。 */
+  function applyRowOverrides(values, row) {
+    var ov = row && row.overrides;
+    if (!ov || typeof ov !== 'object') return values;
+    Object.keys(ov).forEach(function (k) {
+      if (!Object.prototype.hasOwnProperty.call(values, k)) return;
+      var v = ov[k];
+      if (v === null || v === undefined || String(v).trim() === '') return;
+      values[k] = String(v);
+    });
+    return values;
   }
   function detailRecipeName(row) {
     var name = displayName(row.recipe_name);
@@ -1354,15 +1410,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (row.csv_name) return row.csv_name;
     return (row.machineLabel || row.machine || '') + ' · #' + row.id;
   }
-  function recipePhr(row) {
-    var name = String(row.recipe_name || '');
-    var m = name.match(/(?:^|[\/\s])(\d+(?:\.\d+)?)\/\d+$/);
-    return m ? m[1] : '';
-  }
   function buildDetailDoc(row) {
     var v = moldValues(row);
-    var title = detailRecipeName(row);
-    var phr = recipePhr(row);
+    var ov = (row && row.overrides) || {};
+    var title = (ov.title && String(ov.title).trim()) ? String(ov.title).trim() : detailRecipeName(row);
     function rowHtml(label, unit, value, field) {
       return '<tr><th class="tds-label">' + esc(label) + '</th><td class="tds-unit">' + esc(unit) +
         '</td><td class="tds-value" data-field="' + esc(field) + '">' + esc(value) + '</td></tr>';
@@ -1373,8 +1424,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
     var meta = [
       [moldT('date'), v.date, 'date'],
-      [moldT('shape'), v.shape, 'shape'],
-      [moldT('trial'), v.trial, 'trial']
+      [moldT('shape'), v.shape, 'shape']
     ].map(function (m) {
       return '<span><b>' + esc(m[0]) + '</b><span data-field="' + esc(m[2]) + '">' + esc(m[1]) + '</span></span>';
     }).join('');
@@ -1403,10 +1453,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       '<section class="tds-section">' +
         sectionHead(1, tdsT('std'), tdsT('stdEn')) +
         '<table class="tds-table tds-formulation">' +
-          '<colgroup><col class="tds-c1"><col class="tds-c2"><col class="tds-c3"></colgroup>' +
-          '<thead><tr><th>' + esc(tdsT('polymer')) + '</th><th>' + esc(tdsT('phr')) + '</th><th>' + esc(tdsT('remark')) + '</th></tr></thead>' +
-          '<tbody><tr><td class="tds-value tds-polymer">' + esc(title) + '</td><td class="tds-unit" data-field="phr">' + esc(phr) +
-          '</td><td class="tds-value" data-field="remark">' + esc(v.trial || v.note) + '</td></tr></tbody>' +
+          '<colgroup><col></colgroup>' +
+          '<thead><tr><th>' + esc(tdsT('polymer')) + '</th></tr></thead>' +
+          '<tbody><tr><td class="tds-value tds-polymer" data-field="title">' + esc(title) + '</td></tr></tbody>' +
         '</table>' +
       '</section>' +
       '<section class="tds-section">' +
@@ -1428,25 +1477,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       (v.note ? '<div class="tds-note"><b>' + esc(moldT('note')) + '</b><span data-field="note">' + esc(v.note) + '</span></div>' : '') +
       '</div>';
   }
-  function buildPdfPage(row, index, total) {
+  /* PDF 单页：直接复用「记录详情」的 TDS 表单结构，保证导出的 PDF 和页内详情一致 */
+  function buildTdsPrintPage(row, index, total) {
     var page = document.createElement('div');
     page.className = 'pdf-page';
-    var shotCols = SCHEMA.filter(function (c) { return c.section === 'shot'; });
-    var processCols = SCHEMA.filter(function (c) { return c.section === 'process'; });
-    var extraCols = SCHEMA.filter(function (c) { return c.section === 'extra'; });
-    var note = row.note ? '<div class="pdf-note"><b>' + esc(t('note')) + '</b><span>' + esc(row.note) + '</span></div>' : '';
     page.innerHTML =
       '<div class="pdf-head"><div class="pdf-brand"><span class="pdf-mark">SSC</span><div><b>' + esc(t('brand')) + '</b><small>' + esc(t('kicker')) + '</small></div></div>' +
         '<div class="pdf-meta">' + esc(t('pdfGenerated')) + '<br><span>' + esc(GENERATED_AT) + '</span></div></div>' +
-      '<h1>' + esc(t('docTitle')) + '</h1>' +
-      '<div class="pdf-recipe">' + esc(displayName(row.recipe_name) || '—') + '</div>' +
-      '<div class="pdf-shotline">' + esc(row.machineLabel || row.machine || '') + ' · ' + esc(row.shot_time || '') +
-        ' · Mold ' + esc(row.mold_number == null ? '' : row.mold_number) + ' · Shot ' + esc(row.shot_number == null ? '' : row.shot_number) + '</div>' +
-      '<section class="pdf-section"><h2><span>01</span>' + esc(t('pdfShot')) + '</h2><div class="pdf-kv">' + reportPairRows(shotCols, row) + '</div></section>' +
-      (processCols.length ? '<section class="pdf-section"><h2><span>02</span>' + esc(t('pdfProcess')) + '</h2><div class="pdf-kv">' + reportPairRows(processCols, row) + '</div></section>' : '') +
-      (extraCols.length ? '<section class="pdf-section"><h2><span>03</span>' + esc(t('pdfExtra')) + '</h2><div class="pdf-kv">' + reportPairRows(extraCols, row) + '</div></section>' : '') +
-      note +
-      '<div class="pdf-foot"><span>SSC MATERIAL SYSTEM · ' + esc(t('kicker')) + '</span><span>' + (index + 1) + ' / ' + total + '</span></div>';
+      '<div class="pdf-body">' + buildDetailDoc(row) + '</div>' +
+      '<div class="pdf-foot"><span>SSC MATERIAL SYSTEM · ' + esc(tdsT('kicker')) + '</span><span>' + (index + 1) + ' / ' + total + '</span></div>';
     return page;
   }
   function pdfStamp() {
@@ -1473,27 +1512,40 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     holder.className = 'pdf-stage';
     var style = document.createElement('style');
     style.textContent =
-      '.pdf-page{width:794px;min-height:1123px;padding:46px 52px;box-sizing:border-box;background:#fff;color:#172033;font-family:"Microsoft YaHei","Malgun Gothic",Arial,sans-serif;font-size:12px;line-height:1.45;}' +
-      '.pdf-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1c2b45;padding-bottom:10px;}' +
-      '.pdf-brand{display:flex;align-items:center;gap:9px;}.pdf-mark{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#1c2b45;color:#fff;font-weight:900;font-size:11px;}' +
-      '.pdf-brand b{display:block;font-size:12px;}.pdf-brand small{display:block;margin-top:2px;color:#6d798a;font-size:8px;letter-spacing:.1em;}' +
-      '.pdf-meta{text-align:right;color:#4e5d72;font-size:8px;letter-spacing:.08em;}.pdf-meta span{color:#8a94a3;letter-spacing:.02em;}' +
-      '.pdf-page h1{margin:20px 0 4px;font-size:30px;line-height:1.15;letter-spacing:-.03em;font-weight:800;color:#172033;}' +
-      '.pdf-recipe{font-size:17px;font-weight:800;color:#1c2b45;margin-bottom:3px;word-break:break-word;}.pdf-shotline{color:#68768a;font-size:10px;margin-bottom:14px;}' +
-      '.pdf-section h2{display:flex;align-items:center;gap:7px;font-size:11px;margin:14px 0 5px;padding-bottom:3px;border-bottom:1.5px solid #1c2b45;}' +
-      '.pdf-section h2 span{color:#8c96a6;font-size:8px;font-weight:800;letter-spacing:.12em;}' +
-      '.pdf-kv{margin-top:2px;}' +
-      '.pdf-pair{display:flex;border-bottom:.5px solid #dfe4ea;}' +
-      '.pdf-pair:nth-child(even){background:#fafbfc;}' +
-      '.pdf-pair .k{flex:0 0 120px;box-sizing:border-box;padding:4px 6px;color:#647188;font-size:9px;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;}' +
-      '.pdf-pair .v{flex:0 0 225px;box-sizing:border-box;padding:4px 6px;color:#172033;font-size:9.5px;font-weight:600;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;}' +
-      '.pdf-note{margin-top:12px;border-left:3px solid #c7a15a;background:#fbf7ee;padding:7px 9px;color:#6f5524;font-size:9px;}.pdf-note b{display:block;font-size:8px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;}.pdf-note span{display:block;white-space:pre-wrap;}' +
-      '.pdf-foot{margin-top:20px;border-top:.5px solid #d7dde6;padding-top:5px;display:flex;justify-content:space-between;color:#8b95a4;font-size:8px;}';
+      '.pdf-page{width:794px;min-height:1123px;padding:32px 44px 26px;box-sizing:border-box;background:#fff;color:#172033;font-family:"Microsoft YaHei","Malgun Gothic",Arial,sans-serif;font-size:12px;line-height:1.45;display:flex;flex-direction:column;}' +
+      '.pdf-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #d7dde6;padding-bottom:8px;}' +
+      '.pdf-brand{display:flex;align-items:center;gap:8px;}.pdf-mark{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:#1c2b45;color:#fff;font-weight:900;font-size:9px;border-radius:5px;}' +
+      '.pdf-brand b{display:block;font-size:11px;color:#1c2b45;}.pdf-brand small{display:block;margin-top:1px;color:#8a94a3;font-size:8px;letter-spacing:.1em;}' +
+      '.pdf-meta{text-align:right;color:#6d798a;font-size:8px;letter-spacing:.06em;line-height:1.5;}.pdf-meta span{color:#8a94a3;}' +
+      '.pdf-body{flex:1;margin-top:16px;min-height:0;}' +
+      '.pdf-foot{margin-top:14px;border-top:1px solid #d7dde6;padding-top:6px;display:flex;justify-content:space-between;color:#8b95a4;font-size:8px;letter-spacing:.04em;}' +
+      /* TDS 表单在 PDF 里的尺寸覆盖：沿用详情弹窗的视觉，按 A4 宽度微调 */
+      '.pdf-page .tds-kicker{margin:0 0 5px;color:#788696;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;}' +
+      '.pdf-page .tds-title{font-size:24px;font-weight:900;line-height:1.22;letter-spacing:-.02em;color:#172033;word-break:break-word;overflow-wrap:anywhere;}' +
+      '.pdf-page .tds-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 2px;color:#65758a;font-size:10.5px;line-height:1.5;}' +
+      '.pdf-page .tds-meta b{color:#394b62;font-weight:800;margin-right:3px;}' +
+      '.pdf-page .tds-section{margin-top:18px;}' +
+      '.pdf-page .tds-h{display:flex;align-items:baseline;gap:7px;margin:0 0 6px;padding-bottom:5px;border-bottom:2px solid #202a35;color:#172033;font-size:11.5px;font-weight:900;line-height:1.35;text-transform:uppercase;}' +
+      '.pdf-page .tds-num{color:#7b8796;font-size:9px;letter-spacing:.08em;}' +
+      '.pdf-page .tds-hen{color:#9aa5b2;font-size:8.5px;font-weight:700;letter-spacing:.06em;}' +
+      '.pdf-page .tds-table{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;color:#172033;font-size:11.5px;line-height:1.45;}' +
+      '.pdf-page .tds-table col.tds-c1{width:42%;}.pdf-page .tds-table col.tds-c2{width:16%;}.pdf-page .tds-table col.tds-c3{width:42%;}' +
+      '.pdf-page .tds-table th,.pdf-page .tds-table td{border:1px solid #cfd5dc;padding:6px 8px;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;text-align:left;}' +
+      '.pdf-page .tds-table thead th{background:#e4e6e8;color:#3e4b5b;font-size:9.5px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:7px 8px;}' +
+      '.pdf-page .tds-table tbody tr:nth-child(even){background:#f4f5f6;}' +
+      '.pdf-page .tds-table .tds-label{background:#f7f8f9;color:#33445a;font-weight:800;font-size:10.5px;text-transform:uppercase;}' +
+      '.pdf-page .tds-table .tds-unit{color:#6e7c8c;text-align:center;font-size:9.5px;font-weight:700;white-space:nowrap;}' +
+      '.pdf-page .tds-table .tds-value{color:#172033;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:pre-wrap;}' +
+      '.pdf-page .tds-table .tds-polymer{text-align:left;font-weight:800;}' +
+      '.pdf-page .tds-formulation th,.pdf-page .tds-formulation td{width:100%;}' +
+      '.pdf-page .tds-note{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;margin-top:10px;padding:7px 8px;border:1px solid #cfd5dc;background:#f7f8f9;color:#33445a;font-size:10.5px;line-height:1.5;}' +
+      '.pdf-page .tds-note b{font-weight:900;text-transform:uppercase;}' +
+      '.pdf-page .tds-note span{white-space:pre-wrap;overflow-wrap:anywhere;}';
     holder.appendChild(style);
     document.body.appendChild(holder);
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      var pages = rows.map(function (row, i) { var page = buildPdfPage(row, i, rows.length); holder.appendChild(page); return page; });
+      var pages = rows.map(function (row, i) { var page = buildTdsPrintPage(row, i, rows.length); holder.appendChild(page); return page; });
       var pdf = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
       var maxW = 190, maxH = 277;
       for (var i = 0; i < pages.length; i++) {
@@ -1529,8 +1581,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     list.forEach(function (row) {
       var tr = document.createElement('tr');
       tr.innerHTML =
-        '<td class="col-id num"><div class="id-stack"><div class="id-top"><input type="checkbox" class="row-check" data-id="' + esc(row.id) + '"' + (isSelected(row) ? ' checked' : '') + ' aria-label="' + esc(t('selectAll')) + '"><span class="id-pill">' + esc(row.id) + '</span></div>' +
-        '<button type="button" class="detail-btn">' + esc(t('detail')) + '</button></div></td>' +
+        '<td class="col-id num"><div class="id-stack"><div class="id-top"><input type="checkbox" class="row-check" data-id="' + esc(row.id) + '"' + (isSelected(row) ? ' checked' : '') + ' aria-label="' + esc(t('selectAll')) + '"><span class="id-pill">' + esc(row.id) + '</span>' +
+        ((row.overrides && Object.keys(row.overrides).length) ? '<span class="edit-pill" title="详情里有手改字段">已改</span>' : '') + '</div>' +
+        '<div class="id-ops"><button type="button" class="detail-btn">' + esc(t('detail')) + '</button>' +
+        (EDITABLE ? '<button type="button" class="del-btn" title="从本机清单里删除这条记录">删除</button>' : '') + '</div></div></td>' +
         '<td class="col-recipe"><b>' + val(displayName(row.recipe_name)) + '</b></td>' +
         '<td><span class="machine">' + val(row.machineLabel || row.machine) + '</span></td>' +
         '<td><span class="time">' + val(row.shot_time) + '</span></td>' +
@@ -1540,17 +1594,47 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         '<td>' + val(displayName(row.created_by_name)) + '</td>' +
         '<td><span class="time">' + val(row.created_at_text) + '</span></td>';
       tr.querySelector('.detail-btn').addEventListener('click', function () { openDetail(row); });
+      var delBtn = tr.querySelector('.del-btn');
+      if (delBtn) delBtn.addEventListener('click', function () { deleteRow(row, delBtn); });
       rowsEl.appendChild(tr);
     });
     emptyEl.hidden = list.length > 0;
     updateSelectionUi();
   }
 
+  /* 删除本机清单里的这一条（只删清单行，远端 shot_data 与 CSV 不受影响，可重新导出） */
+  function deleteRow(row, btn) {
+    if (!row) return;
+    if (!window.confirm('删除记录 #' + row.id + '（' + displayName(row.recipe_name) + '）？\n只删本机清单这一行，远端数据不动，需要时可以重新导出。')) return;
+    if (btn) btn.disabled = true;
+    fetch('/api/machine-export/rows/' + encodeURIComponent(row.id), { method: 'DELETE', credentials: 'same-origin' })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (json) {
+          if (!res.ok) throw new Error(json && json.error ? json.error : ('HTTP ' + res.status));
+          return json;
+        });
+      })
+      .then(function () {
+        ROWS = ROWS.filter(function (r) { return String(r.id) !== String(row.id); });
+        delete selectedIds[String(row.id)];
+        if (detailRow && String(detailRow.id) === String(row.id)) closeDetail();
+        render();
+        setExportMsg('已删除记录 #' + row.id);
+      })
+      .catch(function (err) {
+        if (btn) btn.disabled = false;
+        setExportMsg('删除失败：' + (err && err.message ? err.message : err));
+      });
+  }
+
   function openDetail(row) {
+    detailRow = row;
+    detailEditing = false;
+    detailBusy = false;
+    renderDetailDoc(row);
     var recipeName = detailRecipeName(row);
-    detailTitle.textContent = recipeName;
+    detailTitle.textContent = (row.overrides && row.overrides.title) ? String(row.overrides.title) : recipeName;
     detailSub.textContent = t('detailTitle') + ' · #' + row.id + ' · ' + (row.machineLabel || row.machine) + ' · ' + (row.shot_time || '--');
-    detailDoc.innerHTML = buildDetailDoc(row);
     var extraCols = SCHEMA.filter(function (col) { return col.section === 'extra'; });
     extraSchema.innerHTML = reportSingleRows(extraCols, row);
     detailExtra.hidden = extraCols.length === 0;
@@ -1582,11 +1666,199 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       detailNote.textContent = '';
     }
     modal.classList.add('open');
+    updateDetailFoot();
   }
 
   function closeDetail() {
     modal.classList.remove('open');
+    detailEditing = false;
+    detailRow = null;
+    setDetailState('');
   }
+
+  /* ---------- 记录详情：可编辑 / 保存 / 重置为原始 CSV 数据 ---------- */
+  function setDetailState(text, kind) {
+    detailStateEl.textContent = text || '';
+    detailStateEl.className = 'foot-state' + (kind ? ' ' + kind : '');
+  }
+
+  function renderDetailDoc(row) {
+    detailDoc.innerHTML = buildDetailDoc(row);
+    var sheet = detailDoc.querySelector('.tds-sheet');
+    if (sheet && row.overrides && Object.keys(row.overrides).length) sheet.setAttribute('data-edited', '1');
+    if (detailEditing) enterDetailEdit();
+  }
+
+  function updateDetailFoot() {
+    if (!detailFoot) return;
+    detailFoot.hidden = !EDITABLE;
+    if (!EDITABLE) {
+      detailEditBtn.hidden = true;
+      detailSaveBtn.hidden = true;
+      detailCancelBtn.hidden = true;
+      detailResetBtn.hidden = true;
+      return;
+    }
+    detailEditBtn.hidden = detailEditing;
+    detailSaveBtn.hidden = !detailEditing;
+    detailCancelBtn.hidden = !detailEditing;
+    detailResetBtn.hidden = false;
+    var hasOv = !!(detailRow && detailRow.overrides && Object.keys(detailRow.overrides).length);
+    detailResetBtn.disabled = detailBusy || !hasOv;
+    detailResetBtn.title = hasOv ? '清掉手改的内容，恢复 CSV 原始数据' : '当前就是 CSV 原始数据';
+    detailEditBtn.disabled = detailBusy;
+    detailSaveBtn.disabled = detailBusy;
+    detailCancelBtn.disabled = detailBusy;
+  }
+
+  function enterDetailEdit() {
+    var sheet = detailDoc.querySelector('.tds-sheet');
+    if (!sheet) return;
+    /* 原始没有备注时，编辑态补一行备注，方便补录 */
+    if (!sheet.querySelector('[data-field="note"]')) {
+      var note = document.createElement('div');
+      note.className = 'tds-note';
+      note.innerHTML = '<b>' + esc(moldT('note')) + '</b><span data-field="note"></span>';
+      sheet.appendChild(note);
+    }
+    sheet.classList.add('editing');
+    Array.prototype.forEach.call(sheet.querySelectorAll('[data-field]'), function (el) {
+      if (el.querySelector('input,textarea')) return;
+      var field = el.getAttribute('data-field');
+      var base = el.textContent;
+      var box = (field === 'note') ? document.createElement('textarea') : document.createElement('input');
+      if (box.tagName === 'TEXTAREA') { box.rows = 2; box.className = 'tds-input'; }
+      else { box.type = 'text'; box.className = 'tds-input'; }
+      box.value = base;
+      box.setAttribute('data-base', base);
+      box.addEventListener('input', function () {
+        box.classList.toggle('is-changed', box.value.trim() !== box.getAttribute('data-base').trim());
+      });
+      el.textContent = '';
+      el.appendChild(box);
+    });
+    var first = sheet.querySelector('input.tds-input,textarea.tds-input');
+    /* 标题与第 1 段「聚合物」是同一个值，两边同步改 */
+    var t1 = sheet.querySelector('[data-field="recipeTitle"] input');
+    var t2 = sheet.querySelector('[data-field="title"] input');
+    if (t1 && t2) {
+      t1.addEventListener('input', function () { t2.value = t1.value; t2.classList.toggle('is-changed', t2.value.trim() !== t2.getAttribute('data-base').trim()); });
+      t2.addEventListener('input', function () { t1.value = t2.value; t1.classList.toggle('is-changed', t1.value.trim() !== t1.getAttribute('data-base').trim()); });
+    }
+    if (first) first.focus();
+  }
+
+  function exitDetailEdit() {
+    detailEditing = false;
+    if (detailRow) renderDetailDoc(detailRow);
+    updateDetailFoot();
+  }
+
+  function collectDetailValues() {
+    var out = {};
+    Array.prototype.forEach.call(detailDoc.querySelectorAll('[data-field]'), function (el) {
+      var box = el.querySelector('input,textarea');
+      if (!box) return;
+      var key = el.getAttribute('data-field');
+      if (key === 'recipeTitle') key = 'title';
+      out[key] = String(box.value || '').trim();
+    });
+    return out;
+  }
+
+  function detailApi(url, method) {
+    return fetch(url, {
+      method: method || 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        if (!res.ok) {
+          var msg = json && json.error ? json.error : ('HTTP ' + res.status);
+          if (res.status === 401 || res.status === 403) msg = '没有修改权限，请先登录';
+          throw new Error(msg);
+        }
+        return json;
+      });
+    });
+  }
+
+  function saveDetailValues() {
+    if (!detailRow || detailBusy) return;
+    detailBusy = true;
+    setDetailState('保存中…');
+    updateDetailFoot();
+    var values = collectDetailValues();
+    var url = '/api/machine-export/rows/' + encodeURIComponent(detailRow.id) + '/values';
+    fetch(url, {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values: values })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (json) {
+        if (!res.ok) {
+          var msg = json && json.error ? json.error : ('HTTP ' + res.status);
+          if (res.status === 401 || res.status === 403) msg = '没有修改权限，请先登录';
+          throw new Error(msg);
+        }
+        return json;
+      });
+    }).then(function (json) {
+      var ov = (json && json.overrides) || {};
+      detailRow.overrides = Object.keys(ov).length ? ov : null;
+      detailEditing = false;
+      renderDetailDoc(detailRow);
+      detailTitle.textContent = (detailRow.overrides && detailRow.overrides.title) ? String(detailRow.overrides.title) : detailRecipeName(detailRow);
+      detailBusy = false;
+      updateDetailFoot();
+      setDetailState('已保存（原始 CSV 数据未改动）', 'ok');
+      render();
+    }).catch(function (err) {
+      detailBusy = false;
+      updateDetailFoot();
+      setDetailState('保存失败：' + (err && err.message ? err.message : err), 'err');
+    });
+  }
+
+  function resetDetailValues() {
+    if (!detailRow || detailBusy) return;
+    if (!window.confirm('确定把 #' + detailRow.id + ' 恢复为原始 CSV 数据吗？手改的内容会全部清掉。')) return;
+    detailBusy = true;
+    setDetailState('恢复中…');
+    updateDetailFoot();
+    var url = '/api/machine-export/rows/' + encodeURIComponent(detailRow.id) + '/reset';
+    detailApi(url, 'POST').then(function () {
+      detailRow.overrides = null;
+      detailEditing = false;
+      renderDetailDoc(detailRow);
+      detailTitle.textContent = detailRecipeName(detailRow);
+      detailBusy = false;
+      updateDetailFoot();
+      setDetailState('已恢复为原始 CSV 数据', 'ok');
+      render();
+    }).catch(function (err) {
+      detailBusy = false;
+      updateDetailFoot();
+      setDetailState('恢复失败：' + (err && err.message ? err.message : err), 'err');
+    });
+  }
+
+  detailEditBtn.addEventListener('click', function () {
+    if (!detailRow || detailBusy) return;
+    detailEditing = true;
+    setDetailState('编辑中：黄色格子是改过的值');
+    renderDetailDoc(detailRow);
+    updateDetailFoot();
+  });
+  detailCancelBtn.addEventListener('click', function () {
+    if (detailBusy) return;
+    exitDetailEdit();
+    setDetailState('');
+  });
+  detailSaveBtn.addEventListener('click', saveDetailValues);
+  detailResetBtn.addEventListener('click', resetDetailValues);
 
   function buildFilterOptions() {
     var machines = unique(ROWS.map(function (r) { return r.machine; }));
@@ -1631,6 +1903,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   if (!initial) { try { initial = localStorage.getItem('sscLang'); } catch (e) {} }
   if (!I18N[initial]) initial = 'zh';
   applyLang(initial, false);
+  /* 本机预览才可改：把顶部「只读」角标改成真实状态，避免误会 */
+  if (EDITABLE) {
+    var roBadge = document.querySelector('[data-i18n="readonly"]');
+    if (roBadge) {
+      roBadge.removeAttribute('data-i18n');
+      roBadge.textContent = '本地可编辑';
+      var pill = roBadge.closest('.pill');
+      if (pill) {
+        pill.style.borderColor = '#f0d79a';
+        pill.style.background = '#fff8e5';
+        pill.style.color = '#8a6a12';
+      }
+    }
+  }
 
   Array.prototype.forEach.call(document.querySelectorAll('.lang-btn'), function (btn) {
     btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang'), true); });
