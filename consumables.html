@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh">
-<head><meta name="ssc-release" content="20261218104251-76b1e756">
+<head><meta name="ssc-release" content="20261218112851-76b1e756">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
@@ -230,8 +230,7 @@
     </div>
     <div class="chips" id="chips">
       <button class="chip active" data-cat="all" type="button"><span class="chip-label">全部</span><span>3</span></button>
-      <button class="chip" data-cat="鞋底" data-label="鞋底" type="button"><span class="chip-label">鞋底</span><span>1</span></button>
-      <button class="chip" data-cat="HOKA" data-label="HOKA" type="button"><span class="chip-label">HOKA</span><span>1</span></button>
+      <button class="chip" data-cat="HOKA" data-label="HOKA" type="button"><span class="chip-label">HOKA</span><span>2</span></button>
       <button class="chip" data-cat="NB" data-label="NB" type="button"><span class="chip-label">NB</span><span>1</span></button>
     </div>
     <div class="list-head">
@@ -252,9 +251,9 @@
           </tr>
         </thead>
         <tbody id="rows">
-          <tr data-order="0" data-cat="鞋底" data-name="HOKA大底" data-qty="8" data-unit="双" data-updated="1797560121859" data-search="鞋底 HOKA大底 大底 双 pairs 켤레"><td class="idx">01</td><td><span class="cat-tag t3">鞋底</span></td><td class="name-cell"><b>HOKA大底</b><small>大底</small></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">8</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 10:15</td></tr>
-          <tr data-order="1" data-cat="HOKA" data-name="网面" data-qty="0.5" data-unit="双" data-updated="1797560145479" data-search="HOKA 网面 双 pairs 켤레"><td class="idx">02</td><td><span class="cat-tag t1">HOKA</span></td><td class="name-cell"><b>网面</b></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">0.5</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 10:15</td></tr>
-          <tr data-order="2" data-cat="NB" data-name="大底" data-qty="20" data-unit="双" data-updated="1797560210548" data-search="NB 大底 双 pairs 켤레"><td class="idx">03</td><td><span class="cat-tag t4">NB</span></td><td class="name-cell"><b>大底</b></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">20</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 10:16</td></tr>
+          <tr data-order="0" data-cat="HOKA" data-name="大底" data-qty="8" data-unit="双" data-updated="1797564099266" data-search="HOKA 大底 大底 双 pairs 켤레 HOKA Outsole Outsole HOKA 아웃솔 아웃솔"><td class="idx">01</td><td><span class="cat-tag t1" data-orig="HOKA">HOKA</span></td><td class="name-cell"><b data-orig="大底">大底</b><small data-orig="大底">大底</small></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">8</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 11:21</td></tr>
+          <tr data-order="1" data-cat="HOKA" data-name="网面" data-qty="0.5" data-unit="双" data-updated="1797560145479" data-search="HOKA 网面 双 pairs 켤레 HOKA Mesh HOKA 메시"><td class="idx">02</td><td><span class="cat-tag t1" data-orig="HOKA">HOKA</span></td><td class="name-cell"><b data-orig="网面">网面</b></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">0.5</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 10:15</td></tr>
+          <tr data-order="2" data-cat="NB" data-name="大底" data-qty="20" data-unit="双" data-updated="1797562710940" data-search="NB 大底 双 pairs 켤레 NB Outsole NB 아웃솔"><td class="idx">03</td><td><span class="cat-tag t4" data-orig="NB">NB</span></td><td class="name-cell"><b data-orig="大底">大底</b></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">20</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 10:58</td></tr>
         </tbody>
       </table>
       <div class="empty" id="empty"><b data-i18n="empty">没有找到匹配的耗材</b><span data-i18n="emptyHint">换个关键词，或点「清除所有筛选」回到全部</span></div>
@@ -356,7 +355,7 @@
       emptyHint: 'Try another keyword, or click "Clear all filters" to show all',
       sumPrefix: 'Showing',
       sumSuffix: 'items, total',
-      hint: 'This page is a read-only snapshot. To add, edit or delete consumables, use the "耗材统计" page in the local system.',
+      hint: 'This page is a read-only snapshot. To add, edit or delete consumables, use the "Consumables" page in the local system.',
       footerUpdated: 'Updated: ',
       footerSnapshot: 'Snapshot: ',
       footerSource: 'Source: MaterialSystem consumable ledger · read-only snapshot'
@@ -399,21 +398,22 @@
       emptyHint: '다른 키워드로 검색하거나 「모든 필터 해제」를 누르세요',
       sumPrefix: '표시 중',
       sumSuffix: '종, 합계',
-      hint: '읽기 전용 스냅샷입니다. 추가·수정·삭제는 로컬 시스템의 「耗材统计」 페이지에서 하세요.',
+      hint: '읽기 전용 스냅샷입니다. 추가·수정·삭제는 로컬 시스템의 「소모품 통계」 페이지에서 하세요.',
       footerUpdated: '업데이트: ',
       footerSnapshot: '스냅샷: ',
       footerSource: '출처: MaterialSystem 소모품 대장 · 읽기 전용 스냅샷'
     }
   };
-  /* 单位显示名：分类/品名等业务数据保持原样，只翻译常见计量单位 */
+  /* 单位显示名 + 耗材展示翻译词典（由构建脚本从 data\i18n\consumables-display-names.json 注入；只译显示文字，不改台账数据） */
+  var TERMS = {"鞋底":{"en":"Sole","ko":"밑창"},"大底":{"en":"Outsole","ko":"아웃솔"},"中底":{"en":"Midsole","ko":"미드솔"},"鞋面":{"en":"Upper","ko":"갑피"},"网面":{"en":"Mesh","ko":"메시"},"鞋带":{"en":"Shoelaces","ko":"신발끈"},"鞋垫":{"en":"Insole","ko":"인솔"},"内里":{"en":"Lining","ko":"안감"},"鞋舌":{"en":"Tongue","ko":"텅"},"后跟":{"en":"Heel","ko":"힐"},"HOKA大底":{"en":"HOKA Outsole","ko":"HOKA 아웃솔"},"包装耗材":{"en":"Packaging supplies","ko":"포장 소모품"},"未分类":{"en":"Uncategorized","ko":"미분류"},"其他":{"en":"Other","ko":"기타"},"纸箱":{"en":"Carton","ko":"카톤"},"鞋盒":{"en":"Shoe box","ko":"신발 상자"},"胶袋":{"en":"Poly bag","ko":"비닐봉지"},"吊牌":{"en":"Hang tag","ko":"행택"},"鞋撑":{"en":"Shoe tree","ko":"슈트리"},"干燥剂":{"en":"Desiccant","ko":"건조제"},"魔术贴":{"en":"Velcro","ko":"벨크로"},"松紧带":{"en":"Elastic band","ko":"고무밴드"},"拉链":{"en":"Zipper","ko":"지퍼"},"胶带":{"en":"Tape","ko":"테이프"},"鞋扣":{"en":"Buckle","ko":"버클"}};
   var UNIT_LABELS = {
     '双': { en: 'pairs', ko: '켤레' }, '条': { en: 'pcs', ko: '개' }, '个': { en: 'pcs', ko: '개' }, '只': { en: 'pcs', ko: '개' },
     '对': { en: 'pairs', ko: '켤레' }, '包': { en: 'packs', ko: '포' }, '箱': { en: 'boxes', ko: '박스' }, '卷': { en: 'rolls', ko: '롤' },
     '套': { en: 'sets', ko: '세트' }, '片': { en: 'sheets', ko: '장' }, '公斤': { en: 'kg', ko: 'kg' }, 'kg': { en: 'kg', ko: 'kg' }
   };
   var XLSX_MAP = { zh: 'consumables-zh.xlsx', en: 'consumables.xlsx', ko: 'consumables-ko.xlsx' };
-  var GENERATED_AT = '2026-12-18 10:42:55';
-  var SOURCE_UPDATED = '2026-12-18 10:16';
+  var GENERATED_AT = '2026-12-18 11:28:55';
+  var SOURCE_UPDATED = '2026-12-18 11:21';
 
   var params = new URLSearchParams(window.location.search);
   var lang = params.get('lang');
@@ -453,6 +453,32 @@
   if (sortSelect) sortSelect.value = sortMode;
 
   function t(key) { return I18N[lang][key] || I18N.zh[key] || I18N.en[key] || key; }
+  /* 业务数据展示翻译：完整词优先；未命中按最长词替换（HOKA大底 → HOKA Outsole、NB大底 → NB Outsole） */
+  var TERM_KEYS = Object.keys(TERMS)
+    .filter(function (k) { return k && k.length >= 2 && TERMS[k]; })
+    .sort(function (a, b) { return b.length - a.length; });
+  function tr(value) {
+    var source = String(value == null ? '' : value);
+    if (!source || lang === 'zh') return source;
+    var exact = TERMS[source];
+    if (exact && exact[lang]) return String(exact[lang]);
+    var out = source;
+    TERM_KEYS.forEach(function (key) {
+      var rep = TERMS[key] && TERMS[key][lang];
+      if (!rep) return;
+      var repText = String(rep);
+      var idx = out.indexOf(key);
+      while (idx >= 0) {
+        var before = idx > 0 ? out.charAt(idx - 1) : '';
+        var after = out.charAt(idx + key.length);
+        var pre = /[A-Za-z0-9]/.test(before) && !/^\s/.test(repText) ? ' ' : '';
+        var post = /[A-Za-z0-9]/.test(after) && !/\s$/.test(repText) ? ' ' : '';
+        out = out.slice(0, idx) + pre + repText + post + out.slice(idx + key.length);
+        idx = out.indexOf(key, idx + pre.length + repText.length + post.length);
+      }
+    });
+    return out;
+  }
   function unitLabel(u) {
     var s = String(u == null ? '' : u);
     if (!s || lang === 'zh') return s;
@@ -487,7 +513,7 @@
     var locale = lang === 'ko' ? 'ko' : (lang === 'zh' ? 'zh-CN' : 'en');
     return String(a).localeCompare(String(b), locale, { numeric: true, sensitivity: 'base' });
   }
-  function rowName(row) { return row.getAttribute('data-name') || ''; }
+  function rowName(row) { return tr(row.getAttribute('data-name') || ''); }
   function rowOrder(a, b) {
     var r = (Number(a.getAttribute('data-order')) || 0) - (Number(b.getAttribute('data-order')) || 0);
     if (r) return r;
@@ -596,11 +622,15 @@
     chips.forEach(function (chip) {
       var chipCat = chip.getAttribute('data-cat');
       var label = chip.querySelector('.chip-label');
-      if (label) label.textContent = chipCat === 'all' ? t('all') : (chip.getAttribute('data-label') || chipCat);
+      if (label) label.textContent = chipCat === 'all' ? t('all') : tr(chip.getAttribute('data-label') || chipCat);
     });
     rows.forEach(function (row) {
       Array.prototype.forEach.call(row.querySelectorAll('.unit-name, .unit'), function (el) {
         el.textContent = unitLabel(el.getAttribute('data-unit-original'));
+      });
+      /* 分类标签、品名、规格、备注：按当前语言翻译（data-orig 存原始中文） */
+      Array.prototype.forEach.call(row.querySelectorAll('[data-orig]'), function (el) {
+        el.textContent = tr(el.getAttribute('data-orig'));
       });
     });
     if (homeLink) homeLink.href = 'index.html?lang=' + lang;
