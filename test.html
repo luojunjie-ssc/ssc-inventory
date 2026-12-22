@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta name="ssc-release" content="20261221210010-26aaf998">
+<head><meta name="ssc-release" content="20261222210010-26a551ef">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>研发测试记录</title>
@@ -107,18 +107,19 @@
   .refresh:hover:not(:disabled) { border-color: #9fb8e2; background: #f7faff; }
   .refresh:disabled { opacity: .5; cursor: wait; }
 
+  /* ===== 筛选区（2026-12-22 重做：项目分类 + 快捷日期 + 排序工具条 + 可移除条件标签） ===== */
   .filters {
     display: flex;
-    align-items: flex-end;
+    flex-direction: column;
     gap: 10px;
     padding: 12px 16px;
     border-bottom: 1px solid #edf1f6;
-    flex-wrap: wrap;
     background: #fbfdff;
   }
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field.grow { flex: 1 1 280px; min-width: 220px; }
-  .field label { color: #78859a; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; }
+  .filter-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field.grow { flex: 1 1 260px; min-width: 220px; }
+  .field label, .field .field-label { color: #78859a; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; }
   .input, select {
     height: 34px;
     width: 100%;
@@ -132,16 +133,54 @@
     outline: 0;
   }
   .input:focus, select:focus { border-color: #9dbdf7; box-shadow: 0 0 0 3px rgba(47,111,237,.10); }
-  .filter-date { width: 142px; }
+  .filter-date { width: 138px; }
   select { cursor: pointer; }
-  .sort-field { flex: 0 1 196px; }
-  .sort-controls { display: flex; align-items: center; gap: 6px; }
-  .sort-field select { width: 140px; }
+  .search-box { position: relative; }
+  .search-box .input { padding-left: 32px; padding-right: 30px; }
+  .search-ico { position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: #8a97ab; pointer-events: none; }
+  .search-clear {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 25px; height: 25px; padding: 0; border: 0; border-radius: 6px; background: transparent;
+    color: #6b778c; font: inherit; font-size: 15px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+  }
+  .search-clear:hover { color: var(--navy); background: #edf3fc; }
+  .seg { display: inline-flex; align-items: center; gap: 2px; height: 34px; padding: 3px; border: 1px solid #dce3ed; border-radius: 9px; background: #f1f5fb; }
+  .seg button {
+    height: 26px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: #5f6f86;
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .seg button:hover { color: var(--navy); }
+  .seg button.on { background: #2f6fed; color: #fff; }
+  .date-range { display: flex; align-items: center; gap: 6px; }
+  .date-range .date-sep { color: #78859a; font-size: 12px; flex: 0 0 auto; }
+  .filter-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+  .quick-dates { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tools-label { color: #78859a; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; margin-right: 2px; }
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 11px;
+    border: 1px solid #dce3ed; border-radius: 999px; background: #fff; color: #5f6f86;
+    font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .chip:hover { color: var(--navy); border-color: #b9cdf1; background: #f7faff; }
+  .chip.on { color: #2f6fed; border-color: #bcd2f8; background: #eaf1ff; font-weight: 800; }
+  .sort-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .sort-group label { color: #78859a; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; }
+  .sort-group select { width: auto; min-width: 104px; height: 34px; padding: 0 8px; }
   .sort-dir {
-    width: 36px; flex: 0 0 36px; padding: 0; font-size: 15px; font-weight: 800;
+    width: 34px; flex: 0 0 34px; padding: 0; font-size: 15px; font-weight: 800;
     line-height: 1; color: var(--navy); background: #fff;
   }
   .sort-dir:hover { border-color: #9fb8e2; background: #f7faff; }
+  .active-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .active-filters[hidden] { display: none; }
+  .fchip {
+    display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 9px;
+    border: 1px solid #bcd2f8; border-radius: 999px; background: #eaf1ff; color: #1e3a6e;
+    font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .fchip:hover { border-color: #8fb0f2; background: #e2ecff; }
+  .fchip .x { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: #2f6fed; font-size: 13px; line-height: 1; }
+  .fchip:hover .x { background: rgba(47,111,237,.16); }
   .btn {
     height: 34px;
     padding: 0 13px;
@@ -156,6 +195,7 @@
     white-space: nowrap;
   }
   .btn:hover { background: #f7faff; border-color: #b9cdf1; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
 
   /* ===== 投入量合计：默认全部记录，日期筛选后同步更新 ===== */
   .input-summary {
@@ -201,7 +241,7 @@
 
   table {
     width: 100%;
-    min-width: 1400px;
+    min-width: 1478px;
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
@@ -217,6 +257,7 @@
   .col-date { width: 96px; padding-left: 8px !important; padding-right: 8px !important; }
   .col-project { width: 110px; }
   .col-machine { width: 110px; }
+  .col-pcat { width: 78px; }
   .col-recipe { width: 196px; }
   .col-input { width: 66px; }
   .col-purpose { width: 126px; padding-left: 10px !important; padding-right: 10px !important; }
@@ -275,6 +316,13 @@
   .status.maint { background: #fff2df; border-color: #f0d9b5; color: #8a4d00; }
   .status.bad { background: #fdecef; border-color: #f2c9cf; color: #a52b39; }
   .status.rest { background: #f1f4f8; border-color: #dce3ed; color: #5d6b80; }
+  .pcat {
+    display: inline-flex; align-items: center; padding: 3px 8px;
+    border: 1px solid #dce3ed; border-radius: 999px; background: #f1f4f8;
+    color: #5d6b80; font-size: 10.5px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+  }
+  .pcat.ctc { background: #eaf3ff; border-color: #c9dcf8; color: #1f5fbf; }
+  .pcat.ssc { background: #f2edff; border-color: #d8ccf5; color: #5b3fb5; }
 
   .recipe { display: block; color: var(--ink); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
   .purpose { color: #405068; font-size: 12.5px; line-height: 1.55; word-break: normal; overflow-wrap: anywhere; }
@@ -522,11 +570,15 @@
     .page { width: calc(100% - 20px); }
     .table-card { border-radius: 16px; }
     .meta-bar, .filters { padding-left: 12px; padding-right: 12px; }
+    .filter-row { align-items: stretch; }
     .field.grow { flex-basis: 100%; }
-    .filter-date { width: 100%; }
     .field { flex: 1 1 140px; }
-    .sort-field { flex: 1 1 100%; }
-    .sort-field select { flex: 1; width: auto; min-width: 0; }
+    .seg { display: flex; width: 100%; }
+    .seg button { flex: 1 1 0; }
+    .date-range { width: 100%; }
+    .date-range .filter-date { flex: 1 1 0; width: auto; min-width: 0; }
+    .sort-group { margin-left: 0; }
+    .sort-group select { flex: 1 1 90px; width: auto; min-width: 0; }
     thead th, tbody td { padding: 10px 11px; }
     .detail-grid { grid-template-columns: 1fr; }
     .detail-measures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -630,35 +682,58 @@
     </div>
 
     <div class="filters">
-      <div class="field grow">
-        <label for="kw" data-i18n="search">搜索</label>
-        <input class="input" id="kw" data-i18n-placeholder="searchPlaceholder" placeholder="编号、项目、配方、结果、材料…（空格分隔多个关键词）">
+      <div class="filter-row">
+        <div class="field grow">
+          <label for="kw" data-i18n="search">搜索</label>
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input class="input" id="kw" data-i18n-placeholder="searchPlaceholder" placeholder="编号、项目、配方、结果、材料…（空格分隔多个关键词）">
+            <button class="search-clear" id="kwClear" type="button" hidden data-i18n-aria="clearSearch" aria-label="清空搜索">×</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" data-i18n="filterCategory">项目分类</span>
+          <div class="seg" id="pcatSeg" role="group" data-i18n-aria="filterCategory" aria-label="项目分类">
+            <button type="button" class="on" data-pcat="" aria-pressed="true" data-i18n="allCategories">全部分类</button>
+            <button type="button" data-pcat="CTC" aria-pressed="false">CTC</button>
+            <button type="button" data-pcat="SSC" aria-pressed="false">SSC</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="machineFilter" data-i18n="machine">机台</label>
+          <select id="machineFilter"><option value="" data-i18n="allMachines">全部机台</option></select>
+        </div>
+        <div class="field">
+          <span class="field-label" data-i18n="dateRange">日期范围</span>
+          <div class="date-range">
+            <input class="input filter-date" id="dateFrom" type="date" data-i18n-aria="dateFrom" aria-label="开始日期">
+            <span class="date-sep">–</span>
+            <input class="input filter-date" id="dateTo" type="date" data-i18n-aria="dateTo" aria-label="结束日期">
+          </div>
+        </div>
       </div>
-      <div class="field">
-        <label for="machineFilter" data-i18n="machine">机台</label>
-        <select id="machineFilter"><option value="" data-i18n="allMachines">全部机台</option></select>
-      </div>
-      <div class="field">
-        <label for="dateFrom" data-i18n="dateFrom">开始日期</label>
-        <input class="input filter-date" id="dateFrom" type="date">
-      </div>
-      <div class="field">
-        <label for="dateTo" data-i18n="dateTo">结束日期</label>
-        <input class="input filter-date" id="dateTo" type="date">
-      </div>
-      <div class="field sort-field">
-        <label for="sortBy" data-i18n="sortLabel">排序</label>
-        <div class="sort-controls">
+      <div class="filter-tools">
+        <div class="quick-dates" id="quickDates" role="group" data-i18n-aria="quickDates" aria-label="快捷日期">
+          <span class="tools-label" data-i18n="quickDates">快捷日期</span>
+          <button type="button" class="chip on" data-preset="all" aria-pressed="true" data-i18n="presetAll">全部</button>
+          <button type="button" class="chip" data-preset="7d" aria-pressed="false" data-i18n="preset7d">近 7 天</button>
+          <button type="button" class="chip" data-preset="month" aria-pressed="false" data-i18n="presetMonth">本月</button>
+          <button type="button" class="chip" data-preset="30d" aria-pressed="false" data-i18n="preset30d">近 30 天</button>
+          <button type="button" class="chip" data-preset="lastMonth" aria-pressed="false" data-i18n="presetLastMonth">上月</button>
+        </div>
+        <div class="sort-group">
+          <label for="sortBy" data-i18n="sortLabel">排序</label>
           <select id="sortBy" aria-label="Sort">
             <option value="date" data-i18n="sortDate">日期</option>
             <option value="testNo" data-i18n="sortTestNo">编号</option>
             <option value="project" data-i18n="sortProject">项目名称</option>
             <option value="input" data-i18n="sortInput">投入量</option>
           </select>
-          <button class="btn sort-dir" id="sortDir" type="button" title="切换升序 / 降序">↓</button>
+          <button class="btn sort-dir" id="sortDir" type="button" title="切换升序 / 降序" data-i18n-aria="sortDir">↓</button>
+          <button class="btn" id="clearFilter" type="button" data-i18n="clear">清空筛选</button>
         </div>
       </div>
-      <button class="btn" id="clearFilter" type="button" data-i18n="clear">清空筛选</button>
+      <div class="active-filters" id="activeFilters" hidden></div>
     </div>
 
     <div class="input-summary" id="inputSummary">
@@ -685,6 +760,7 @@
           <col style="width:96px">
           <col style="width:110px">
           <col style="width:110px">
+          <col style="width:78px">
           <col style="width:196px">
           <col style="width:66px">
           <col style="width:126px">
@@ -700,6 +776,7 @@
             <th scope="col" class="col-date sticky-col c-date" data-i18n="colDate">日期</th>
             <th scope="col" class="col-project sticky-col c-project" data-i18n="colProject">项目名称</th>
             <th scope="col" class="col-machine sticky-col c-machine" data-i18n="colMachineStatus">机台 / 状态</th>
+            <th scope="col" class="col-pcat" data-i18n="colProjectCategory">项目分类</th>
             <th scope="col" class="col-recipe" data-i18n="colRecipe">配方</th>
             <th scope="col" class="col-input" data-i18n="colInput">投入量</th>
             <th scope="col" class="col-purpose" data-i18n="colPurpose">目的</th>
@@ -862,7 +939,7 @@
   });
 })();
 </script>
-<script>window.RD_STATIC_DATA = {"syncedAt":"2026-12-21T13:00:02.918Z","dataUpdatedAt":"2026-12-21T07:42:04.428Z","total":17,"list":[{"id":"rt_mxqy16xosfnrg","testNo":"17","date":"2026-12-17","machine":"MC1","machineStatus":"运行中","project":"测试绿色粒","recipeName":"9631绿","inputKg":10,"purpose":"新开发","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"150g绿","ocr":null,"createdAt":1797474710364,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"note":"150g绿","recipeName":"9631绿","project":"测试绿色粒"},"en":{"note":"150g green","recipeName":"9631绿","project":"测试绿色粒"},"ko":{"note":"150g 녹색","recipeName":"9631绿","project":"测试绿色粒"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["note","recipeName","project"]}},{"id":"rt_mxohnxoyp47n6","testNo":"15","date":"2026-12-15","machine":"MC1","machineStatus":"运行中","project":"","recipeName":"8500","inputKg":10,"purpose":"新开发","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1797326285650,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"8500"},"en":{"recipeName":"8500"},"ko":{"recipeName":"8500"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName"]}},{"id":"rt_mxog2v9vdav9h","testNo":"14","date":"2026-12-15","machine":"MC1","machineStatus":"运行中","project":"测试海浪蓝色粒","recipeName":"FLY85","inputKg":10,"purpose":"新开发","result":"1，纯FLY85试做FOG时，最低68g可成型，混合联硕色粒之后80克都无法成型 2.进气20bar左右仍旧不成型","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"10kg 150g海浪蓝色粒","ocr":null,"createdAt":1797323623123,"materials":[{"name":"FLY 85","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 85"},"en":{"name":"FLY 85"},"ko":{"name":"FLY 85"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1，纯FLY85试做FOG时，最低68g可成型，混合联硕色粒之后80克都无法成型 2.进气20bar左右仍旧不成型","note":"10kg 150g海浪蓝色粒","recipeName":"FLY85","project":"测试海浪蓝色粒"},"en":{"result":"1. During trial production of FOG with neat FLY85, minimum moldable weight is 68g. After mixing with Lianshuo color pellet, molding fails even at 80g. 2. Molding still fails at inlet pressure around 20bar.","note":"10kg, 150g wave blue color pellet","recipeName":"FLY85","project":"测试Sea Wave Blue色粒"},"ko":{"result":"1. 순수 FLY85로 FOG 시생산 시 최소 68g부터 성형 가능하며, 련석 컬러 펠릿 혼합 후에는 80g에서도 성형 불가. 2. 유입 압력 약 20bar에서도 성형되지 않음.","note":"10kg, 150g 웨이브 블루 컬러 펠릿","recipeName":"FLY85","project":"测试씨웨이브 블루色粒"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","note","recipeName","project"]}},{"id":"rt_mxpzcoc6me3fh","testNo":"16","date":"2026-12-14","machine":"MC2","machineStatus":"运行中","project":"PJ-FLY85-0.12","recipeName":"FLY85","inputKg":35,"purpose":"条件变更","result":"SMALL-SLAB-0.12 : 4片 SL72-0.12 : 4双","sampleQty":14,"shipped":"否","receiver":"","trackingNo":"","machineHours":11,"workers":"2","note":"","ocr":null,"createdAt":1797416459574,"materials":[{"name":"FLY 85","category":"原料","role":"base","parts":100,"qty":35,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 85"},"en":{"name":"FLY 85"},"ko":{"name":"FLY 85"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"SMALL-SLAB-0.12 : 4片 SL72-0.12 : 4双","recipeName":"FLY85","project":"PJ-FLY85-0.12"},"en":{"result":"SMALL-SLAB-0.12 : 4 pcs SL72-0.12 : 4 pairs","recipeName":"FLY85","project":"PJ-FLY85-0.12"},"ko":{"result":"SMALL-SLAB-0.12 : 4매 SL72-0.12 : 4켤레","recipeName":"FLY85","project":"PJ-FLY85-0.12"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mxiqmje4igxko","testNo":"13","date":"2026-12-11","machine":"MC2","machineStatus":"运行中","project":"PJ-SL72-0.12-0.1","recipeName":"FLY85","inputKg":45,"purpose":"新开发","result":"","sampleQty":10,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":10,"workers":"2","note":"","ocr":null,"createdAt":1796978539948,"materials":[{"name":"FLY 85","category":"原料","role":"base","parts":100,"qty":45,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 85"},"en":{"name":"FLY 85"},"ko":{"name":"FLY 85"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"FLY85","receiver":"CTC","project":"PJ-SL72-0.12-0.1"},"en":{"recipeName":"FLY85","receiver":"CTC","project":"PJ-SL72-0.12-0.1"},"ko":{"recipeName":"FLY85","receiver":"CTC","project":"PJ-SL72-0.12-0.1"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","receiver","project"]}},{"id":"rt_mxia9ij65670i","testNo":"12","date":"2026-12-10","machine":"MC5","machineStatus":"运行中","project":"LOM","recipeName":"9385/MB006","inputKg":15,"purpose":"缺陷修复","result":"1.第一种配方：9631/MB006/黑，共使用20KG测试，后续将MB006配比减半，准备了30KG暂时未使用 2.使用9631配方测试时因进料口堵塞后续成品暂未成形 3.后续使用9107N清洗螺杆，等降温之后再次开机 4.配方更改为 CTC TPU008/CTC MB 006，共20KG ，当前材料使用热熔胶枪喷涂之后与材料相融较好，但是皱纹凹陷仍然存在 5.后续使用9385/MB006，皱纹凹陷之类仍然存在","sampleQty":null,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":11,"workers":"2","note":"","ocr":null,"createdAt":1796951058450,"materials":[{"name":"9385","category":"原料","role":"base","parts":100,"qty":15,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9385"},"en":{"name":"9385"},"ko":{"name":"9385"}}},{"name":"CTC MB 006","category":"CTC MB","role":"aux","parts":0.5,"qty":0.075,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC MB 006"},"en":{"name":"CTC MB 006"},"ko":{"name":"CTC MB 006"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.第一种配方：9631/MB006/黑，共使用20KG测试，后续将MB006配比减半，准备了30KG暂时未使用 2.使用9631配方测试时因进料口堵塞后续成品暂未成形 3.后续使用9107N清洗螺杆，等降温之后再次开机 4.配方更改为 CTC TPU008/CTC MB 006，共20KG ，当前材料使用热熔胶枪喷涂之后与材料相融较好，但是皱纹凹陷仍然存在 5.后续使用9385/MB006，皱纹凹陷之类仍然存在","recipeName":"9385/MB006","receiver":"CTC","project":"LOM"},"en":{"result":"1. First formulation: 9631/MB006/Black. Total 20KG used for testing. The ratio of MB006 was halved afterwards; 30KG was prepared but not used yet. 2. During the test with formulation 9631, the feed inlet was blocked, so the finished part could not be formed. 3. Clean the screw with 9107N afterwards, then restart the machine after cooling down. 4. Formulation changed to CTC TPU008/CTC MB 006, total 20KG. The material shows good compatibility after spraying with a hot melt glue gun, but wrinkles and sink marks still remain. 5. Formulation 9385/MB006 was tested subsequently; wrinkles and sink marks still exist.","recipeName":"9385/MB006","receiver":"CTC","project":"LOM"},"ko":{"result":"1. 첫 번째 배합: 9631/MB006/검정. 테스트에 총 20KG 사용함. 이후 MB006 비율을 절반으로 줄였고 30KG 준비했으나 아직 사용하지 않음. 2. 9631 배합 테스트 시 투입구 막힘으로 완제품 성형이 되지 않음. 3. 이후 9107N으로 스크류 세척하고 냉각 후 재가동함. 4. 배합을 CTC TPU008/CTC MB 006으로 변경, 총 20KG. 핫멜트 건으로 분사한 뒤 재료와의 혼화성은 양호하나 주름 및 싱크 마크가 여전히 존재함. 5. 이후 9385/MB006으로 테스트 진행했으나 주름, 싱크 마크 등 결함이 계속 발생함.","recipeName":"9385/MB006","receiver":"CTC","project":"LOM"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mxhg31rcd8eip","testNo":"11","date":"2026-12-10","machine":"MC2","machineStatus":"运行中","project":"PJ-SLAB-0.12","recipeName":"9631/FLY85/WHITE/100/5/2","inputKg":20,"purpose":"新开发","result":"1.表面收缩纹明显，短射 2.除注射口气泡，内部气泡细密","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1796900368297,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":20,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"FLY 85","category":"原料","role":"aux","parts":5,"qty":1,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 85"},"en":{"name":"FLY 85"},"ko":{"name":"FLY 85"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面收缩纹明显，短射 2.除注射口气泡，内部气泡细密","recipeName":"9631/FLY85/WHITE/100/5/2","project":"PJ-SLAB-0.12"},"en":{"result":"1. Obvious surface sink marks and short shot. 2. Fine internal bubbles excluding bubbles at the gate.","recipeName":"9631/FLY85/WHITE/100/5/2","project":"PJ-SLAB-0.12"},"ko":{"result":"1. 표면 싱크 마크가 뚜렷하고 미충전 발생. 2. 게이트부 기포 제외, 내부에 미세한 기포가 분포함.","recipeName":"9631/FLY85/WHITE/100/5/2","project":"PJ-SLAB-0.12"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mxh3gv6bnoqqs","testNo":"10","date":"2026-12-10","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-0.12","recipeName":"9631/FLY85/WHITE/100/5/2","inputKg":20,"purpose":"条件变更","result":"","sampleQty":6,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1796879177939,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":20,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"FLY 85","category":"原料","role":"aux","parts":5,"qty":1,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 85"},"en":{"name":"FLY 85"},"ko":{"name":"FLY 85"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"9631/FLY85/WHITE/100/5/2","receiver":"CTC","project":"PJ-HOKA-0.12"},"en":{"recipeName":"9631/FLY85/WHITE/100/5/2","receiver":"CTC","project":"PJ-HOKA-0.12"},"ko":{"recipeName":"9631/FLY85/WHITE/100/5/2","receiver":"CTC","project":"PJ-HOKA-0.12"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","receiver","project"]}},{"id":"rt_mxgv0kr3nk5ox","testNo":"9","date":"2026-12-09","machine":"MC5","machineStatus":"运行中","project":"LOM","recipeName":"CTC TPU008/CTCMB006/黑色","inputKg":40,"purpose":"材料变更","result":"1.沿用之前的参数生产，生产时使用热熔胶枪喷涂模具内部检验是否可遮盖样品内部皱纹和凹陷 2.在样品表面喷涂无法融为一体，需在模具内部喷涂并射料测试 3.使用材料UE653-04测试内部喷涂时由于热熔胶枪体积太大无法准确喷涂每一处位置，导致只可喷涂到表面，较深位置原有问题仍然存在","sampleQty":4,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":11,"workers":"2","note":"","ocr":null,"createdAt":1796864981007,"materials":[{"name":"CTC TPU 008","category":"CTC TPU","role":"base","parts":100,"qty":40,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC TPU 008"},"en":{"name":"CTC TPU 008"},"ko":{"name":"CTC TPU 008"}}},{"name":"CTC MB 006","category":"CTC MB","role":"aux","parts":1,"qty":0.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC MB 006"},"en":{"name":"CTC MB 006"},"ko":{"name":"CTC MB 006"}}},{"name":"6-BK-20/黑色","category":"色粒","role":"aux","parts":4,"qty":1.6,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"6-BK-20/黑色"},"en":{"name":"6-BK-20/Black"},"ko":{"name":"6-BK-20/블랙"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.沿用之前的参数生产，生产时使用热熔胶枪喷涂模具内部检验是否可遮盖样品内部皱纹和凹陷 2.在样品表面喷涂无法融为一体，需在模具内部喷涂并射料测试 3.使用材料UE653-04测试内部喷涂时由于热熔胶枪体积太大无法准确喷涂每一处位置，导致只可喷涂到表面，较深位置原有问题仍然存在","recipeName":"CTC TPU008/CTCMB006/黑色","receiver":"CTC","project":"LOM"},"en":{"result":"1. Produce with previous parameters. Spray the inside of the mold with a hot melt glue gun during production to check if internal wrinkles and dents on the sample can be covered. 2. Spraying on the sample surface cannot achieve integration; spray inside the mold and perform injection test. 3. When testing internal spraying with material UE653-04, the hot melt glue gun is too large to spray every position accurately, only the surface can be sprayed, and the original defects remain in deeper areas.","recipeName":"CTC TPU008/CTCMB006/Black","receiver":"CTC","project":"LOM"},"ko":{"result":"1. 기존 파라미터로 생형 진행, 생산 중 핫멜트 건으로 금형 내부를 분사하여 시료 내부 주름과 함몰부 가릴 수 있는지 확인. 2. 시료 표면에 분사하면 일체화되지 않으므로 금형 내부 분사 후 사출 테스트 진행 필요. 3. 재료 UE653-04로 내부 분사 테스트 시 핫멜트 건 부피가 커 모든 위치에 정확히 분사할 수 없어 표면만 분사되고 깊은 부위의 기존 불량은 그대로 남음.","recipeName":"CTC TPU008/CTCMB006/블랙","receiver":"CTC","project":"LOM"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mxfvelqsmeoxl","testNo":"8","date":"2026-12-09","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-0.12","recipeName":"9631/FLY85/WHITE/100/7/2","inputKg":20,"purpose":"新开发","result":"1.表面熔接线，小气泡明显 2.内部大气泡","sampleQty":0,"shipped":"否","receiver":"","trackingNo":"","machineHours":7,"workers":"2","note":"","ocr":null,"createdAt":1796805169301,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":20,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"FLY 85","category":"原料","role":"aux","parts":7,"qty":1.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 85"},"en":{"name":"FLY 85"},"ko":{"name":"FLY 85"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面熔接线，小气泡明显 2.内部大气泡","recipeName":"9631/FLY85/WHITE/100/7/2","project":"PJ-HOKA-0.12"},"en":{"result":"1. Obvious weld line and small bubbles on the surface. 2. Large internal bubbles.","recipeName":"9631/FLY85/WHITE/100/7/2","project":"PJ-HOKA-0.12"},"ko":{"result":"1. 표면 웰드 라인과 작은 기포가 뚜렷함. 2. 내부 큰 기포 발생.","recipeName":"9631/FLY85/WHITE/100/7/2","project":"PJ-HOKA-0.12"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mxcyaxmas2tff","testNo":"7","date":"2026-12-07","machine":"MC1","machineStatus":"运行中","project":"PJ-NB-E2611002","recipeName":"8500/清寷E2611002-1 100/3","inputKg":13.4,"purpose":"新开发","result":"1.表面小气泡，边缘溢料","sampleQty":3,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":4,"workers":"2","note":"","ocr":null,"createdAt":1796628638386,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":13.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}},{"name":"清寷E2611002-1","category":"色粒","role":"aux","parts":3,"qty":0.402,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"清寷E2611002-1"},"en":{"name":"Qingfeng E2611002-1"},"ko":{"name":"Qingfeng E2611002-1"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面小气泡，边缘溢料","recipeName":"8500/清寷E2611002-1 100/3","receiver":"CTC","project":"PJ-NB-E2611002"},"en":{"result":"1. Surface small bubbles; edge flash.","recipeName":"8500/Qingfeng E2611002-1 100/3","receiver":"CTC","project":"PJ-NB-E2611002"},"ko":{"result":"1. 외관 작은 기포, 가장자리 플래시.","recipeName":"8500/Qingfeng E2611002-1 100/3","receiver":"CTC","project":"PJ-NB-E2611002"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mxcv8vv3lgqln","testNo":"6","date":"2026-12-07","machine":"MC1","machineStatus":"运行中","project":"PJ-NB-RF-18-1018TCX","recipeName":"8500/RF-18-1018TCX/100/3","inputKg":10,"purpose":"条件变更","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":3.1,"workers":"2","note":"","ocr":null,"createdAt":1796623503951,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}},{"name":"仁辅18-1018TCX 8%","category":"色粒","role":"aux","parts":3,"qty":0.3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"仁辅18-1018TCX 8%"},"en":{"name":"Renfu 18-1018TCX 8%"},"ko":{"name":"Renfu 18-1018TCX 8%"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"8500/RF-18-1018TCX/100/3","project":"PJ-NB-RF-18-1018TCX"},"en":{"recipeName":"8500/RF-18-1018TCX/100/3","project":"PJ-NB-RF-18-1018TCX"},"ko":{"recipeName":"8500/RF-18-1018TCX/100/3","project":"PJ-NB-RF-18-1018TCX"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","project"]}},{"id":"rt_mx8oks4tl9yq0","testNo":"5","date":"2026-12-04","machine":"MC2","machineStatus":"运行中","project":"PJ-NB-Hyperboot","recipeName":"8500/清寷E2611002-1 100/3","inputKg":10,"purpose":"条件变更","result":"1.表面：有轻微小气泡，外观正常，鞋跟尾巴容易断裂 2.内部：偶尔有大气泡","sampleQty":0,"shipped":"否","receiver":"","trackingNo":"","machineHours":3,"workers":"2","note":"","ocr":null,"createdAt":1796370436973,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}},{"name":"清寷E2611002-1","category":"色粒","role":"aux","parts":3,"qty":0.3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"清寷E2611002-1"},"en":{"name":"Qingfeng E2611002-1"},"ko":{"name":"Qingfeng E2611002-1"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面：有轻微小气泡，外观正常，鞋跟尾巴容易断裂 2.内部：偶尔有大气泡","recipeName":"8500/清寷E2611002-1 100/3","project":"PJ-NB-Hyperboot"},"en":{"result":"1. Surface: slight small bubbles; appearance normal; heel tail prone to breaking. 2. Interior: occasional large bubbles.","recipeName":"8500/Qingfeng E2611002-1 100/3","project":"PJ-NB-Hyperboot"},"ko":{"result":"1. 표면: 약간의 작은 기포가 있으며 외관은 정상이고 힐 꼬리 부분이 쉽게 끊어집니다. 2. 내부: 간혹 큰 기포가 있습니다.","recipeName":"8500/Qingfeng E2611002-1 100/3","project":"PJ-NB-Hyperboot"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mx8oi5qk9w7s5","testNo":"4","date":"2026-12-04","machine":"MC2","machineStatus":"运行中","project":"PJ-NB-Hyperboot","recipeName":"8500/清寷E2611002-1     100/2","inputKg":15,"purpose":"条件变更","result":"1.表面：外观正常，无明显气泡 2.内部：发泡正常，有轻微小气泡","sampleQty":0,"shipped":"否","receiver":"","trackingNo":"","machineHours":3,"workers":"2","note":"","ocr":null,"createdAt":1796370314636,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":15,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}},{"name":"清寷E2611002-1","category":"色粒","role":"aux","parts":2,"qty":0.3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"清寷E2611002-1"},"en":{"name":"Qingfeng E2611002-1"},"ko":{"name":"Qingfeng E2611002-1"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面：外观正常，无明显气泡 2.内部：发泡正常，有轻微小气泡","recipeName":"8500/清寷E2611002-1     100/2","project":"PJ-NB-Hyperboot"},"en":{"result":"1. Surface: appearance normal, no obvious bubbles. 2. Interior: foaming normal, with slight small bubbles.","recipeName":"8500/Qingfeng E2611002-1     100/2","project":"PJ-NB-Hyperboot"},"ko":{"result":"1. 표면: 외관 정상, 뚜렷한 기포 없음. 2. 내부: 발포 정상, 약간의 작은 기포가 있습니다.","recipeName":"8500/Qingfeng E2611002-1     100/2","project":"PJ-NB-Hyperboot"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mx5t13yhh3orp","testNo":"3","date":"2026-12-02","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-0.1","recipeName":"9631/CTC MB 005/CTC WHITE/100/10/1","inputKg":30,"purpose":"条件变更","result":"current 1. 10 molds need to be run to ensure sufficient cooling down 2. At present, there are large bubbles inside, and there are also bubbles on the side walls. 3. Side wall, heel, toe cap, easy to shoot short","sampleQty":0,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":10,"workers":"2","note":"","ocr":null,"createdAt":1796196518729,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":30,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"CTC MB 005","category":"CTC MB","role":"aux","parts":10,"qty":3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC MB 005"},"en":{"name":"CTC MB 005"},"ko":{"name":"CTC MB 005"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":1,"qty":0.3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":0.12,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"目前 1. 需要连续跑 10 模，确保充分冷却。2. 目前内部有大气泡，侧壁也有气泡。3. 侧壁、鞋跟、鞋头容易欠注。","recipeName":"9631/CTC MB 005/CTC WHITE/100/10/1","receiver":"HOKA","project":"PJ-HOKA-0.1"},"en":{"result":"current 1. 10 molds need to be run to ensure sufficient cooling down 2. At present, there are large bubbles inside, and there are also bubbles on the side walls. 3. Side wall, heel, toe cap, easy to shoot short","recipeName":"9631/CTC MB 005/CTC WHITE/100/10/1","receiver":"HOKA","project":"PJ-HOKA-0.1"},"ko":{"result":"현재 1. 충분한 냉각을 위해 10몰드를 연속으로 가동해야 합니다. 2. 현재 내부에 큰 기포가 있고 측벽에도 기포가 있습니다. 3. 측벽, 힐, 토 캡 부분이 미충전되기 쉽습니다.","recipeName":"9631/CTC MB 005/CTC WHITE/100/10/1","receiver":"HOKA","project":"PJ-HOKA-0.1"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mx4ce37d28gl5","testNo":"2","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-2","recipeName":"9631/CTCMB005     100/10","inputKg":15,"purpose":"新开发","result":"1. Easy to foam and simple to mold. 2. The target specific gravity is relatively low, resulting in more internal and surface bubbles. 3. Because the target specific gravity is relatively low, the sample surface is more easily damaged by friction. 4. During the trial production, material leakage occurred at the sidewall; this issue has now been improved. 5. During sample trial production, there was no material leakage, overflow, or shortage at the sidewall; however, the sample surface had many small bubbles.","sampleQty":1,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":5.5,"workers":"2","note":"","ocr":null,"createdAt":1796108104633,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":15,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"CTC MB 005","category":"CTC MB","role":"aux","parts":10,"qty":1.5,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC MB 005"},"en":{"name":"CTC MB 005"},"ko":{"name":"CTC MB 005"}}}],"measurements":{"hardness":null,"specificGravity":0.12,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1. 发泡容易，成型简单。2. 目标比重较低，导致内部和表面气泡较多。3. 由于目标比重较低，样品表面更容易因摩擦而受损。4. 试产时侧壁出现漏料，目前该问题已改善。5. 样品试产时侧壁没有漏料、溢料或缺料，但样品表面有许多小气泡。","recipeName":"9631/CTCMB005     100/10","receiver":"HOKA","project":"PJ-HOKA-2"},"en":{"result":"1. Easy to foam and simple to mold. 2. The target specific gravity is relatively low, resulting in more internal and surface bubbles. 3. Because the target specific gravity is relatively low, the sample surface is more easily damaged by friction. 4. During the trial production, material leakage occurred at the sidewall; this issue has now been improved. 5. During sample trial production, there was no material leakage, overflow, or shortage at the sidewall; however, the sample surface had many small bubbles.","recipeName":"9631/CTCMB005     100/10","receiver":"HOKA","project":"PJ-HOKA-2"},"ko":{"result":"1. 발포가 쉽고 성형이 간단합니다. 2. 목표 비중이 낮아 내부 및 표면 기포가 많습니다. 3. 목표 비중이 낮기 때문에 샘플 표면이 마찰로 손상되기 쉽습니다. 4. 시생산 시 측벽에서 재료 누출이 발생했으며 현재 개선되었습니다. 5. 샘플 시생산 시 측벽에서 재료 누출, 넘침 또는 부족은 없었지만 샘플 표면에 작은 기포가 많았습니다.","recipeName":"9631/CTCMB005     100/10","receiver":"HOKA","project":"PJ-HOKA-2"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mx48mwi5zrxkh","testNo":"1","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","project":"PJ-HOKA-1","recipeName":"9631/CTC TPU 007/CTC WHITE/","inputKg":18,"purpose":"新开发","result":"1. Large internal bubbles 2. Short shot","sampleQty":0,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1796101797389,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":18,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"CTC TPU 007","category":"CTC TPU原料","role":"aux","parts":10,"qty":1.8,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC TPU 007"},"en":{"name":"CTC TPU 007"},"ko":{"name":"CTC TPU 007"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.36,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1. 内部大气泡 2. 欠注","recipeName":"9631/CTC TPU 007/CTC WHITE/","receiver":"HOKA","project":"PJ-HOKA-1"},"en":{"result":"1. Large internal bubbles 2. Short shot","recipeName":"9631/CTC TPU 007/CTC WHITE/","receiver":"HOKA","project":"PJ-HOKA-1"},"ko":{"result":"1. 내부 대기포 2. 미충전","recipeName":"9631/CTC TPU 007/CTC WHITE/","receiver":"HOKA","project":"PJ-HOKA-1"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}}]};</script>
+<script>window.RD_STATIC_DATA = {"syncedAt":"2026-12-22T13:00:02.999Z","dataUpdatedAt":"2026-12-22T04:40:17.396Z","total":21,"list":[{"id":"rt_mxy347tr5i907","testNo":"21","date":"2026-12-22","machine":"MC1","machineStatus":"运行中","projectCategory":"SSC","project":"PJ-FOG-250011","recipeName":"FLY85/FLY90/8/2","inputKg":10,"purpose":"新开发","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":3,"workers":"2","note":"","ocr":null,"createdAt":1797906512799,"materials":[{"name":"FLY85","category":"原料","role":"base","parts":80,"qty":8,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}},{"name":"FLY 90","category":"原料","role":"base","parts":20,"qty":2,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 90"},"en":{"name":"FLY 90"},"ko":{"name":"FLY 90"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"FLY85/FLY90/8/2","project":"PJ-FOG-250011"},"en":{"recipeName":"FLY85/FLY90/8/2","project":"PJ-FOG-250011"},"ko":{"recipeName":"FLY85/FLY90/8/2","project":"PJ-FOG-250011"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","project"]}},{"id":"rt_mxxyq49q6sgig","testNo":"20","date":"2026-12-22","machine":"MC1","machineStatus":"运行中","projectCategory":"SSC","project":"PJ-FOG-250011","recipeName":"FLY85/FLY90/7/3","inputKg":15,"purpose":"新开发","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":6,"workers":"2","note":"","ocr":null,"createdAt":1797899136542,"materials":[{"name":"FLY85","category":"原料","role":"base","parts":70,"qty":10.5,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}},{"name":"FLY 90","category":"原料","role":"base","parts":30,"qty":4.5,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 90"},"en":{"name":"FLY 90"},"ko":{"name":"FLY 90"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"FLY85/FLY90/7/3","project":"PJ-FOG-250011"},"en":{"recipeName":"FLY85/FLY90/7/3","project":"PJ-FOG-250011"},"ko":{"recipeName":"FLY85/FLY90/7/3","project":"PJ-FOG-250011"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","project"]}},{"id":"rt_mxxypr5t8ykpk","testNo":"19","date":"2026-12-21","machine":"MC1","machineStatus":"运行中","projectCategory":"","project":"PJ-FOG-250011","recipeName":"FLY90","inputKg":25,"purpose":"材料变更","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1797899119553,"materials":[{"name":"FLY 90","category":"原料","role":"base","parts":100,"qty":25,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY 90"},"en":{"name":"FLY 90"},"ko":{"name":"FLY 90"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"FLY90","project":"PJ-FOG-250011"},"en":{"recipeName":"FLY90","project":"PJ-FOG-250011"},"ko":{"recipeName":"FLY90","project":"PJ-FOG-250011"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","project"]}},{"id":"rt_mxxyp7rfuxrxv","testNo":"18","date":"2026-12-21","machine":"MC1","machineStatus":"运行中","projectCategory":"","project":"PJ-FOG-250011","recipeName":"FLY85","inputKg":31,"purpose":"材料变更","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":6,"workers":"2","note":"","ocr":null,"createdAt":1797899094412,"materials":[{"name":"FLY85","category":"原料","role":"base","parts":100,"qty":31,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"FLY85","project":"PJ-FOG-250011"},"en":{"recipeName":"FLY85","project":"PJ-FOG-250011"},"ko":{"recipeName":"FLY85","project":"PJ-FOG-250011"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","project"]}},{"id":"rt_mxqy16xosfnrg","testNo":"17","date":"2026-12-17","machine":"MC1","machineStatus":"运行中","projectCategory":"","project":"测试绿色粒","recipeName":"9631绿","inputKg":10,"purpose":"新开发","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"150g绿","ocr":null,"createdAt":1797474710364,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"note":"150g绿","recipeName":"9631绿","project":"测试绿色粒"},"en":{"note":"150g green","recipeName":"9631绿","project":"测试绿色粒"},"ko":{"note":"150g 녹색","recipeName":"9631绿","project":"测试绿色粒"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["note","recipeName","project"]}},{"id":"rt_mxohnxoyp47n6","testNo":"15","date":"2026-12-15","machine":"MC1","machineStatus":"运行中","projectCategory":"","project":"","recipeName":"8500","inputKg":10,"purpose":"新开发","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1797326285650,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"8500"},"en":{"recipeName":"8500"},"ko":{"recipeName":"8500"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName"]}},{"id":"rt_mxog2v9vdav9h","testNo":"14","date":"2026-12-15","machine":"MC1","machineStatus":"运行中","projectCategory":"","project":"测试海浪蓝色粒","recipeName":"FLY85","inputKg":10,"purpose":"新开发","result":"1，纯FLY85试做FOG时，最低68g可成型，混合联硕色粒之后80克都无法成型 2.进气20bar左右仍旧不成型","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"10kg 150g海浪蓝色粒","ocr":null,"createdAt":1797323623123,"materials":[{"name":"FLY85","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1，纯FLY85试做FOG时，最低68g可成型，混合联硕色粒之后80克都无法成型 2.进气20bar左右仍旧不成型","note":"10kg 150g海浪蓝色粒","recipeName":"FLY85","project":"测试海浪蓝色粒"},"en":{"result":"1. During trial production of FOG with neat FLY85, minimum moldable weight is 68g. After mixing with Lianshuo color pellet, molding fails even at 80g. 2. Molding still fails at inlet pressure around 20bar.","note":"10kg, 150g wave blue color pellet","recipeName":"FLY85","project":"测试Sea Wave Blue色粒"},"ko":{"result":"1. 순수 FLY85로 FOG 시생산 시 최소 68g부터 성형 가능하며, 련석 컬러 펠릿 혼합 후에는 80g에서도 성형 불가. 2. 유입 압력 약 20bar에서도 성형되지 않음.","note":"10kg, 150g 웨이브 블루 컬러 펠릿","recipeName":"FLY85","project":"测试씨웨이브 블루色粒"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","note","recipeName","project"]}},{"id":"rt_mxpzcoc6me3fh","testNo":"16","date":"2026-12-14","machine":"MC2","machineStatus":"运行中","projectCategory":"","project":"PJ-FLY85-0.12","recipeName":"FLY85","inputKg":35,"purpose":"条件变更","result":"SMALL-SLAB-0.12 : 4片 SL72-0.12 : 4双","sampleQty":14,"shipped":"否","receiver":"","trackingNo":"","machineHours":11,"workers":"2","note":"","ocr":null,"createdAt":1797416459574,"materials":[{"name":"FLY85","category":"原料","role":"base","parts":100,"qty":35,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"SMALL-SLAB-0.12 : 4片 SL72-0.12 : 4双","recipeName":"FLY85","project":"PJ-FLY85-0.12"},"en":{"result":"SMALL-SLAB-0.12 : 4 pcs SL72-0.12 : 4 pairs","recipeName":"FLY85","project":"PJ-FLY85-0.12"},"ko":{"result":"SMALL-SLAB-0.12 : 4매 SL72-0.12 : 4켤레","recipeName":"FLY85","project":"PJ-FLY85-0.12"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mxiqmje4igxko","testNo":"13","date":"2026-12-11","machine":"MC2","machineStatus":"运行中","projectCategory":"","project":"PJ-SL72-0.12-0.1","recipeName":"FLY85","inputKg":45,"purpose":"新开发","result":"","sampleQty":10,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":10,"workers":"2","note":"","ocr":null,"createdAt":1796978539948,"materials":[{"name":"FLY85","category":"原料","role":"base","parts":100,"qty":45,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"FLY85","receiver":"CTC","project":"PJ-SL72-0.12-0.1"},"en":{"recipeName":"FLY85","receiver":"CTC","project":"PJ-SL72-0.12-0.1"},"ko":{"recipeName":"FLY85","receiver":"CTC","project":"PJ-SL72-0.12-0.1"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","receiver","project"]}},{"id":"rt_mxia9ij65670i","testNo":"12","date":"2026-12-10","machine":"MC5","machineStatus":"运行中","projectCategory":"","project":"LOM","recipeName":"9385/MB006","inputKg":15,"purpose":"缺陷修复","result":"1.第一种配方：9631/MB006/黑，共使用20KG测试，后续将MB006配比减半，准备了30KG暂时未使用 2.使用9631配方测试时因进料口堵塞后续成品暂未成形 3.后续使用9107N清洗螺杆，等降温之后再次开机 4.配方更改为 CTC TPU008/CTC MB 006，共20KG ，当前材料使用热熔胶枪喷涂之后与材料相融较好，但是皱纹凹陷仍然存在 5.后续使用9385/MB006，皱纹凹陷之类仍然存在","sampleQty":null,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":11,"workers":"2","note":"","ocr":null,"createdAt":1796951058450,"materials":[{"name":"9385","category":"原料","role":"base","parts":100,"qty":15,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9385"},"en":{"name":"9385"},"ko":{"name":"9385"}}},{"name":"CTC MB 006","category":"CTC MB","role":"aux","parts":0.5,"qty":0.075,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC MB 006"},"en":{"name":"CTC MB 006"},"ko":{"name":"CTC MB 006"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.第一种配方：9631/MB006/黑，共使用20KG测试，后续将MB006配比减半，准备了30KG暂时未使用 2.使用9631配方测试时因进料口堵塞后续成品暂未成形 3.后续使用9107N清洗螺杆，等降温之后再次开机 4.配方更改为 CTC TPU008/CTC MB 006，共20KG ，当前材料使用热熔胶枪喷涂之后与材料相融较好，但是皱纹凹陷仍然存在 5.后续使用9385/MB006，皱纹凹陷之类仍然存在","recipeName":"9385/MB006","receiver":"CTC","project":"LOM"},"en":{"result":"1. First formulation: 9631/MB006/Black. Total 20KG used for testing. The ratio of MB006 was halved afterwards; 30KG was prepared but not used yet. 2. During the test with formulation 9631, the feed inlet was blocked, so the finished part could not be formed. 3. Clean the screw with 9107N afterwards, then restart the machine after cooling down. 4. Formulation changed to CTC TPU008/CTC MB 006, total 20KG. The material shows good compatibility after spraying with a hot melt glue gun, but wrinkles and sink marks still remain. 5. Formulation 9385/MB006 was tested subsequently; wrinkles and sink marks still exist.","recipeName":"9385/MB006","receiver":"CTC","project":"LOM"},"ko":{"result":"1. 첫 번째 배합: 9631/MB006/검정. 테스트에 총 20KG 사용함. 이후 MB006 비율을 절반으로 줄였고 30KG 준비했으나 아직 사용하지 않음. 2. 9631 배합 테스트 시 투입구 막힘으로 완제품 성형이 되지 않음. 3. 이후 9107N으로 스크류 세척하고 냉각 후 재가동함. 4. 배합을 CTC TPU008/CTC MB 006으로 변경, 총 20KG. 핫멜트 건으로 분사한 뒤 재료와의 혼화성은 양호하나 주름 및 싱크 마크가 여전히 존재함. 5. 이후 9385/MB006으로 테스트 진행했으나 주름, 싱크 마크 등 결함이 계속 발생함.","recipeName":"9385/MB006","receiver":"CTC","project":"LOM"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mxhg31rcd8eip","testNo":"11","date":"2026-12-10","machine":"MC2","machineStatus":"运行中","projectCategory":"","project":"PJ-SLAB-0.12","recipeName":"9631/FLY85/WHITE/100/5/2","inputKg":20,"purpose":"新开发","result":"1.表面收缩纹明显，短射 2.除注射口气泡，内部气泡细密","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1796900368297,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":20,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"FLY85","category":"原料","role":"aux","parts":5,"qty":1,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面收缩纹明显，短射 2.除注射口气泡，内部气泡细密","recipeName":"9631/FLY85/WHITE/100/5/2","project":"PJ-SLAB-0.12"},"en":{"result":"1. Obvious surface sink marks and short shot. 2. Fine internal bubbles excluding bubbles at the gate.","recipeName":"9631/FLY85/WHITE/100/5/2","project":"PJ-SLAB-0.12"},"ko":{"result":"1. 표면 싱크 마크가 뚜렷하고 미충전 발생. 2. 게이트부 기포 제외, 내부에 미세한 기포가 분포함.","recipeName":"9631/FLY85/WHITE/100/5/2","project":"PJ-SLAB-0.12"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mxh3gv6bnoqqs","testNo":"10","date":"2026-12-10","machine":"MC3","machineStatus":"运行中","projectCategory":"","project":"PJ-HOKA-0.12","recipeName":"9631/FLY85/WHITE/100/5/2","inputKg":20,"purpose":"条件变更","result":"","sampleQty":6,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1796879177939,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":20,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"FLY85","category":"原料","role":"aux","parts":5,"qty":1,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"9631/FLY85/WHITE/100/5/2","receiver":"CTC","project":"PJ-HOKA-0.12"},"en":{"recipeName":"9631/FLY85/WHITE/100/5/2","receiver":"CTC","project":"PJ-HOKA-0.12"},"ko":{"recipeName":"9631/FLY85/WHITE/100/5/2","receiver":"CTC","project":"PJ-HOKA-0.12"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","receiver","project"]}},{"id":"rt_mxgv0kr3nk5ox","testNo":"9","date":"2026-12-09","machine":"MC5","machineStatus":"运行中","projectCategory":"","project":"LOM","recipeName":"CTC TPU008/CTCMB006/黑色","inputKg":40,"purpose":"材料变更","result":"1.沿用之前的参数生产，生产时使用热熔胶枪喷涂模具内部检验是否可遮盖样品内部皱纹和凹陷 2.在样品表面喷涂无法融为一体，需在模具内部喷涂并射料测试 3.使用材料UE653-04测试内部喷涂时由于热熔胶枪体积太大无法准确喷涂每一处位置，导致只可喷涂到表面，较深位置原有问题仍然存在","sampleQty":4,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":11,"workers":"2","note":"","ocr":null,"createdAt":1796864981007,"materials":[{"name":"CTC TPU 008","category":"CTC TPU","role":"base","parts":100,"qty":40,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC TPU 008"},"en":{"name":"CTC TPU 008"},"ko":{"name":"CTC TPU 008"}}},{"name":"CTC MB 006","category":"CTC MB","role":"aux","parts":1,"qty":0.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC MB 006"},"en":{"name":"CTC MB 006"},"ko":{"name":"CTC MB 006"}}},{"name":"6-BK-20/黑色","category":"色粒","role":"aux","parts":4,"qty":1.6,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"6-BK-20/黑色"},"en":{"name":"6-BK-20/Black"},"ko":{"name":"6-BK-20/블랙"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.沿用之前的参数生产，生产时使用热熔胶枪喷涂模具内部检验是否可遮盖样品内部皱纹和凹陷 2.在样品表面喷涂无法融为一体，需在模具内部喷涂并射料测试 3.使用材料UE653-04测试内部喷涂时由于热熔胶枪体积太大无法准确喷涂每一处位置，导致只可喷涂到表面，较深位置原有问题仍然存在","recipeName":"CTC TPU008/CTCMB006/黑色","receiver":"CTC","project":"LOM"},"en":{"result":"1. Produce with previous parameters. Spray the inside of the mold with a hot melt glue gun during production to check if internal wrinkles and dents on the sample can be covered. 2. Spraying on the sample surface cannot achieve integration; spray inside the mold and perform injection test. 3. When testing internal spraying with material UE653-04, the hot melt glue gun is too large to spray every position accurately, only the surface can be sprayed, and the original defects remain in deeper areas.","recipeName":"CTC TPU008/CTCMB006/Black","receiver":"CTC","project":"LOM"},"ko":{"result":"1. 기존 파라미터로 생형 진행, 생산 중 핫멜트 건으로 금형 내부를 분사하여 시료 내부 주름과 함몰부 가릴 수 있는지 확인. 2. 시료 표면에 분사하면 일체화되지 않으므로 금형 내부 분사 후 사출 테스트 진행 필요. 3. 재료 UE653-04로 내부 분사 테스트 시 핫멜트 건 부피가 커 모든 위치에 정확히 분사할 수 없어 표면만 분사되고 깊은 부위의 기존 불량은 그대로 남음.","recipeName":"CTC TPU008/CTCMB006/블랙","receiver":"CTC","project":"LOM"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mxfvelqsmeoxl","testNo":"8","date":"2026-12-09","machine":"MC3","machineStatus":"运行中","projectCategory":"","project":"PJ-HOKA-0.12","recipeName":"9631/FLY85/WHITE/100/7/2","inputKg":20,"purpose":"新开发","result":"1.表面熔接线，小气泡明显 2.内部大气泡","sampleQty":0,"shipped":"否","receiver":"","trackingNo":"","machineHours":7,"workers":"2","note":"","ocr":null,"createdAt":1796805169301,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":20,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"FLY85","category":"原料","role":"aux","parts":7,"qty":1.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"FLY85"},"en":{"name":"FLY85"},"ko":{"name":"FLY85"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面熔接线，小气泡明显 2.内部大气泡","recipeName":"9631/FLY85/WHITE/100/7/2","project":"PJ-HOKA-0.12"},"en":{"result":"1. Obvious weld line and small bubbles on the surface. 2. Large internal bubbles.","recipeName":"9631/FLY85/WHITE/100/7/2","project":"PJ-HOKA-0.12"},"ko":{"result":"1. 표면 웰드 라인과 작은 기포가 뚜렷함. 2. 내부 큰 기포 발생.","recipeName":"9631/FLY85/WHITE/100/7/2","project":"PJ-HOKA-0.12"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mxcyaxmas2tff","testNo":"7","date":"2026-12-07","machine":"MC1","machineStatus":"运行中","projectCategory":"","project":"PJ-NB-E2611002","recipeName":"8500/清寷E2611002-1 100/3","inputKg":13.4,"purpose":"新开发","result":"1.表面小气泡，边缘溢料","sampleQty":3,"shipped":"否","receiver":"CTC","trackingNo":"","machineHours":4,"workers":"2","note":"","ocr":null,"createdAt":1796628638386,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":13.4,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}},{"name":"清寷E2611002-1","category":"色粒","role":"aux","parts":3,"qty":0.402,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"清寷E2611002-1"},"en":{"name":"Qingfeng E2611002-1"},"ko":{"name":"Qingfeng E2611002-1"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面小气泡，边缘溢料","recipeName":"8500/清寷E2611002-1 100/3","receiver":"CTC","project":"PJ-NB-E2611002"},"en":{"result":"1. Surface small bubbles; edge flash.","recipeName":"8500/Qingfeng E2611002-1 100/3","receiver":"CTC","project":"PJ-NB-E2611002"},"ko":{"result":"1. 외관 작은 기포, 가장자리 플래시.","recipeName":"8500/Qingfeng E2611002-1 100/3","receiver":"CTC","project":"PJ-NB-E2611002"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mxcv8vv3lgqln","testNo":"6","date":"2026-12-07","machine":"MC1","machineStatus":"运行中","projectCategory":"","project":"PJ-NB-RF-18-1018TCX","recipeName":"8500/RF-18-1018TCX/100/3","inputKg":10,"purpose":"条件变更","result":"","sampleQty":null,"shipped":"否","receiver":"","trackingNo":"","machineHours":3.1,"workers":"2","note":"","ocr":null,"createdAt":1796623503951,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}},{"name":"仁辅18-1018TCX 8%","category":"色粒","role":"aux","parts":3,"qty":0.3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"仁辅18-1018TCX 8%"},"en":{"name":"Renfu 18-1018TCX 8%"},"ko":{"name":"Renfu 18-1018TCX 8%"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"recipeName":"8500/RF-18-1018TCX/100/3","project":"PJ-NB-RF-18-1018TCX"},"en":{"recipeName":"8500/RF-18-1018TCX/100/3","project":"PJ-NB-RF-18-1018TCX"},"ko":{"recipeName":"8500/RF-18-1018TCX/100/3","project":"PJ-NB-RF-18-1018TCX"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["recipeName","project"]}},{"id":"rt_mx8oks4tl9yq0","testNo":"5","date":"2026-12-04","machine":"MC2","machineStatus":"运行中","projectCategory":"","project":"PJ-NB-Hyperboot","recipeName":"8500/清寷E2611002-1 100/3","inputKg":10,"purpose":"条件变更","result":"1.表面：有轻微小气泡，外观正常，鞋跟尾巴容易断裂 2.内部：偶尔有大气泡","sampleQty":0,"shipped":"否","receiver":"","trackingNo":"","machineHours":3,"workers":"2","note":"","ocr":null,"createdAt":1796370436973,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":10,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}},{"name":"清寷E2611002-1","category":"色粒","role":"aux","parts":3,"qty":0.3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"清寷E2611002-1"},"en":{"name":"Qingfeng E2611002-1"},"ko":{"name":"Qingfeng E2611002-1"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面：有轻微小气泡，外观正常，鞋跟尾巴容易断裂 2.内部：偶尔有大气泡","recipeName":"8500/清寷E2611002-1 100/3","project":"PJ-NB-Hyperboot"},"en":{"result":"1. Surface: slight small bubbles; appearance normal; heel tail prone to breaking. 2. Interior: occasional large bubbles.","recipeName":"8500/Qingfeng E2611002-1 100/3","project":"PJ-NB-Hyperboot"},"ko":{"result":"1. 표면: 약간의 작은 기포가 있으며 외관은 정상이고 힐 꼬리 부분이 쉽게 끊어집니다. 2. 내부: 간혹 큰 기포가 있습니다.","recipeName":"8500/Qingfeng E2611002-1 100/3","project":"PJ-NB-Hyperboot"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mx8oi5qk9w7s5","testNo":"4","date":"2026-12-04","machine":"MC2","machineStatus":"运行中","projectCategory":"","project":"PJ-NB-Hyperboot","recipeName":"8500/清寷E2611002-1     100/2","inputKg":15,"purpose":"条件变更","result":"1.表面：外观正常，无明显气泡 2.内部：发泡正常，有轻微小气泡","sampleQty":0,"shipped":"否","receiver":"","trackingNo":"","machineHours":3,"workers":"2","note":"","ocr":null,"createdAt":1796370314636,"materials":[{"name":"8500","category":"原料","role":"base","parts":100,"qty":15,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"8500"},"en":{"name":"8500"},"ko":{"name":"8500"}}},{"name":"清寷E2611002-1","category":"色粒","role":"aux","parts":2,"qty":0.3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"清寷E2611002-1"},"en":{"name":"Qingfeng E2611002-1"},"ko":{"name":"Qingfeng E2611002-1"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1.表面：外观正常，无明显气泡 2.内部：发泡正常，有轻微小气泡","recipeName":"8500/清寷E2611002-1     100/2","project":"PJ-NB-Hyperboot"},"en":{"result":"1. Surface: appearance normal, no obvious bubbles. 2. Interior: foaming normal, with slight small bubbles.","recipeName":"8500/Qingfeng E2611002-1     100/2","project":"PJ-NB-Hyperboot"},"ko":{"result":"1. 표면: 외관 정상, 뚜렷한 기포 없음. 2. 내부: 발포 정상, 약간의 작은 기포가 있습니다.","recipeName":"8500/Qingfeng E2611002-1     100/2","project":"PJ-NB-Hyperboot"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","project"]}},{"id":"rt_mx5t13yhh3orp","testNo":"3","date":"2026-12-02","machine":"MC3","machineStatus":"运行中","projectCategory":"","project":"PJ-HOKA-0.1","recipeName":"9631/CTC MB 005/CTC WHITE/100/10/1","inputKg":30,"purpose":"条件变更","result":"current 1. 10 molds need to be run to ensure sufficient cooling down 2. At present, there are large bubbles inside, and there are also bubbles on the side walls. 3. Side wall, heel, toe cap, easy to shoot short","sampleQty":0,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":10,"workers":"2","note":"","ocr":null,"createdAt":1796196518729,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":30,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"CTC MB 005","category":"CTC MB","role":"aux","parts":10,"qty":3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC MB 005"},"en":{"name":"CTC MB 005"},"ko":{"name":"CTC MB 005"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":1,"qty":0.3,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":0.12,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"目前 1. 需要连续跑 10 模，确保充分冷却。2. 目前内部有大气泡，侧壁也有气泡。3. 侧壁、鞋跟、鞋头容易欠注。","recipeName":"9631/CTC MB 005/CTC WHITE/100/10/1","receiver":"HOKA","project":"PJ-HOKA-0.1"},"en":{"result":"current 1. 10 molds need to be run to ensure sufficient cooling down 2. At present, there are large bubbles inside, and there are also bubbles on the side walls. 3. Side wall, heel, toe cap, easy to shoot short","recipeName":"9631/CTC MB 005/CTC WHITE/100/10/1","receiver":"HOKA","project":"PJ-HOKA-0.1"},"ko":{"result":"현재 1. 충분한 냉각을 위해 10몰드를 연속으로 가동해야 합니다. 2. 현재 내부에 큰 기포가 있고 측벽에도 기포가 있습니다. 3. 측벽, 힐, 토 캡 부분이 미충전되기 쉽습니다.","recipeName":"9631/CTC MB 005/CTC WHITE/100/10/1","receiver":"HOKA","project":"PJ-HOKA-0.1"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mx4ce37d28gl5","testNo":"2","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","projectCategory":"","project":"PJ-HOKA-2","recipeName":"9631/CTCMB005     100/10","inputKg":15,"purpose":"新开发","result":"1. Easy to foam and simple to mold. 2. The target specific gravity is relatively low, resulting in more internal and surface bubbles. 3. Because the target specific gravity is relatively low, the sample surface is more easily damaged by friction. 4. During the trial production, material leakage occurred at the sidewall; this issue has now been improved. 5. During sample trial production, there was no material leakage, overflow, or shortage at the sidewall; however, the sample surface had many small bubbles.","sampleQty":1,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":5.5,"workers":"2","note":"","ocr":null,"createdAt":1796108104633,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":15,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"CTC MB 005","category":"CTC MB","role":"aux","parts":10,"qty":1.5,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC MB 005"},"en":{"name":"CTC MB 005"},"ko":{"name":"CTC MB 005"}}}],"measurements":{"hardness":null,"specificGravity":0.12,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1. 发泡容易，成型简单。2. 目标比重较低，导致内部和表面气泡较多。3. 由于目标比重较低，样品表面更容易因摩擦而受损。4. 试产时侧壁出现漏料，目前该问题已改善。5. 样品试产时侧壁没有漏料、溢料或缺料，但样品表面有许多小气泡。","recipeName":"9631/CTCMB005     100/10","receiver":"HOKA","project":"PJ-HOKA-2"},"en":{"result":"1. Easy to foam and simple to mold. 2. The target specific gravity is relatively low, resulting in more internal and surface bubbles. 3. Because the target specific gravity is relatively low, the sample surface is more easily damaged by friction. 4. During the trial production, material leakage occurred at the sidewall; this issue has now been improved. 5. During sample trial production, there was no material leakage, overflow, or shortage at the sidewall; however, the sample surface had many small bubbles.","recipeName":"9631/CTCMB005     100/10","receiver":"HOKA","project":"PJ-HOKA-2"},"ko":{"result":"1. 발포가 쉽고 성형이 간단합니다. 2. 목표 비중이 낮아 내부 및 표면 기포가 많습니다. 3. 목표 비중이 낮기 때문에 샘플 표면이 마찰로 손상되기 쉽습니다. 4. 시생산 시 측벽에서 재료 누출이 발생했으며 현재 개선되었습니다. 5. 샘플 시생산 시 측벽에서 재료 누출, 넘침 또는 부족은 없었지만 샘플 표면에 작은 기포가 많았습니다.","recipeName":"9631/CTCMB005     100/10","receiver":"HOKA","project":"PJ-HOKA-2"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}},{"id":"rt_mx48mwi5zrxkh","testNo":"1","date":"2026-12-01","machine":"MC3","machineStatus":"运行中","projectCategory":"","project":"PJ-HOKA-1","recipeName":"9631/CTC TPU 007/CTC WHITE/","inputKg":18,"purpose":"新开发","result":"1. Large internal bubbles 2. Short shot","sampleQty":0,"shipped":"否","receiver":"HOKA","trackingNo":"","machineHours":8,"workers":"2","note":"","ocr":null,"createdAt":1796101797389,"materials":[{"name":"9631","category":"原料","role":"base","parts":100,"qty":18,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"9631"},"en":{"name":"9631"},"ko":{"name":"9631"}}},{"name":"CTC TPU 007","category":"CTC TPU原料","role":"aux","parts":10,"qty":1.8,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"CTC TPU 007"},"en":{"name":"CTC TPU 007"},"ko":{"name":"CTC TPU 007"}}},{"name":"WHITEM/B","category":"CTC MB","role":"aux","parts":2,"qty":0.36,"unit":"kg","lot":"","note":"","i18n":{"zh":{"name":"WHITEM/B"},"en":{"name":"WHITEM/B"},"ko":{"name":"WHITEM/B"}}}],"measurements":{"hardness":null,"specificGravity":null,"tensile":null,"tear":null,"elongation":null,"rebound":null,"compressionSet":null,"shrinkage":null,"conditions":""},"i18n":{"zh":{"result":"1. 内部大气泡 2. 欠注","recipeName":"9631/CTC TPU 007/CTC WHITE/","receiver":"HOKA","project":"PJ-HOKA-1"},"en":{"result":"1. Large internal bubbles 2. Short shot","recipeName":"9631/CTC TPU 007/CTC WHITE/","receiver":"HOKA","project":"PJ-HOKA-1"},"ko":{"result":"1. 내부 대기포 2. 미충전","recipeName":"9631/CTC TPU 007/CTC WHITE/","receiver":"HOKA","project":"PJ-HOKA-1"}},"i18nMeta":{"status":"preview","reviewRequired":true,"generatedAt":"2026-12-17T13:00:26.166036+00:00","termbases":[{"file":"supercritical-foaming.termbase.json","version":"0.2-draft","sha256":"0cb274a071450d0b82a4d97d907ca9d550eb537db1c6db5585d56b27f6ffec8e"},{"file":"rd-report-fields.termbase.json","version":"0.2-draft","sha256":"ddd4bee3f3d98e0adb58cebd5fb44491a42f06c8652d5c8f8e5ab6bdc19e17b8"}],"translatedFields":["result","recipeName","receiver","project"]}}]};</script>
 
 <script>
 (function () {
@@ -877,6 +954,8 @@
   var LANG = 'zh';
   var sortBy = 'date';
   var sortDir = 'desc';
+  var pcatFilter = '';
+  var DATE_PRESETS = ['all', '7d', 'month', '30d', 'lastMonth'];
 
   var I18N = {
     zh: {
@@ -884,9 +963,13 @@
       static: '静态快照', backHome: '← 首页',
       refresh: '刷新数据', exportXlsx: '导出 Excel', exportPdf: '导出 PDF', search: '搜索', searchPlaceholder: '编号、项目、配方、结果、材料…（空格分隔多个关键词）',
       machine: '机台', allMachines: '全部机台', dateFrom: '开始日期', dateTo: '结束日期', clear: '清空筛选',
+      filterCategory: '项目分类', allCategories: '全部分类', dateRange: '日期范围', quickDates: '快捷日期',
+      presetAll: '全部', preset7d: '近 7 天', presetMonth: '本月', preset30d: '近 30 天', presetLastMonth: '上月',
+      clearSearch: '清空搜索', sortDir: '切换升序 / 降序', removeFilter: '点击移除该条件',
+      chipCategory: '分类', chipMachine: '机台', chipDate: '日期', chipSearch: '搜索', dateAny: '不限',
       sortLabel: '排序', sortDate: '日期', sortTestNo: '编号', sortProject: '项目名称', sortInput: '投入量',
       sortAsc: '升序', sortDesc: '降序',
-      colTestNo: '编号', colDate: '日期', colProject: '项目名称', colMachine: '机台', colRecipe: '配方',
+      colTestNo: '编号', colDate: '日期', colProjectCategory: '项目分类', colProject: '项目名称', colMachine: '机台', colRecipe: '配方',
       colInput: '投入量', colMaterials: '所用材料', colMeasure: '测量数据', colResult: '结果摘要',
       colMachineStatus: '机台 / 状态', colPurpose: '目的', colSample: '样品 / 寄出',
       colLogistics: '接收方 / 运单号', colLabor: '工时 / 人员', colNote: '备注',
@@ -897,7 +980,7 @@
       inputNoData: '当前筛选没有投入记录',
       showMore: '展开', showLess: '收起', detail: '详情', detailTitle: '测试详情',
       modalKicker: '测试记录 · 全部信息', modalClose: '关闭',
-      fieldDate: '日期', fieldProject: '项目名称', fieldMachine: '机台', fieldStatus: '状态',
+      fieldDate: '日期', fieldProjectCategory: '项目分类', fieldProject: '项目名称', fieldMachine: '机台', fieldStatus: '状态',
       fieldRecipe: '配方', fieldInput: '投入量', fieldPurpose: '目的', fieldSampleQty: '样品数量',
       fieldShipped: '是否寄出', fieldReceiver: '接收方', fieldTracking: '运单号',
       fieldHours: '机台工时', fieldWorkers: '人员', fieldCreated: '记录创建时间', fieldRecordId: '记录 ID',
@@ -910,7 +993,7 @@
       pageInfo: '第 {page} / {pages} 页 · 筛选 {total} 条 / 共 {all} 条',
       prev: '上一页', next: '下一页', pageSize10: '10 条/页', pageSize20: '20 条/页', pageSize50: '50 条/页',
       emptyTitle: '暂无研发测试记录', emptyDesc: '保存测试记录后，这里会自动显示。',
-      emptyFilterTitle: '没有符合筛选条件的记录', emptyFilterDesc: '请调整搜索、机台或日期范围。',
+      emptyFilterTitle: '没有符合筛选条件的记录', emptyFilterDesc: '请调整搜索、项目分类、机台或日期范围。',
       syncTime: '同步时间', dataUpdate: '数据更新', updatedAt: '更新时间', nextUpdate: '下次预计更新', count: '共 {n} 条', countOne: '共 1 条', syncing: '正在同步…', syncFail: '同步失败',
       hardness: '硬度', specificGravity: '比重', tensile: '拉伸', tear: '撕裂', rebound: '回弹',
       statusRun: '运行中', statusMaint: '维护中', statusBad: '故障', statusRest: '休息',
@@ -926,9 +1009,13 @@
       static: 'Static snapshot', backHome: '← Home',
       refresh: 'Refresh', exportXlsx: 'Export Excel', exportPdf: 'Export PDF', search: 'Search', searchPlaceholder: 'No, project, recipe, result, material… (space separates keywords)',
       machine: 'Machine', allMachines: 'All machines', dateFrom: 'Start date', dateTo: 'End date', clear: 'Clear filters',
+      filterCategory: 'Category', allCategories: 'All', dateRange: 'Date range', quickDates: 'Quick dates',
+      presetAll: 'All', preset7d: 'Last 7 days', presetMonth: 'This month', preset30d: 'Last 30 days', presetLastMonth: 'Last month',
+      clearSearch: 'Clear search', sortDir: 'Toggle ascending / descending', removeFilter: 'Click to remove this filter',
+      chipCategory: 'Category', chipMachine: 'Machine', chipDate: 'Date', chipSearch: 'Search', dateAny: 'Any',
       sortLabel: 'Sort', sortDate: 'Date', sortTestNo: 'No.', sortProject: 'Project', sortInput: 'Input',
       sortAsc: 'Ascending', sortDesc: 'Descending',
-      colTestNo: 'No.', colDate: 'Date', colProject: 'Project', colMachine: 'Machine', colRecipe: 'Recipe',
+      colTestNo: 'No.', colDate: 'Date', colProjectCategory: 'Category', colProject: 'Project', colMachine: 'Machine', colRecipe: 'Recipe',
       colInput: 'Input', colMaterials: 'Materials', colMeasure: 'Measurements', colResult: 'Result',
       colMachineStatus: 'Machine / Status', colPurpose: 'Purpose', colSample: 'Sample / Shipped',
       colLogistics: 'Receiver / Tracking', colLabor: 'Hours / Workers', colNote: 'Note',
@@ -939,7 +1026,7 @@
       inputNoData: 'No input records for the current filters',
       showMore: 'More', showLess: 'Less', detail: 'Details', detailTitle: 'Test details',
       modalKicker: 'TEST RECORD · FULL DETAILS', modalClose: 'Close',
-      fieldDate: 'Date', fieldProject: 'Project', fieldMachine: 'Machine', fieldStatus: 'Status',
+      fieldDate: 'Date', fieldProjectCategory: 'Project category', fieldProject: 'Project', fieldMachine: 'Machine', fieldStatus: 'Status',
       fieldRecipe: 'Recipe', fieldInput: 'Input', fieldPurpose: 'Purpose', fieldSampleQty: 'Sample qty',
       fieldShipped: 'Shipped', fieldReceiver: 'Receiver', fieldTracking: 'Tracking no.',
       fieldHours: 'Machine hours', fieldWorkers: 'Workers', fieldCreated: 'Record created', fieldRecordId: 'Record ID',
@@ -952,7 +1039,7 @@
       pageInfo: 'Page {page} / {pages} · {total} filtered / {all} total',
       prev: 'Prev', next: 'Next', pageSize10: '10 / page', pageSize20: '20 / page', pageSize50: '50 / page',
       emptyTitle: 'No R&D test records', emptyDesc: 'Records will appear here after saved.',
-      emptyFilterTitle: 'No matching records', emptyFilterDesc: 'Adjust search, machine or date range.',
+      emptyFilterTitle: 'No matching records', emptyFilterDesc: 'Adjust search, category, machine or date range.',
       syncTime: 'Synced', dataUpdate: 'Updated', updatedAt: 'Updated', nextUpdate: 'Next update', count: '{n} records', countOne: '1 record', syncing: 'Syncing…', syncFail: 'Sync failed',
       hardness: 'Hardness', specificGravity: 'S.G.', tensile: 'Tensile', tear: 'Tear', rebound: 'Rebound',
       statusRun: 'Running', statusMaint: 'Maintenance', statusBad: 'Fault', statusRest: 'Rest',
@@ -968,9 +1055,13 @@
       static: '정적 스냅샷', backHome: '← 홈',
       refresh: '새로고침', exportXlsx: 'Excel 내보내기', exportPdf: 'PDF 내보내기', search: '검색', searchPlaceholder: '번호, 프로젝트, 레시피, 결과, 재료… (여러 키워드는 공백으로 구분)',
       machine: '설비', allMachines: '전체 설비', dateFrom: '시작일', dateTo: '종료일', clear: '필터 초기화',
+      filterCategory: '분류', allCategories: '전체', dateRange: '날짜 범위', quickDates: '빠른 날짜',
+      presetAll: '전체', preset7d: '최근 7일', presetMonth: '이번 달', preset30d: '최근 30일', presetLastMonth: '지난달',
+      clearSearch: '검색 지우기', sortDir: '오름차순 / 내림차순 전환', removeFilter: '클릭하여 이 조건 제거',
+      chipCategory: '분류', chipMachine: '설비', chipDate: '날짜', chipSearch: '검색', dateAny: '제한 없음',
       sortLabel: '정렬', sortDate: '날짜', sortTestNo: '번호', sortProject: '프로젝트명', sortInput: '투입량',
       sortAsc: '오름차순', sortDesc: '내림차순',
-      colTestNo: '번호', colDate: '날짜', colProject: '프로젝트명', colMachine: '설비', colRecipe: '레시피',
+      colTestNo: '번호', colDate: '날짜', colProjectCategory: '분류', colProject: '프로젝트명', colMachine: '설비', colRecipe: '레시피',
       colInput: '투입량', colMaterials: '사용 재료', colMeasure: '측정 데이터', colResult: '결과 요약',
       colMachineStatus: '설비 / 상태', colPurpose: '목적', colSample: '샘플 / 출고',
       colLogistics: '수령처 / 운송장', colLabor: '공수 / 인원', colNote: '비고',
@@ -981,7 +1072,7 @@
       inputNoData: '현재 필터에 투입 기록이 없습니다',
       showMore: '더보기', showLess: '접기', detail: '상세', detailTitle: '테스트 상세',
       modalKicker: '테스트 기록 · 전체 정보', modalClose: '닫기',
-      fieldDate: '날짜', fieldProject: '프로젝트명', fieldMachine: '설비', fieldStatus: '상태',
+      fieldDate: '날짜', fieldProjectCategory: '프로젝트 분류', fieldProject: '프로젝트명', fieldMachine: '설비', fieldStatus: '상태',
       fieldRecipe: '레시피', fieldInput: '투입량', fieldPurpose: '목적', fieldSampleQty: '샘플 수량',
       fieldShipped: '출고 여부', fieldReceiver: '수령처', fieldTracking: '운송장 번호',
       fieldHours: '설비 공수', fieldWorkers: '인원', fieldCreated: '기록 생성 시간', fieldRecordId: '기록 ID',
@@ -994,7 +1085,7 @@
       pageInfo: '페이지 {page} / {pages} · 필터 {total}건 / 전체 {all}건',
       prev: '이전', next: '다음', pageSize10: '10건/페이지', pageSize20: '20건/페이지', pageSize50: '50건/페이지',
       emptyTitle: 'R&D 테스트 기록 없음', emptyDesc: '기록 저장 후 여기에 표시됩니다.',
-      emptyFilterTitle: '필터 조건에 맞는 기록 없음', emptyFilterDesc: '검색, 설비 또는 날짜 범위를 조정하세요.',
+      emptyFilterTitle: '필터 조건에 맞는 기록 없음', emptyFilterDesc: '검색, 분류, 설비 또는 날짜 범위를 조정하세요.',
       syncTime: '동기화 시간', dataUpdate: '데이터 업데이트', updatedAt: '업데이트 시간', nextUpdate: '다음 업데이트', count: '총 {n}건', countOne: '총 1건', syncing: '동기화 중…', syncFail: '동기화 실패',
       hardness: '경도', specificGravity: '비중', tensile: '인장', tear: '인열', rebound: '반발',
       statusRun: '가동 중', statusMaint: '정비 중', statusBad: '고장', statusRest: '휴식',
@@ -1088,6 +1179,9 @@
     });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
       el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
     });
     document.querySelectorAll('.lang-btn').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-lang') === LANG);
@@ -1272,6 +1366,7 @@
     return '<div class="detail-shell">' +
         '<div class="detail-head"><span>' + esc(t('detailTitle')) + '</span>' +
           '<span class="detail-badge">#' + esc(row.testNo || '—') + '</span>' +
+          (row.projectCategory ? '<span>' + esc(row.projectCategory) + '</span>' : '') +
           (row.ocr ? '<span class="ocr-pill">' + esc(t('ocrTag')) + '</span>' : '') +
           (row.project ? '<span>' + esc(localizedField(row, 'project')) + '</span>' : '') +
           (row.machine ? '<span>' + esc(row.machine) + '</span>' : '') + '</div>' +
@@ -1296,7 +1391,7 @@
   }
 
   function detailRowHtml(row) {
-    return '<tr class="detail-row" id="detail-' + esc(row.id) + '" data-detail-for="' + esc(row.id) + '" hidden><td colspan="12">' +
+    return '<tr class="detail-row" id="detail-' + esc(row.id) + '" data-detail-for="' + esc(row.id) + '" hidden><td colspan="13">' +
       detailShellHtml(row) + '</td></tr>';
   }
 
@@ -1344,6 +1439,7 @@
         modalField(t('fieldDate'), row.date) +
         modalField(t('fieldMachine'), row.machine) +
         modalField(t('fieldStatus'), row.machineStatus ? statusLabel(row.machineStatus) : '') +
+        modalField(t('fieldProjectCategory'), row.projectCategory) +
         modalField(t('fieldProject'), projectText, 'span-2', true) +
         modalField(t('fieldInput'), inputKg) +
         modalField(t('fieldRecipe'), recipeText, 'span-3', true) +
@@ -1434,7 +1530,7 @@
       return [localizedMaterialName(m), m.name, m.category, translateCategory(m.category), m.lot, m.note].join(' ');
     }).join(' ');
     var meas = measurementItems(row).map(function (item) { return String(item.value == null ? '' : item.value); }).join(' ');
-    return [row.testNo, row.date, row.machine, row.machineStatus, row.project, localizedField(row, 'project'), row.recipeName, localizedField(row, 'recipeName'),
+    return [row.testNo, row.date, row.machine, row.machineStatus, row.projectCategory, row.project, localizedField(row, 'project'), row.recipeName, localizedField(row, 'recipeName'),
       row.purpose, row.result, localizedField(row, 'result'), localizedField(row, 'note'), row.receiver, localizedField(row, 'receiver'), row.trackingNo,
       row.workers, row.shipped, mats, meas].join(' ').toLowerCase();
   }
@@ -1459,12 +1555,84 @@
       return r * dir;
     });
   }
+  /* ===== 筛选增强（2026-12-22）：快捷日期 / 项目分类 / 生效条件标签 ===== */
+  function shiftDate(days) {
+    var d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function monthRange(offset) {
+    var now = new Date();
+    var first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    var last = new Date(now.getFullYear(), now.getMonth() + offset + 1, 0);
+    return {
+      from: first.getFullYear() + '-' + pad2(first.getMonth() + 1) + '-' + pad2(first.getDate()),
+      to: last.getFullYear() + '-' + pad2(last.getMonth() + 1) + '-' + pad2(last.getDate())
+    };
+  }
+  function presetRange(key) {
+    var d = new Date();
+    var today = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    if (key === 'all') return { from: '', to: '' };
+    if (key === '7d') return { from: shiftDate(-6), to: today };
+    if (key === '30d') return { from: shiftDate(-29), to: today };
+    if (key === 'month') { var m = monthRange(0); return { from: m.from, to: today }; }
+    if (key === 'lastMonth') return monthRange(-1);
+    return null;
+  }
+  function syncPresetButtons() {
+    var from = $('dateFrom').value, to = $('dateTo').value, key = '';
+    for (var i = 0; i < DATE_PRESETS.length; i++) {
+      var r = presetRange(DATE_PRESETS[i]);
+      if (r && from === r.from && to === r.to) { key = DATE_PRESETS[i]; break; }
+    }
+    document.querySelectorAll('#quickDates [data-preset]').forEach(function (btn) {
+      var on = btn.getAttribute('data-preset') === key;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function applyPcatValue(value) {
+    pcatFilter = String(value || '').toUpperCase();
+    if (pcatFilter && ['CTC', 'SSC'].indexOf(pcatFilter) < 0) pcatFilter = '';
+    document.querySelectorAll('#pcatSeg [data-pcat]').forEach(function (btn) {
+      var on = btn.getAttribute('data-pcat') === pcatFilter;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function chipHtml(kind, label) {
+    return '<button type="button" class="fchip" data-clear="' + kind + '" title="' + esc(t('removeFilter')) + '" aria-label="' + esc(t('removeFilter') + ': ' + label) + '">' +
+      esc(label) + '<span class="x" aria-hidden="true">×</span></button>';
+  }
+  function updateFilterChips() {
+    var box = $('activeFilters');
+    if (!box) return;
+    var chips = [];
+    if (pcatFilter) chips.push(chipHtml('pcat', t('chipCategory') + ' ' + pcatFilter));
+    if ($('machineFilter').value) chips.push(chipHtml('machine', t('chipMachine') + ' ' + $('machineFilter').value));
+    var df = $('dateFrom').value, dt = $('dateTo').value;
+    if (df || dt) chips.push(chipHtml('date', t('chipDate') + ' ' + (df || t('dateAny')) + ' – ' + (dt || t('dateAny'))));
+    var kwv = String($('kw').value || '').trim();
+    if (kwv) chips.push(chipHtml('kw', t('chipSearch') + ' “' + (kwv.length > 16 ? kwv.slice(0, 16) + '…' : kwv) + '”'));
+    box.innerHTML = chips.join('');
+    box.hidden = chips.length === 0;
+    var btn = $('clearFilter');
+    if (btn) {
+      btn.disabled = chips.length === 0;
+      btn.textContent = chips.length ? t('clear') + ' (' + chips.length + ')' : t('clear');
+    }
+    var kwClear = $('kwClear');
+    if (kwClear) kwClear.hidden = !kwv;
+    syncPresetButtons();
+  }
   function filteredRows() {
     var kw = String($('kw').value || '').trim();
     var machine = $('machineFilter').value;
     var from = $('dateFrom').value;
     var to = $('dateTo').value;
     var list = DATA.filter(function (t) {
+      if (pcatFilter && String(t.projectCategory || '').toUpperCase() !== pcatFilter) return false;
       if (machine && t.machine !== machine) return false;
       if (from && String(t.date || '') < from) return false;
       if (to && String(t.date || '') > to) return false;
@@ -1515,7 +1683,7 @@
     if (from && to) return from + ' – ' + to;
     if (from) return from + ' –';
     if (to) return '– ' + to;
-    if (String($('kw').value || '').trim() || String($('machineFilter').value || '').trim()) return t('inputFiltered');
+    if (String($('kw').value || '').trim() || String($('machineFilter').value || '').trim() || pcatFilter) return t('inputFiltered');
     return t('inputAll');
   }
 
@@ -1622,6 +1790,7 @@
       '<div class="m-recipe"><span class="m-label">' + esc(t('fieldRecipe')) + '</span><span class="m-recipe-text">' + (recipeText ? esc(recipeText) : '<span class="muted">—</span>') + '</span></div>' +
       '<div class="m-metrics">' +
         mobileMetric(t('fieldInput'), inputKg) +
+        mobileMetric(t('fieldProjectCategory'), row.projectCategory) +
         mobileMetric(t('fieldPurpose'), translatePurpose(row.purpose)) +
         mobileMetric(t('fieldSampleQty'), sampleQty + ' · ' + translateShipped(row.shipped)) +
         mobileMetric(t('fieldHours') + ' / ' + t('fieldWorkers'), hours + ' · ' + (row.workers || '—')) +
@@ -1637,7 +1806,15 @@
     '</article>';
   }
 
+  function pcatHtml(value) {
+    var s = String(value || '').trim();
+    if (!s) return '<span class="muted">—</span>';
+    var k = s.toLowerCase();
+    return '<span class="pcat' + (k === 'ctc' || k === 'ssc' ? ' ' + k : '') + '">' + esc(s) + '</span>';
+  }
+
   function render() {
+    updateFilterChips();
     var all = filteredRows();
     renderInputSummary(all);
     var total = all.length;
@@ -1676,6 +1853,7 @@
         '<td class="col-project sticky-col c-project"><div class="project cell-clamp clamp-2" title="' + esc(projectText) + '">' + (projectText ? esc(projectText) : '<span class="muted">—</span>') + '</div></td>' +
         '<td class="col-machine sticky-col c-machine"><span class="machine">' + (row.machine ? esc(row.machine) : '<span class="muted">—</span>') + '</span>' +
           (row.machineStatus ? '<span class="status ' + statusClass(row.machineStatus) + '">' + esc(statusLabel(row.machineStatus)) + '</span>' : '') + '</td>' +
+        '<td class="col-pcat">' + pcatHtml(row.projectCategory) + '</td>' +
         '<td class="col-recipe"><div class="recipe" title="' + esc(recipeText || '') + '">' + (recipeText ? esc(recipeText) : '<span class="muted">—</span>') + '</div></td>' +
         '<td class="col-input"><span class="inputkg">' + esc(inputKg) + '</span></td>' +
         '<td class="col-purpose"><div class="purpose cell-clamp clamp-2">' + (row.purpose ? esc(translatePurpose(row.purpose)) : '<span class="muted">—</span>') + '</div></td>' +
@@ -1851,13 +2029,60 @@
       });
   }
 
-  ['kw', 'machineFilter', 'dateFrom', 'dateTo'].forEach(function (id) {
-    $(id).addEventListener('input', function () { currentPage = 1; render(); });
-    $(id).addEventListener('change', function () { currentPage = 1; render(); });
+  var kwTimer = null;
+  $('kw').addEventListener('input', function () {
+    if (kwTimer) clearTimeout(kwTimer);
+    kwTimer = setTimeout(function () { currentPage = 1; render(); }, 160);
+  });
+  $('kw').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && this.value) { this.value = ''; currentPage = 1; render(); }
+  });
+  $('kwClear').addEventListener('click', function () {
+    $('kw').value = '';
+    currentPage = 1;
+    render();
+    $('kw').focus();
+  });
+  ['machineFilter', 'dateFrom', 'dateTo'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      if (id === 'dateFrom' && $('dateFrom').value && $('dateTo').value && $('dateFrom').value > $('dateTo').value) $('dateTo').value = $('dateFrom').value;
+      if (id === 'dateTo' && $('dateFrom').value && $('dateTo').value && $('dateTo').value < $('dateFrom').value) $('dateFrom').value = $('dateTo').value;
+      currentPage = 1;
+      render();
+    });
+  });
+  $('pcatSeg').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pcat]');
+    if (!btn) return;
+    applyPcatValue(btn.getAttribute('data-pcat'));
+    currentPage = 1;
+    render();
+  });
+  $('quickDates').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-preset]');
+    if (!btn) return;
+    var range = presetRange(btn.getAttribute('data-preset'));
+    if (!range) return;
+    $('dateFrom').value = range.from;
+    $('dateTo').value = range.to;
+    currentPage = 1;
+    render();
+  });
+  $('activeFilters').addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-clear]');
+    if (!chip) return;
+    var kind = chip.getAttribute('data-clear');
+    if (kind === 'kw') $('kw').value = '';
+    else if (kind === 'pcat') applyPcatValue('');
+    else if (kind === 'machine') $('machineFilter').value = '';
+    else if (kind === 'date') { $('dateFrom').value = ''; $('dateTo').value = ''; }
+    currentPage = 1;
+    render();
   });
   $('inputDetailBtn').addEventListener('click', openInputDetailModal);
   $('clearFilter').addEventListener('click', function () {
     $('kw').value = '';
+    applyPcatValue('');
     $('machineFilter').value = '';
     $('dateFrom').value = '';
     $('dateTo').value = '';
