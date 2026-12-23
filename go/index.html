@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232f6fed'/%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-<title>材料系统 · 入口选择</title>
+<title>材料系统 · 正在进入本地入口</title>
 <style>
   :root {
     --bg: #f4f6fa; --panel: #ffffff; --line: #e6ebf2;
     --text: #172033; --dim: #6b778c; --accent: #2f6fed; --ok: #047857; --warn: #b45309; --bad: #dc2626;
   }
   * { box-sizing: border-box; }
-  html, body { min-height: 100%; margin: 0; }
+  html, body { height: 100%; margin: 0; }
   body {
     background:
       radial-gradient(900px 500px at 82% -10%, rgba(47, 111, 237, .12), transparent 62%),
@@ -23,116 +23,105 @@
     display: flex; align-items: center; justify-content: center;
     padding: 24px; min-height: 100vh;
   }
-  .wrap { width: 100%; max-width: 760px; text-align: center; }
+  .card {
+    width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 18px; padding: 30px 26px 24px; text-align: center;
+    box-shadow: 0 18px 48px rgba(23, 32, 51, .10);
+  }
   .logo {
     width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 16px;
     background: linear-gradient(135deg, #2f6fed, #22b8cf); display: flex; align-items: center; justify-content: center;
     box-shadow: 0 10px 22px rgba(47, 111, 237, .28);
   }
   .logo svg { width: 30px; height: 30px; }
-  h1 { font-size: 20px; font-weight: 700; margin: 0 0 6px; letter-spacing: .01em; }
-  .sub { font-size: 12.5px; color: var(--dim); margin: 0 0 24px; line-height: 1.7; }
-
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; text-align: left; }
-  .entry {
-    display: flex; flex-direction: column; align-items: flex-start;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
-    padding: 22px 20px 18px; text-decoration: none; color: var(--text);
-    box-shadow: 0 14px 38px rgba(23, 32, 51, .08);
-    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  h1 { font-size: 19px; font-weight: 700; margin: 0 0 6px; letter-spacing: .01em; }
+  .sub { font-size: 12.5px; color: var(--dim); margin: 0 0 22px; line-height: 1.7; }
+  .state {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-size: 13.5px; font-weight: 600; color: var(--text);
+    border: 1px solid var(--line); background: #f7f9fd; border-radius: 12px;
+    padding: 13px 14px; line-height: 1.6; word-break: break-all;
   }
-  .entry:hover {
-    transform: translateY(-2px); border-color: var(--accent);
-    box-shadow: 0 20px 46px rgba(23, 32, 51, .14);
+  .spinner {
+    width: 16px; height: 16px; flex: none; border-radius: 50%;
+    border: 2px solid rgba(47, 111, 237, .22); border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
   }
-  .entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .entry.disabled, .entry[aria-disabled="true"] {
-    opacity: .62; cursor: not-allowed; pointer-events: none; box-shadow: none;
-  }
-  .badge {
-    display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
-    border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em;
-  }
-  .entry.ctc .badge { color: #0f766e; background: rgba(15, 159, 110, .12); border: 1px solid rgba(15, 159, 110, .32); }
-  .entry.ssc .badge { color: #1d4ed8; background: rgba(47, 111, 237, .10); border: 1px solid rgba(47, 111, 237, .30); }
-  .entry h2 { margin: 14px 0 8px; font-size: 18px; font-weight: 700; }
-  .entry p { margin: 0 0 16px; font-size: 12.5px; line-height: 1.8; color: var(--dim); }
-  .cta { margin-top: auto; font-size: 13px; font-weight: 700; color: var(--accent); }
-  .entry.ctc .cta { color: #0f766e; }
-  .addr {
-    display: block; margin-top: 7px; font-size: 11px; color: var(--dim);
-    font-family: Consolas, "Cascadia Code", monospace; word-break: break-all; line-height: 1.5;
-  }
-  .addr:empty { display: none; }
-
-  .row { margin-top: 14px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .state.ok { color: var(--ok); border-color: rgba(4, 120, 87, .28); background: rgba(4, 120, 87, .06); }
+  .state.warn { color: var(--warn); border-color: rgba(180, 83, 9, .28); background: rgba(180, 83, 9, .06); }
+  .state.bad { color: var(--bad); border-color: rgba(220, 38, 38, .28); background: rgba(220, 38, 38, .06); }
+  .detail { margin: 12px 0 0; font-size: 12px; color: var(--dim); line-height: 1.8; word-break: break-all; }
+  .detail b { color: var(--text); font-weight: 600; }
+  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
   .btn {
-    height: 36px; padding: 0 14px; border-radius: 10px; font-size: 12.5px; font-family: inherit;
-    border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer;
+    height: 38px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-family: inherit;
+    border: 1px solid var(--line); background: #f7f9fd; color: var(--text); cursor: pointer;
+    display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .foot { margin: 20px 0 0; font-size: 11.5px; color: var(--dim); line-height: 1.75; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover { color: #fff; filter: brightness(1.06); }
+  .foot { margin-top: 18px; font-size: 11.5px; color: var(--dim); line-height: 1.7; }
   .hidden { display: none !important; }
-  @media (max-width: 560px) {
-    .grid { grid-template-columns: 1fr; }
-  }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #070b16; --panel: #0d1424; --line: #22304a; --text: #dbe7ff; --dim: #8fa6cc; }
-    .entry { box-shadow: none; }
+    .state { background: #0b1220; }
+    .btn { background: #0b1220; }
   }
 </style>
 </head>
 <body>
-<main class="wrap">
+<main class="card">
   <div class="logo" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </div>
-  <h1>材料系统 · 入口选择</h1>
-  <p class="sub">请选择要进入的入口</p>
+  <h1>材料系统</h1>
+  <p class="sub">固定入口 · 自动跳转到本机最新地址（CTC / SSC 选择页）</p>
 
-  <div class="grid">
-    <a class="entry ctc" id="ctcLink" href="#" aria-disabled="true">
-      <span class="badge">CTC</span>
-      <h2>预览首页</h2>
-      <p>直接进入本机实时预览页，无需网关密码和账号登录：库存记录、测试项目、配方测试、耗材明细。</p>
-      <span class="cta" id="ctcCta">正在获取最新地址…</span>
-      <span class="addr" id="ctcAddr"></span>
-    </a>
-
-    <a class="entry ssc" id="sscLink" href="#" aria-disabled="true">
-      <span class="badge">SSC</span>
-      <h2>材料消耗核算</h2>
-      <p>使用账号登录进入材料系统，访问前需通过网关密码验证。</p>
-      <span class="cta" id="sscCta">正在获取最新地址…</span>
-      <span class="addr" id="sscAddr"></span>
-    </a>
+  <div class="state" id="stateBox">
+    <span class="spinner" id="spinner" aria-hidden="true"></span>
+    <span id="stateText">正在获取本机入口地址…</span>
   </div>
 
-  <div class="row hidden" id="retryRow">
-    <button class="btn" id="btnRetry" type="button">重新获取 SSC 地址</button>
+  <p class="detail hidden" id="detailBox"></p>
+
+  <div class="actions hidden" id="actions">
+    <button class="btn primary" id="btnRetry" type="button">重新获取</button>
+    <a class="btn hidden" id="btnDirect" href="#" rel="noopener">直接打开</a>
   </div>
 
-  <p class="foot" id="foot">
-    CTC 与 SSC 均指向本机服务：CTC 进入本地实时预览页（免登录），SSC 进入材料系统（账号登录）。地址变化时本页会自动读取最新公网地址，GitHub 链接保持不变。
-  </p>
-  <noscript><p class="foot">SSC 入口需要启用 JavaScript 才能读取最新公网地址。</p></noscript>
+  <p class="foot">地址变化时本页会自动读取最新公网地址，GitHub 链接保持不变。</p>
+  <noscript><p class="detail">本页需要启用 JavaScript 才能自动跳转。</p></noscript>
 </main>
 
 <script>
 (function () {
   'use strict';
   var DATA_URL = '../public-address.json';
-  var ctcLink = document.getElementById('ctcLink');
-  var ctcCta = document.getElementById('ctcCta');
-  var ctcAddr = document.getElementById('ctcAddr');
-  var sscLink = document.getElementById('sscLink');
-  var sscCta = document.getElementById('sscCta');
-  var sscAddr = document.getElementById('sscAddr');
-  var retryRow = document.getElementById('retryRow');
+  var stateBox = document.getElementById('stateBox');
+  var stateText = document.getElementById('stateText');
+  var spinner = document.getElementById('spinner');
+  var detailBox = document.getElementById('detailBox');
+  var actions = document.getElementById('actions');
   var btnRetry = document.getElementById('btnRetry');
+  var btnDirect = document.getElementById('btnDirect');
+  var tried = 0;
 
-  function isSafeUrl(u) {
-    return typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.trycloudflare\.com|([a-z0-9-]+\.)+ts\.net)\/?$/i.test(u);
+  function setState(kind, text, keepSpinner) {
+    stateBox.className = 'state' + (kind ? ' ' + kind : '');
+    stateText.textContent = text;
+    spinner.className = 'spinner' + (keepSpinner ? '' : ' hidden');
+  }
+
+  function showDetail(html) {
+    if (!html) { detailBox.classList.add('hidden'); detailBox.innerHTML = ''; return; }
+    detailBox.innerHTML = html;
+    detailBox.classList.remove('hidden');
+  }
+
+  function showActions(show) {
+    actions.classList.toggle('hidden', !show);
   }
 
   function escapeHtml(s) {
@@ -141,45 +130,47 @@
     });
   }
 
-  function setReady(url, updatedAt) {
-    var base = String(url || '').replace(/\/+$/, '');
-    var ctcUrl = base + '/github-release/';
-    ctcLink.href = ctcUrl;
-    ctcLink.classList.remove('disabled');
-    ctcLink.removeAttribute('aria-disabled');
-    ctcCta.textContent = '直接进入 →';
-    ctcAddr.textContent = '当前地址：' + ctcUrl;
-
-    sscLink.href = base;
-    sscLink.classList.remove('disabled');
-    sscLink.removeAttribute('aria-disabled');
-    sscCta.textContent = '账号登录进入 →';
-    sscAddr.textContent = '当前地址：' + base + (updatedAt ? ' · 更新于 ' + updatedAt : '');
-    retryRow.classList.add('hidden');
+  function isSafeUrl(u) {
+    return typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.trycloudflare\.com|([a-z0-9-]+\.)+ts\.net)\/?$/i.test(u);
   }
 
-  function setFail(msg) {
-    [ctcLink, sscLink].forEach(function (el) {
-      el.href = '#';
-      el.classList.add('disabled');
-      el.setAttribute('aria-disabled', 'true');
-    });
-    ctcCta.textContent = '地址获取失败';
-    ctcAddr.textContent = '';
-    sscCta.textContent = '地址获取失败';
-    sscAddr.textContent = msg || '';
-    retryRow.classList.remove('hidden');
+  function renderFound(data) {
+    var url = String(data.url || '').trim().replace(/\/+$/, '');
+    var target = url + '/';
+    btnDirect.href = target;
+    btnDirect.classList.remove('hidden');
+    showActions(true);
+    showDetail(
+      '目标地址：<b>' + escapeHtml(target) + '</b><br>' +
+      (data.updatedAt ? '最近更新：' + escapeHtml(String(data.updatedAt)) : '')
+    );
+    setState('ok', '已获取本机入口，正在跳转…', true);
+
+    setTimeout(function () {
+      window.location.replace(target);
+      setTimeout(function () {
+        spinner.className = 'spinner hidden';
+        setState('warn', '如果页面没有自动跳转，请点「直接打开」');
+      }, 4500);
+    }, 300);
+  }
+
+  function fail(msg) {
+    spinner.className = 'spinner hidden';
+    setState('bad', msg);
+    showActions(true);
+    detailBox.classList.add('hidden');
   }
 
   function load() {
-    ctcCta.textContent = '正在获取最新地址…';
-    ctcAddr.textContent = '';
-    sscCta.textContent = '正在获取最新地址…';
-    sscAddr.textContent = '';
-    retryRow.classList.add('hidden');
+    tried++;
+    btnDirect.classList.add('hidden');
+    showActions(false);
+    showDetail('');
+    setState('', '正在获取本机入口地址…', true);
 
     if (!window.fetch) {
-      setFail('当前浏览器版本过旧，无法读取公网地址');
+      fail('当前浏览器版本过旧，无法自动获取地址');
       return;
     }
 
@@ -201,18 +192,16 @@
       if (!data || !isSafeUrl(data.url)) {
         throw new Error('文件里没有有效的公网地址');
       }
-      setReady(String(data.url).trim(), data.updatedAt ? String(data.updatedAt) : '');
+      renderFound(data);
     }).catch(function (err) {
       clearTimeout(timer);
-      setFail('获取地址失败：' + (err && err.message ? err.message : '网络错误'));
+      var tip = (tried >= 2)
+        ? '获取地址失败，请稍后重试'
+        : '获取地址失败：' + (err && err.message ? err.message : '网络错误');
+      fail(tip);
+      showDetail('请稍后点「重新获取」。如果一直失败，请确认本机公网入口是否在运行。');
     });
   }
-
-  [ctcLink, sscLink].forEach(function (el) {
-    el.addEventListener('click', function (e) {
-      if (el.getAttribute('aria-disabled') === 'true') e.preventDefault();
-    });
-  });
 
   btnRetry.addEventListener('click', load);
   load();
