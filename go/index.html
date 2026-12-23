@@ -92,7 +92,7 @@
   </div>
 
   <p class="foot" id="foot">
-    公网地址由 Cloudflare 快速隧道生成，每次重启都会变化；本页会自动读取最新地址并跳转。
+    公网地址由 Tailscale Funnel 或 Cloudflare 快速隧道提供；本页会自动读取最新地址并跳转。
   </p>
   <noscript><p class="detail">本页需要启用 JavaScript 才能自动跳转。</p></noscript>
 </main>
@@ -129,7 +129,7 @@
   }
 
   function isSafeUrl(u) {
-    return typeof u === 'string' && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/i.test(u);
+    return typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.trycloudflare\.com|([a-z0-9-]+\.)+ts\.net)\/?$/i.test(u);
   }
 
   function renderFound(data) {
