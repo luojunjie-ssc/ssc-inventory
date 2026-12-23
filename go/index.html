@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232f6fed'/%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<title>材料消耗核算 · 公网入口</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --panel: #ffffff; --line: #e6ebf2;
+    --text: #172033; --dim: #6b778c; --accent: #2f6fed; --ok: #047857; --warn: #b45309; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background:
+      radial-gradient(900px 500px at 82% -10%, rgba(47, 111, 237, .12), transparent 62%),
+      radial-gradient(700px 420px at 0% 100%, rgba(34, 211, 238, .10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; min-height: 100vh;
+  }
+  .card {
+    width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 18px; padding: 30px 26px 24px; text-align: center;
+    box-shadow: 0 18px 48px rgba(23, 32, 51, .10);
+  }
+  .logo {
+    width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 16px;
+    background: linear-gradient(135deg, #2f6fed, #22b8cf); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 22px rgba(47, 111, 237, .28);
+  }
+  .logo svg { width: 30px; height: 30px; }
+  h1 { font-size: 19px; font-weight: 700; margin: 0 0 6px; letter-spacing: .01em; }
+  .sub { font-size: 12.5px; color: var(--dim); margin: 0 0 22px; line-height: 1.7; }
+  .state {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-size: 13.5px; font-weight: 600; color: var(--text);
+    border: 1px solid var(--line); background: #f7f9fd; border-radius: 12px;
+    padding: 13px 14px; line-height: 1.6; word-break: break-all;
+  }
+  .spinner {
+    width: 16px; height: 16px; flex: none; border-radius: 50%;
+    border: 2px solid rgba(47, 111, 237, .22); border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .state.ok { color: var(--ok); border-color: rgba(4, 120, 87, .28); background: rgba(4, 120, 87, .06); }
+  .state.warn { color: var(--warn); border-color: rgba(180, 83, 9, .28); background: rgba(180, 83, 9, .06); }
+  .state.bad { color: var(--bad); border-color: rgba(220, 38, 38, .28); background: rgba(220, 38, 38, .06); }
+  .detail { margin: 12px 0 0; font-size: 12px; color: var(--dim); line-height: 1.8; word-break: break-all; }
+  .detail b { color: var(--text); font-weight: 600; }
+  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .btn {
+    height: 38px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-family: inherit;
+    border: 1px solid var(--line); background: #f7f9fd; color: var(--text); cursor: pointer;
+    display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover { color: #fff; filter: brightness(1.06); }
+  .foot { margin-top: 18px; font-size: 11.5px; color: var(--dim); line-height: 1.7; }
+  .hidden { display: none !important; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #070b16; --panel: #0d1424; --line: #22304a; --text: #dbe7ff; --dim: #8fa6cc; }
+    .state { background: #0b1220; }
+    .btn { background: #0b1220; }
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </div>
+  <h1>材料消耗核算系统</h1>
+  <p class="sub">公网入口 · 自动跳转到当前最新的公网地址</p>
+
+  <div class="state" id="stateBox">
+    <span class="spinner" id="spinner" aria-hidden="true"></span>
+    <span id="stateText">正在获取最新公网地址…</span>
+  </div>
+
+  <p class="detail hidden" id="detailBox"></p>
+
+  <div class="actions hidden" id="actions">
+    <button class="btn primary" id="btnRetry" type="button">重新获取</button>
+    <a class="btn hidden" id="btnDirect" href="#" rel="noopener">直接打开</a>
+  </div>
+
+  <p class="foot" id="foot">
+    公网地址由 Cloudflare 快速隧道生成，每次重启都会变化；本页会自动读取最新地址并跳转。
+  </p>
+  <noscript><p class="detail">本页需要启用 JavaScript 才能自动跳转。</p></noscript>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var DATA_URL = '../public-address.json';
+  var stateBox = document.getElementById('stateBox');
+  var stateText = document.getElementById('stateText');
+  var spinner = document.getElementById('spinner');
+  var detailBox = document.getElementById('detailBox');
+  var actions = document.getElementById('actions');
+  var btnRetry = document.getElementById('btnRetry');
+  var btnDirect = document.getElementById('btnDirect');
+  var foot = document.getElementById('foot');
+  var lastUrl = '';
+  var tried = 0;
+
+  function setState(kind, text, keepSpinner) {
+    stateBox.className = 'state' + (kind ? ' ' + kind : '');
+    stateText.textContent = text;
+    spinner.className = 'spinner' + (keepSpinner ? '' : ' hidden');
+  }
+
+  function showDetail(html) {
+    if (!html) { detailBox.classList.add('hidden'); detailBox.innerHTML = ''; return; }
+    detailBox.innerHTML = html;
+    detailBox.classList.remove('hidden');
+  }
+
+  function showActions(show) {
+    actions.classList.toggle('hidden', !show);
+  }
+
+  function isSafeUrl(u) {
+    return typeof u === 'string' && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/i.test(u);
+  }
+
+  function renderFound(data) {
+    var url = String(data.url || '').trim();
+    lastUrl = url;
+    btnDirect.href = url;
+    btnDirect.classList.remove('hidden');
+    showActions(true);
+    showDetail(
+      '目标地址：<b>' + escapeHtml(url) + '</b><br>' +
+      (data.updatedAt ? '最近更新：' + escapeHtml(String(data.updatedAt)) : '')
+    );
+    setState('ok', '已获取最新地址，正在跳转…', true);
+
+    /* 等页面把状态渲染出来再跳，避免白屏时用户以为没反应 */
+    setTimeout(function () {
+      window.location.replace(url);
+      setTimeout(function () {
+        spinStop();
+        setState('warn', '如果页面没有自动跳转，请点「直接打开」');
+      }, 4500);
+    }, 350);
+  }
+
+  function spinStop() {
+    spinner.className = 'spinner hidden';
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fail(msg) {
+    spinStop();
+    setState('bad', msg);
+    showActions(true);
+    showDetail('请稍后点「重新获取」。如果一直失败，请确认本机公网隧道是否在运行。');
+  }
+
+  function load() {
+    tried++;
+    btnDirect.classList.add('hidden');
+    showActions(false);
+    showDetail('');
+    setState('', '正在获取最新公网地址…', true);
+
+    if (!window.fetch) {
+      fail('当前浏览器版本过旧，无法自动获取地址');
+      return;
+    }
+
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+
+    fetch(DATA_URL + '?t=' + Date.now(), {
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (text) {
+      var clean = String(text || '').replace(/^\uFEFF/, '').trim();
+      var data;
+      try { data = JSON.parse(clean); } catch (e) { throw new Error('地址文件不是有效的 JSON'); }
+      if (!data || !isSafeUrl(data.url)) {
+        throw new Error('文件里没有有效的公网地址');
+      }
+      renderFound(data);
+    }).catch(function (err) {
+      clearTimeout(timer);
+      var tip = (tried >= 2)
+        ? '获取地址失败，请稍后重试'
+        : '获取地址失败：' + (err && err.message ? err.message : '网络错误');
+      fail(tip);
+    });
+  }
+
+  btnRetry.addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>
