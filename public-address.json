@@ -1,8 +1,7 @@
 {
-    "url":  "https://ssc.tail3a0d91.ts.net",
-    "host":  "ssc.tail3a0d91.ts.net",
-    "updatedAt":  "2026-12-23 14:07:22",
-    "updatedAtMs":  1798006043118,
-    "source":  "tailscale-funnel",
-    "note":  "fixed entry: https://luojunjie-ssc.github.io/ssc-inventory/go/"
+  "url": "https://ssc.tail3a0d91.ts.net",
+  "host": "ssc.tail3a0d91.ts.net",
+  "updatedAt": "2026-12-23 14:07:22",
+  "source": "github-home-local/public-address.json",
+  "note": "jump pages -> https://ssc.tail3a0d91.ts.net/"
 }

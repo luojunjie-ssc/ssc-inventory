@@ -1,73 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232f6fed'/%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-<title>Material System · Redirecting to Local Entry</title>
+<title>固定入口 · 旧入口跳转</title>
 <style>
-  :root {
-    --bg: #f4f6fa; --panel: #ffffff; --line: #e6ebf2;
-    --text: #172033; --dim: #6b778c; --accent: #2f6fed; --ok: #047857; --warn: #b45309; --bad: #dc2626;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
+  :root { --bg:#f4f6fa; --panel:#fff; --line:#e6ebf2; --text:#172033; --dim:#6b778c; --accent:#2f6fed; --ok:#047857; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
   body {
     background:
-      radial-gradient(900px 500px at 82% -10%, rgba(47, 111, 237, .12), transparent 62%),
-      radial-gradient(700px 420px at 0% 100%, rgba(34, 211, 238, .10), transparent 60%),
+      radial-gradient(900px 500px at 82% -10%, rgba(47,111,237,.12), transparent 62%),
+      radial-gradient(700px 420px at 0% 100%, rgba(34,211,238,.10), transparent 60%),
       var(--bg);
-    color: var(--text);
-    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px; min-height: 100vh;
+    color:var(--text); font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px; min-height:100vh;
   }
-  .card {
-    width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 18px; padding: 30px 26px 24px; text-align: center;
-    box-shadow: 0 18px 48px rgba(23, 32, 51, .10);
-  }
-  .logo {
-    width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 16px;
-    background: linear-gradient(135deg, #2f6fed, #22b8cf); display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 10px 22px rgba(47, 111, 237, .28);
-  }
-  .logo svg { width: 30px; height: 30px; }
-  h1 { font-size: 19px; font-weight: 700; margin: 0 0 6px; letter-spacing: .01em; }
-  .sub { font-size: 12.5px; color: var(--dim); margin: 0 0 22px; line-height: 1.7; }
-  .state {
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    font-size: 13.5px; font-weight: 600; color: var(--text);
-    border: 1px solid var(--line); background: #f7f9fd; border-radius: 12px;
-    padding: 13px 14px; line-height: 1.6; word-break: break-all;
-  }
-  .spinner {
-    width: 16px; height: 16px; flex: none; border-radius: 50%;
-    border: 2px solid rgba(47, 111, 237, .22); border-top-color: var(--accent);
-    animation: spin .8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .state.ok { color: var(--ok); border-color: rgba(4, 120, 87, .28); background: rgba(4, 120, 87, .06); }
-  .state.warn { color: var(--warn); border-color: rgba(180, 83, 9, .28); background: rgba(180, 83, 9, .06); }
-  .state.bad { color: var(--bad); border-color: rgba(220, 38, 38, .28); background: rgba(220, 38, 38, .06); }
-  .detail { margin: 12px 0 0; font-size: 12px; color: var(--dim); line-height: 1.8; word-break: break-all; }
-  .detail b { color: var(--text); font-weight: 600; }
-  .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
-  .btn {
-    height: 38px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-family: inherit;
-    border: 1px solid var(--line); background: #f7f9fd; color: var(--text); cursor: pointer;
-    display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box;
-  }
-  .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  .btn.primary:hover { color: #fff; filter: brightness(1.06); }
-  .foot { margin-top: 18px; font-size: 11.5px; color: var(--dim); line-height: 1.7; }
-  .hidden { display: none !important; }
+  .card { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:30px 26px 24px; text-align:center; box-shadow:0 18px 48px rgba(23,32,51,.10); }
+  .logo { width:58px; height:58px; margin:0 auto 16px; border-radius:16px; background:linear-gradient(135deg,#2f6fed,#22b8cf); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(47,111,237,.28); }
+  .logo svg { width:30px; height:30px; }
+  h1 { font-size:19px; font-weight:700; margin:0 0 6px; }
+  .sub { font-size:12.5px; color:var(--dim); margin:0 0 22px; line-height:1.7; }
+  .state { display:flex; align-items:center; justify-content:center; gap:9px; font-size:13.5px; font-weight:600; border:1px solid var(--line); background:#f7f9fd; border-radius:12px; padding:13px 14px; line-height:1.6; word-break:break-all; }
+  .spinner { width:16px; height:16px; flex:none; border-radius:50%; border:2px solid rgba(47,111,237,.22); border-top-color:var(--accent); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .state.ok { color:var(--ok); border-color:rgba(4,120,87,.28); background:rgba(4,120,87,.06); }
+  .detail { margin:12px 0 0; font-size:12px; color:var(--dim); line-height:1.8; word-break:break-all; }
+  .detail b { color:var(--text); font-weight:600; }
+  .actions { display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap; }
+  .btn { height:38px; padding:0 16px; border-radius:10px; font-size:13px; font-family:inherit; border:1px solid var(--line); background:#f7f9fd; color:var(--text); cursor:pointer; display:inline-flex; align-items:center; text-decoration:none; box-sizing:border-box; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .foot { margin-top:18px; font-size:11.5px; color:var(--dim); line-height:1.7; }
+  .hidden { display:none !important; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #070b16; --panel: #0d1424; --line: #22304a; --text: #dbe7ff; --dim: #8fa6cc; }
-    .state { background: #0b1220; }
-    .btn { background: #0b1220; }
+    :root { --bg:#070b16; --panel:#0d1424; --line:#22304a; --text:#dbe7ff; --dim:#8fa6cc; }
+    .state { background:#0b1220; } .btn { background:#0b1220; }
   }
 </style>
 </head>
@@ -76,29 +45,25 @@
   <div class="logo" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </div>
-  <h1>Material System</h1>
-  <p class="sub">Fixed entry · Automatically redirects to the latest local address (CTC / SSC selection page)</p>
-
+  <h1>Material System · 固定入口</h1>
+  <p class="sub">您访问的是 GitHub 旧页面，正在自动跳转到本机最新公网入口（CTC / SSC 入口选择页）。</p>
   <div class="state" id="stateBox">
     <span class="spinner" id="spinner" aria-hidden="true"></span>
-    <span id="stateText">Fetching the local entry address…</span>
+    <span id="stateText">正在读取本机公网入口地址…</span>
   </div>
-
   <p class="detail hidden" id="detailBox"></p>
-
   <div class="actions hidden" id="actions">
-    <button class="btn primary" id="btnRetry" type="button">Try Again</button>
-    <a class="btn hidden" id="btnDirect" href="#" rel="noopener">Open Directly</a>
+    <button class="btn primary" id="btnRetry" type="button">重新加载</button>
+    <a class="btn hidden" id="btnDirect" href="#" rel="noopener">打开本机入口</a>
   </div>
-
-  <p class="foot">When the address changes, this page automatically reads the latest public address, so the GitHub link stays the same.</p>
-  <noscript><p class="detail">JavaScript must be enabled on this page to redirect automatically.</p></noscript>
+  <p class="foot">GitHub 仅保留此跳板页，业务页面与数据始终读取本机公网入口，不再发布数据快照。</p>
+  <noscript><p class="detail">需要启用 JavaScript 才能自动跳转；请直接访问 <a href="https://ssc.tail3a0d91.ts.net/">https://ssc.tail3a0d91.ts.net/</a>。</p></noscript>
 </main>
-
 <script>
 (function () {
   'use strict';
-  var DATA_URL = '../public-address.json';
+  var BAKED = "https://ssc.tail3a0d91.ts.net/";
+  var DATA_URL = "../public-address.json";
   var stateBox = document.getElementById('stateBox');
   var stateText = document.getElementById('stateText');
   var spinner = document.getElementById('spinner');
@@ -106,103 +71,60 @@
   var actions = document.getElementById('actions');
   var btnRetry = document.getElementById('btnRetry');
   var btnDirect = document.getElementById('btnDirect');
-  var tried = 0;
+  var URL_RE = /^https:\/\/([a-z0-9-]+\.trycloudflare\.com|([a-z0-9-]+\.)+ts\.net)\/?$/i;
 
   function setState(kind, text, keepSpinner) {
     stateBox.className = 'state' + (kind ? ' ' + kind : '');
     stateText.textContent = text;
     spinner.className = 'spinner' + (keepSpinner ? '' : ' hidden');
   }
-
   function showDetail(html) {
     if (!html) { detailBox.classList.add('hidden'); detailBox.innerHTML = ''; return; }
-    detailBox.innerHTML = html;
-    detailBox.classList.remove('hidden');
+    detailBox.innerHTML = html; detailBox.classList.remove('hidden');
   }
-
-  function showActions(show) {
-    actions.classList.toggle('hidden', !show);
-  }
-
+  function showActions(show) { actions.classList.toggle('hidden', !show); }
   function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
     });
   }
-
-  function isSafeUrl(u) {
-    return typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.trycloudflare\.com|([a-z0-9-]+\.)+ts\.net)\/?$/i.test(u);
-  }
-
-  function renderFound(data) {
-    var url = String(data.url || '').trim().replace(/\/+$/, '');
-    var target = url + '/';
+  function redirectTo(url, from) {
+    var base = String(url || '').trim().replace(/\/+$/, '');
+    if (!URL_RE.test(base)) throw new Error('无效的公网入口地址');
+    var target = base + '/';
     btnDirect.href = target;
     btnDirect.classList.remove('hidden');
     showActions(true);
-    showDetail(
-      'Target address: <b>' + escapeHtml(target) + '</b><br>' +
-      (data.updatedAt ? 'Last updated: ' + escapeHtml(String(data.updatedAt)) : '')
-    );
-    setState('ok', 'Local entry found. Redirecting…', true);
-
-    setTimeout(function () {
-      window.location.replace(target);
-      setTimeout(function () {
-        spinner.className = 'spinner hidden';
-        setState('warn', 'If the page does not redirect automatically, click "Open Directly".');
-      }, 4500);
-    }, 300);
+    showDetail('目标地址：<b>' + escapeHtml(target) + '</b><br>' + (from ? '来源：' + escapeHtml(from) : ''));
+    setState('ok', '已找到本机入口，正在跳转…', true);
+    window.__jumpTarget = target;
+    setTimeout(function () { window.location.replace(target); }, 450);
   }
-
-  function fail(msg) {
-    spinner.className = 'spinner hidden';
-    setState('bad', msg);
-    showActions(true);
-    detailBox.classList.add('hidden');
-  }
-
   function load() {
-    tried++;
     btnDirect.classList.add('hidden');
     showActions(false);
-    showDetail('');
-    setState('', 'Fetching the local entry address…', true);
-
-    if (!window.fetch) {
-      fail('Your browser is too old to fetch the address automatically.');
-      return;
-    }
-
-    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
-
-    fetch(DATA_URL + '?t=' + Date.now(), {
-      cache: 'no-store',
-      credentials: 'omit',
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function (r) {
-      clearTimeout(timer);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.text();
-    }).then(function (text) {
-      var clean = String(text || '').replace(/^\uFEFF/, '').trim();
-      var data;
-      try { data = JSON.parse(clean); } catch (e) { throw new Error('The address file is not valid JSON.'); }
-      if (!data || !isSafeUrl(data.url)) {
-        throw new Error('No valid public address was found in the file.');
-      }
-      renderFound(data);
-    }).catch(function (err) {
-      clearTimeout(timer);
-      var tip = (tried >= 2)
-        ? 'Failed to fetch the address. Please try again later.'
-        : 'Failed to fetch the address: ' + (err && err.message ? err.message : 'network error');
-      fail(tip);
-      showDetail('Click "Try Again" in a moment. If it keeps failing, check that the local public entry is running.');
-    });
+    setState('', '正在读取本机公网入口地址…', true);
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 5000);
+    fetch(DATA_URL + '?t=' + Date.now(), { cache:'no-store', credentials:'omit', signal: controller ? controller.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        clearTimeout(timer);
+        if (!data || !URL_RE.test(String(data.url || '').trim())) throw new Error('地址文件无效');
+        redirectTo(data.url, 'public-address.json');
+      })
+      .catch(function (err) {
+        clearTimeout(timer);
+        try {
+          redirectTo(BAKED, '内置地址（离线回退）');
+        } catch (e) {
+          spinner.className = 'spinner hidden';
+          setState('', '无法读取本机入口地址：' + (err && err.message ? err.message : '网络错误'));
+          showActions(true);
+          showDetail('请检查本机公网入口是否在线，或直接访问内置地址。');
+        }
+      });
   }
-
   btnRetry.addEventListener('click', load);
   load();
 })();

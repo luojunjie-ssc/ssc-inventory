@@ -1,699 +1,133 @@
-<!doctype html>
-<html lang="en">
-<head><meta name="ssc-release" content="20261222210010-26a551ef">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="robots" content="noindex,nofollow">
-  <title>SSC Material System · Home</title>
-  <style>
-    :root{
-      --bg:#f3f6fb; --card:#ffffff; --ink:#172033; --navy:#1e3a6e; --muted:#6b778c;
-      --line:#e4eaf3; --blue:#2f6fed; --green:#0f9f6e; --amber:#b87319;
-      --shadow:0 22px 60px rgba(23,32,51,.10); --shadow-hover:0 28px 70px rgba(23,32,51,.16);
-    }
-    *{box-sizing:border-box;}
-    html{min-height:100%;}
-    body{
-      margin:0; min-height:100vh; color:var(--ink);
-      background:
-        radial-gradient(900px 520px at 6% -12%, #dce8ff 0, transparent 62%),
-        radial-gradient(760px 540px at 100% 4%, #e6f8ef 0, transparent 58%),
-        linear-gradient(180deg,#f7f9fd 0%,var(--bg) 100%);
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
-      -webkit-font-smoothing:antialiased;
-    }
-    body:before{
-      content:""; position:fixed; inset:0; pointer-events:none; opacity:.4;
-      background-image:linear-gradient(rgba(30,58,110,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(30,58,110,.035) 1px,transparent 1px);
-      background-size:34px 34px;
-      mask-image:linear-gradient(180deg,#000 0%,transparent 88%);
-    }
-    .wrap{width:min(1120px,calc(100% - 48px)); margin:clamp(26px,5vw,64px) auto 38px; position:relative;}
-    .topbar{display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:clamp(38px,7vw,76px);}
-    .brand{display:flex; align-items:center; gap:12px; color:var(--navy); font-size:12px; font-weight:800; letter-spacing:.14em;}
-    .brand-mark{
-      width:36px; height:36px; border-radius:11px; display:grid; place-items:center;
-      background:var(--navy); color:#fff; font-size:13px; letter-spacing:.08em;
-      box-shadow:0 8px 18px rgba(30,58,110,.20);
-    }
-    .brand-sub{color:var(--muted); font-size:11px; font-weight:600; letter-spacing:.08em;}
-    .top-meta{display:flex; align-items:center; gap:9px; color:#8090a6; font-size:11px; letter-spacing:.08em;}
-    .top-meta .dot{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 5px rgba(15,159,110,.12);}
-    .top-actions{display:flex; align-items:center; gap:14px;}
-    .lang-switch{display:inline-flex; align-items:center; gap:2px; padding:3px; border:1px solid #dce3ed; border-radius:999px; background:rgba(255,255,255,.9);}
-    .lang-btn{border:0; background:transparent; color:#55647c; border-radius:999px; padding:7px 10px; font:inherit; font-size:11px; font-weight:800; cursor:pointer; transition:.18s; white-space:nowrap;}
-    .lang-btn:hover{color:var(--blue);}
-    .lang-btn.active{background:var(--navy); color:#fff;}
-    .hero{max-width:790px; margin-bottom:clamp(30px,5vw,48px);}
-    .eyebrow{display:inline-flex; align-items:center; gap:9px; color:#6f7f95; font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;}
-    .eyebrow:before{content:""; width:22px; height:2px; border-radius:2px; background:linear-gradient(90deg,var(--blue),var(--green));}
-    h1{margin:16px 0 0; color:var(--navy); font-size:clamp(40px,6.4vw,68px); line-height:1.04; letter-spacing:-.055em; font-weight:800;}
-    h1 .title-main{display:block;}
-    h1 .title-sub{display:block; margin-top:8px; color:#7386a2; font-size:clamp(13px,1.5vw,16px); font-weight:700; letter-spacing:.10em; text-transform:uppercase;}
-    .lede{margin:22px 0 0; max-width:650px; color:#65748b; font-size:14px; line-height:1.85;}
-    .cards-bar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 2px 12px; color:#8795a9; font-size:11px; font-weight:800; letter-spacing:.10em; text-transform:uppercase;}
-    .entry-sort{display:inline-flex; align-items:center; gap:7px; padding:5px 8px 5px 10px; border:1px solid #e0e6ef; border-radius:10px; background:#fff; color:#6f7f95; letter-spacing:.02em; text-transform:none; font-size:11.5px; font-weight:700;}
-    .entry-sort select{height:28px; border:0; background:transparent; color:#26354d; font:inherit; font-size:12px; font-weight:600; outline:none; cursor:pointer;}
-    .entry-sort:focus-within{border-color:#9dbdf7; box-shadow:0 0 0 3px rgba(47,111,237,.10);}
-    .cards{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px;}
-    .card{
-      position:relative; display:flex; flex-direction:column; min-height:264px;
-      padding:24px 24px 20px; border:1px solid rgba(228,234,243,.96); border-radius:22px;
-      background:rgba(255,255,255,.94); color:inherit; text-decoration:none;
-      box-shadow:var(--shadow); overflow:hidden;
-      transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s;
-    }
-    .card:before{content:""; position:absolute; inset:0 0 auto 0; height:4px; background:linear-gradient(90deg,var(--blue),#76a8ff);}
-    .card.test:before{background:linear-gradient(90deg,var(--green),#79d3b4);}
-    .card.recipe:before{background:linear-gradient(90deg,#c47b12,#f0b45c);}
-    .card.consumable:before{background:linear-gradient(90deg,#6d5bd0,#a993f5);}
-    .card:hover{transform:translateY(-5px); border-color:#c9d9f2; box-shadow:var(--shadow-hover);}
-    .card:focus-visible{outline:3px solid rgba(47,111,237,.30); outline-offset:3px;}
-    .card-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px;}
-    .icon{
-      width:48px; height:48px; border-radius:15px; display:grid; place-items:center;
-      background:#edf3ff; color:var(--blue); border:1px solid #dce8ff;
-    }
-    .card.test .icon{background:#eafaf4; color:var(--green); border-color:#d2f0e5;}
-    .card.recipe .icon{background:#fff6e8; color:#b06f13; border-color:#f2dfc0;}
-    .card.consumable .icon{background:#f0edff; color:#5b46c4; border-color:#ddd5fb;}
-    .icon svg{width:24px; height:24px;}
-    .index{color:#a2adbd; font-size:11px; font-weight:800; letter-spacing:.16em; padding-top:5px;}
-    .card-body{margin-top:18px;}
-    .kicker{color:#8795a9; font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;}
-    h2{margin:6px 0 0; color:var(--navy); font-size:24px; line-height:1.2; letter-spacing:-.035em;}
-    h2 .card-name{display:block;}
-    h2 small{display:block; margin-top:4px; color:#8291a7; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;}
-    .desc{margin:13px 0 0; color:#68778e; font-size:13px; line-height:1.8; max-width:390px;}
-    .chips{display:flex; flex-wrap:wrap; gap:5px; margin-top:14px;}
-    .chip{display:inline-flex; align-items:center; gap:5px; padding:3px 7px; border-radius:999px; border:1px solid #e2e9f3; background:#f8fafd; color:#687a93; font-size:9.5px; font-weight:700; letter-spacing:.02em;}
-    .chip.green{border-color:#d4eee3; background:#f2fbf7; color:#087454;}
-    .chip.amber{border-color:#f0dfc4; background:#fff9ef; color:#98601a;}
-    .go{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; padding-top:16px; color:var(--navy); font-size:12px; font-weight:800; letter-spacing:.02em;}
-    .go .arrow{
-      width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
-      border:1px solid #dbe5f2; color:var(--navy); transition:.22s;
-    }
-    .card:hover .go .arrow{background:var(--navy); border-color:var(--navy); color:#fff; transform:translateX(3px);}
-    .card.test:hover .go .arrow{background:var(--green); border-color:var(--green);}
-    .card.recipe:hover .go .arrow{background:#b06f13; border-color:#b06f13;}
-    .card.consumable:hover .go .arrow{background:#5b46c4; border-color:#5b46c4;}
-    @media (max-width:1180px){
-      .cards{grid-template-columns:repeat(2,minmax(0,1fr));}
-    }
-    .foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 22px; margin-top:28px; padding:0 4px; color:#8b98aa; font-size:11px; letter-spacing:.04em;}
-    .foot b{color:#687a93; font-weight:700;}
-    @media (max-width:820px){
-      .wrap{width:calc(100% - 28px); margin:24px auto 28px;}
-      .topbar{margin-bottom:38px; align-items:flex-start;}
-      .top-actions{gap:8px; flex-direction:column; align-items:flex-end;}
-      .top-meta{display:none;}
-      .cards{grid-template-columns:1fr;}
-      .card{min-height:0; padding:26px 22px 20px; border-radius:21px;}
-      .cards-bar{margin-bottom:10px;}
-      .entry-sort{width:100%; justify-content:space-between;}
-      .entry-sort select{flex:1; text-align:right;}
-      h1{font-size:40px;}
-      .hero{margin-bottom:28px;}
-      .desc{max-width:none;}
-    }
-    @media (max-width:420px){
-      .brand-sub{display:none;}
-      h1{font-size:35px;}
-      .lede{font-size:13px;}
-      .card-head .icon{width:50px;height:50px;}
-      h2{font-size:24px;}
-      .lang-btn{padding:6px 8px; font-size:10.5px;}
-    }
-    @media (prefers-reduced-motion:reduce){
-      *{transition:none!important; scroll-behavior:auto!important;}
-    }
-    /* ===== 首页访问门：前端遮挡，仅作为简单入口保护 ===== */
-    body.gated{overflow:hidden;}
-    body.gated .wrap{filter:blur(7px); transform:scale(.992); pointer-events:none; user-select:none;}
-    .home-gate{
-      position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:22px;
-      background:rgba(243,247,253,.78); backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px);
-    }
-    .home-gate.off{display:none;}
-    .gate-card{
-      width:min(430px,100%); padding:30px 28px 24px; border:1px solid #dfe7f2;
-      border-radius:20px; background:#fff; box-shadow:0 24px 70px rgba(23,32,51,.16);
-    }
-    .gate-brand{display:flex; align-items:center; gap:10px; margin-bottom:22px;}
-    .gate-brand .brand-mark{width:30px; height:30px; border-radius:9px; font-size:10px;}
-    .gate-brand-text{color:var(--navy); font-size:11px; font-weight:800; letter-spacing:.12em;}
-    .gate-kicker{color:#8290a5; font-size:10px; font-weight:800; letter-spacing:.14em;}
-    .gate-title{margin:8px 0 0; color:var(--navy); font-size:25px; line-height:1.25; letter-spacing:-.03em;}
-    .gate-sub{margin:10px 0 0; color:#6c7a90; font-size:12.5px; line-height:1.75;}
-    .gate-label{display:block; margin:22px 0 7px; color:#64748b; font-size:11.5px; font-weight:700;}
-    .gate-input{
-      width:100%; height:44px; padding:0 13px; border:1px solid #cfdae9; border-radius:11px;
-      background:#fbfdff; color:var(--ink); font:inherit; font-size:14px; outline:none;
-    }
-    .gate-input:focus{border-color:#8fb4f4; box-shadow:0 0 0 4px rgba(47,111,237,.12); background:#fff;}
-    .gate-btn{
-      width:100%; height:44px; margin-top:12px; border:0; border-radius:11px;
-      background:var(--navy); color:#fff; font:inherit; font-size:13px; font-weight:800; cursor:pointer;
-    }
-    .gate-btn:hover{background:#18325f;}
-    .gate-btn:disabled{opacity:.6; cursor:not-allowed;}
-    .gate-msg{min-height:18px; margin:10px 0 0; color:#a52b39; font-size:11.5px; line-height:1.5;}
-    .gate-msg.ok{color:#087454;}
-    .gate-foot{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid #edf1f6; color:#8b98aa; font-size:11px;}
-    @media (max-width:520px){
-      .gate-card{padding:24px 20px 20px; border-radius:17px;}
-      .gate-title{font-size:22px;}
-    }
-  </style>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232f6fed'/%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<title>首页 · 旧入口跳转</title>
+<style>
+  :root { --bg:#f4f6fa; --panel:#fff; --line:#e6ebf2; --text:#172033; --dim:#6b778c; --accent:#2f6fed; --ok:#047857; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body {
+    background:
+      radial-gradient(900px 500px at 82% -10%, rgba(47,111,237,.12), transparent 62%),
+      radial-gradient(700px 420px at 0% 100%, rgba(34,211,238,.10), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px; min-height:100vh;
+  }
+  .card { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:30px 26px 24px; text-align:center; box-shadow:0 18px 48px rgba(23,32,51,.10); }
+  .logo { width:58px; height:58px; margin:0 auto 16px; border-radius:16px; background:linear-gradient(135deg,#2f6fed,#22b8cf); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(47,111,237,.28); }
+  .logo svg { width:30px; height:30px; }
+  h1 { font-size:19px; font-weight:700; margin:0 0 6px; }
+  .sub { font-size:12.5px; color:var(--dim); margin:0 0 22px; line-height:1.7; }
+  .state { display:flex; align-items:center; justify-content:center; gap:9px; font-size:13.5px; font-weight:600; border:1px solid var(--line); background:#f7f9fd; border-radius:12px; padding:13px 14px; line-height:1.6; word-break:break-all; }
+  .spinner { width:16px; height:16px; flex:none; border-radius:50%; border:2px solid rgba(47,111,237,.22); border-top-color:var(--accent); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .state.ok { color:var(--ok); border-color:rgba(4,120,87,.28); background:rgba(4,120,87,.06); }
+  .detail { margin:12px 0 0; font-size:12px; color:var(--dim); line-height:1.8; word-break:break-all; }
+  .detail b { color:var(--text); font-weight:600; }
+  .actions { display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap; }
+  .btn { height:38px; padding:0 16px; border-radius:10px; font-size:13px; font-family:inherit; border:1px solid var(--line); background:#f7f9fd; color:var(--text); cursor:pointer; display:inline-flex; align-items:center; text-decoration:none; box-sizing:border-box; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .foot { margin-top:18px; font-size:11.5px; color:var(--dim); line-height:1.7; }
+  .hidden { display:none !important; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#070b16; --panel:#0d1424; --line:#22304a; --text:#dbe7ff; --dim:#8fa6cc; }
+    .state { background:#0b1220; } .btn { background:#0b1220; }
+  }
+</style>
 </head>
-<body class="gated">
-<div class="home-gate" id="homeGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-  <div class="gate-card">
-    <div class="gate-brand"><span class="brand-mark">SSC</span><span class="gate-brand-text" id="gateBrand">SSC MATERIAL SYSTEM</span></div>
-    <div class="gate-kicker" id="gateKicker">SSC WORKSPACE · ACCESS</div>
-    <h2 class="gate-title" id="gateTitle">Access password required</h2>
-    <p class="gate-sub" id="gateSub">Enter the access password to open the material system entry.</p>
-    <form id="homeGateForm">
-      <label class="gate-label" id="gateLabel" for="homeGatePassword">Access password</label>
-      <input class="gate-input" id="homeGatePassword" type="password" autocomplete="current-password" placeholder="Enter access password" autofocus>
-      <button class="gate-btn" id="homeGateBtn" type="submit">Open workspace</button>
-      <p class="gate-msg" id="gateMsg"></p>
-    </form>
-    <div class="gate-foot"><span>SSC</span><span id="gateFoot">Read-only</span></div>
+<body>
+<main class="card">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </div>
-</div>
-<main class="wrap">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">SSC</span>
-        <span><span class="brand-name" data-i18n="brand">SSC 材料系统</span><span class="brand-sub" data-i18n="brandSub"> · MATERIAL SYSTEM</span></span>
-      </div>
-      <div class="top-actions">
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-btn active" data-lang="zh">中文</button>
-          <button type="button" class="lang-btn" data-lang="en">English</button>
-          <button type="button" class="lang-btn" data-lang="ko">한국어</button>
-        </div>
-      </div>
-    </header>
+  <h1>Material System · 首页</h1>
+  <p class="sub">您访问的是 GitHub 旧页面，正在自动跳转到本机最新公网入口（CTC / SSC 入口选择页）。</p>
+  <div class="state" id="stateBox">
+    <span class="spinner" id="spinner" aria-hidden="true"></span>
+    <span id="stateText">正在读取本机公网入口地址…</span>
+  </div>
+  <p class="detail hidden" id="detailBox"></p>
+  <div class="actions hidden" id="actions">
+    <button class="btn primary" id="btnRetry" type="button">重新加载</button>
+    <a class="btn hidden" id="btnDirect" href="#" rel="noopener">打开本机入口</a>
+  </div>
+  <p class="foot">GitHub 仅保留此跳板页，业务页面与数据始终读取本机公网入口，不再发布数据快照。</p>
+  <noscript><p class="detail">需要启用 JavaScript 才能自动跳转；请直接访问 <a href="https://ssc.tail3a0d91.ts.net/">https://ssc.tail3a0d91.ts.net/</a>。</p></noscript>
+</main>
+<script>
+(function () {
+  'use strict';
+  var BAKED = "https://ssc.tail3a0d91.ts.net/";
+  var DATA_URL = "./public-address.json";
+  var stateBox = document.getElementById('stateBox');
+  var stateText = document.getElementById('stateText');
+  var spinner = document.getElementById('spinner');
+  var detailBox = document.getElementById('detailBox');
+  var actions = document.getElementById('actions');
+  var btnRetry = document.getElementById('btnRetry');
+  var btnDirect = document.getElementById('btnDirect');
+  var URL_RE = /^https:\/\/([a-z0-9-]+\.trycloudflare\.com|([a-z0-9-]+\.)+ts\.net)\/?$/i;
 
-    <section class="hero">
-      <div class="eyebrow">SSC WORKSPACE</div>
-      <h1><span class="title-main" data-i18n="title">材料系统</span><span class="title-sub" data-i18n="titleSub">Material System</span></h1>
-    </section>
-
-    <div class="cards-bar">
-      <span data-i18n="entries">系统入口</span>
-      <label class="entry-sort" for="entrySort">
-        <span data-i18n="entrySort">入口排序</span>
-        <select id="entrySort">
-          <option value="default" data-i18n="sortDefault">默认顺序</option>
-          <option value="name" data-i18n="sortName">名称 A→Z</option>
-          <option value="nameDesc" data-i18n="sortNameDesc">名称 Z→A</option>
-        </select>
-      </label>
-    </div>
-
-    <section class="cards" id="entryCards" aria-label="系统入口" data-i18n-aria="cardsAria">
-      <a class="card" id="inventoryCard" href="inventory.html" data-name-zh="库存记录" data-name-en="Material Inventory" data-name-ko="자재 재고">
-        <div class="card-head">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/>
-              <path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>
-              <path d="M8 5.2l8 4.5v4"/>
-            </svg>
-          </span>
-          <span class="index">01</span>
-        </div>
-        <div class="card-body">
-          <span class="kicker" data-i18n="invKicker">INVENTORY · READ ONLY</span>
-          <h2><span class="card-name" data-i18n="invName">库存记录</span><small data-i18n="invSub">Material Inventory</small></h2>
-          <div class="chips">
-            <span class="chip green" data-i18n="invChip1">免登录 · 只读</span>
-            <span class="chip" data-i18n="invChip2">材料 · 分组</span>
-            <span class="chip">PDF / Excel</span>
-          </div>
-        </div>
-        <span class="go"><span data-i18n="invGo">进入库存记录</span><span class="arrow" aria-hidden="true">→</span></span>
-      </a>
-
-      <a class="card test" id="testCard" href="test.html" data-name-zh="测试项目" data-name-en="R&amp;D Test Records" data-name-ko="R&amp;D 테스트 기록">
-        <div class="card-head">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 3h6M10 3v5.2L5.6 18a2 2 0 0 0 1.7 3h9.4a2 2 0 0 0 1.7-3L14 8.2V3"/>
-              <path d="M7.8 14h8.4"/>
-              <path d="M8.9 18h6.2"/>
-            </svg>
-          </span>
-          <span class="index">02</span>
-        </div>
-        <div class="card-body">
-          <span class="kicker" data-i18n="testKicker">R&amp;D TESTS · READ ONLY</span>
-          <h2><span class="card-name" data-i18n="testName">测试项目</span><small data-i18n="testSub">R&amp;D Test Records</small></h2>
-          <div class="chips">
-            <span class="chip amber" data-i18n="testChip1">访问密码</span>
-            <span class="chip" data-i18n="testChip2">研发测试</span>
-            <span class="chip" data-i18n="testChip3">中英韩</span>
-          </div>
-        </div>
-        <span class="go"><span data-i18n="testGo">进入测试项目</span><span class="arrow" aria-hidden="true">→</span></span>
-      </a>
-
-      <a class="card recipe" id="recipeCard" href="recipe-test.html" data-name-zh="配方测试" data-name-en="Recipe Test" data-name-ko="배합 테스트">
-        <div class="card-head">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 3h6M10 3v6l-4.4 9.2A2 2 0 0 0 7.4 21h9.2a2 2 0 0 0 1.8-2.8L14 9V3"/>
-              <path d="M7.4 15h9.2"/>
-            </svg>
-          </span>
-          <span class="index">03</span>
-        </div>
-        <div class="card-body">
-          <span class="kicker" data-i18n="recipeKicker">RECIPE TEST · READ ONLY</span>
-          <h2><span class="card-name" data-i18n="recipeName">配方测试</span><small data-i18n="recipeSub">Recipe Test</small></h2>
-          <div class="chips">
-            <span class="chip amber" data-i18n="recipeChip1">配方关联</span>
-            <span class="chip" data-i18n="recipeChip2">冻结列</span>
-            <span class="chip" data-i18n="recipeChip3">中英韩</span>
-          </div>
-        </div>
-        <span class="go"><span data-i18n="recipeGo">进入配方测试</span><span class="arrow" aria-hidden="true">→</span></span>
-      </a>
-
-      <a class="card consumable" id="consumablesCard" href="consumables.html" data-name-zh="耗材明细" data-name-en="Consumable Details" data-name-ko="소모품 명세">
-        <div class="card-head">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m12 3 9 5-9 5-9-5z"/>
-              <path d="m3 12 9 5 9-5"/>
-              <path d="m3 16 9 5 9-5"/>
-            </svg>
-          </span>
-          <span class="index">04</span>
-        </div>
-        <div class="card-body">
-          <span class="kicker" data-i18n="conKicker">耗材 · 只读</span>
-          <h2><span class="card-name" data-i18n="conName">耗材明细</span><small data-i18n="conSub">Consumable Details</small></h2>
-          <div class="chips">
-            <span class="chip green" data-i18n="conChip1">免登录 · 只读</span>
-            <span class="chip" data-i18n="conChip2">耗材 · 分类</span>
-            <span class="chip" data-i18n="conChip3">中英韩</span>
-          </div>
-        </div>
-        <span class="go"><span data-i18n="conGo">进入耗材明细</span><span class="arrow" aria-hidden="true">→</span></span>
-      </a>
-    </section>
-
-    <footer class="foot">
-      <span><b>SSC MATERIAL SYSTEM</b></span>
-    </footer>
-  </main>
-  <script>
-    (function () {
-      'use strict';
-      var I18N = {
-        zh: {
-          docTitle: 'SSC 材料系统 · 首页',
-          brand: 'SSC 材料系统',
-          brandSub: ' · MATERIAL SYSTEM',
-          topMeta: 'GITHUB PAGES · 只读入口',
-          title: '材料系统',
-          titleSub: 'Material System',
-          lede: '选择要查看的记录页。库存、研发测试、配方测试与耗材明细四个入口，均为只读页面，不改动本地数据。',
-          cardsAria: '系统入口',
-          entries: '系统入口',
-          entrySort: '入口排序',
-          sortDefault: '默认顺序',
-          sortName: '名称 A→Z',
-          sortNameDesc: '名称 Z→A',
-          invKicker: '库存 · 只读',
-          invName: '库存记录',
-          invSub: 'Material Inventory',
-          invDesc: '查看材料库存快照、分类汇总和最新更新时间，可直接导出 PDF 或 Excel 表格。',
-          invChip1: '免登录 · 只读',
-          invChip2: '材料 · 分组',
-          invGo: '进入库存记录',
-          testKicker: '研发测试 · 只读',
-          testName: '测试项目',
-          testSub: 'R&D Test Records',
-          testDesc: '查看研发测试记录的项目、配方、投入量、所用材料、测量数据与结果摘要，支持中英韩切换。',
-          testChip1: '访问密码',
-          testChip2: '研发测试',
-          testChip3: '中英韩',
-          testGo: '进入测试项目',
-          recipeKicker: '配方测试 · 只读',
-          recipeName: '配方测试',
-          recipeSub: 'Recipe Test',
-          recipeDesc: '查看机器 shot 与配方关联后的测试清单，编号与配方名称固定冻结，可查看整行参数；支持中英韩切换。',
-          recipeChip1: '配方关联',
-          recipeChip2: '冻结列',
-          recipeChip3: '中英韩',
-          recipeGo: '进入配方测试',
-          conKicker: '耗材 · 只读',
-          conName: '耗材明细',
-          conSub: 'Consumable Details',
-          conDesc: '查看鞋带、鞋底等车间耗材台账快照，可按分类筛选、搜索、排序并导出 Excel 表格；支持中英韩切换。',
-          conChip1: '免登录 · 只读',
-          conChip2: '耗材 · 分类',
-          conChip3: '中英韩',
-          conGo: '进入耗材明细',
-          foot1: ' · 只读记录入口',
-          foot2: '数据以各页面快照为准 · 只读入口'
-        },
-        en: {
-          docTitle: 'SSC Material System · Home',
-          brand: 'SSC Material System',
-          brandSub: ' · MATERIAL SYSTEM',
-          topMeta: 'GITHUB PAGES · READ-ONLY ENTRY',
-          title: 'Material System',
-          titleSub: 'SSC Material System',
-          lede: 'Choose a record page. Inventory, R&D tests, recipe tests and consumable details are all read-only and do not modify local data.',
-          cardsAria: 'System entries',
-          entries: 'System entries',
-          entrySort: 'Entry order',
-          sortDefault: 'Default order',
-          sortName: 'Name A→Z',
-          sortNameDesc: 'Name Z→A',
-          invKicker: 'INVENTORY · READ ONLY',
-          invName: 'Material Inventory',
-          invSub: 'SSC Inventory Snapshot',
-          invDesc: 'View material stock snapshots, category summaries and the latest update time. Export PDF or Excel directly.',
-          invChip1: 'No sign-in · Read only',
-          invChip2: 'Materials · Groups',
-          invGo: 'Open inventory',
-          testKicker: 'R&D TESTS · READ ONLY',
-          testName: 'R&D Test Records',
-          testSub: 'SSC R&D Test Preview',
-          testDesc: 'View R&D test projects, recipes, input quantities, materials, measurements and result summaries. Chinese, English and Korean are supported.',
-          testChip1: 'Access password',
-          testChip2: 'R&D tests',
-          testChip3: 'ZH / EN / KO',
-          testGo: 'Open test project',
-          recipeKicker: 'RECIPE TEST · READ ONLY',
-          recipeName: 'Recipe Test',
-          recipeSub: 'Machine Shots & Recipes',
-          recipeDesc: 'View machine shots linked to recipes, with No. and Recipe frozen on the left, full row parameters in a detail view. Chinese, English and Korean are supported.',
-          recipeChip1: 'Recipe linked',
-          recipeChip2: 'Frozen columns',
-          recipeChip3: 'ZH / EN / KO',
-          recipeGo: 'Open recipe test',
-          conKicker: 'CONSUMABLES · READ ONLY',
-          conName: 'Consumable Details',
-          conSub: 'Workshop Consumables',
-          conDesc: 'View the snapshot of workshop consumables such as laces and soles. Filter by category, search, sort and export to Excel. Chinese, English and Korean are supported.',
-          conChip1: 'No sign-in · Read only',
-          conChip2: 'Consumables · Categories',
-          conChip3: 'ZH / EN / KO',
-          conGo: 'Open consumable details',
-          foot1: ' · read-only record entry',
-          foot2: 'Data reflects each page snapshot · read-only entry'
-        },
-        ko: {
-          docTitle: 'SSC 자재 시스템 · 홈',
-          brand: 'SSC 자재 시스템',
-          brandSub: ' · MATERIAL SYSTEM',
-          topMeta: 'GITHUB PAGES · 읽기 전용 입구',
-          title: '자재 시스템',
-          titleSub: 'Material System',
-          lede: '확인할 기록 페이지를 선택하세요. 재고, R&D 테스트, 배합 테스트, 소모품 명세는 모두 읽기 전용이며 로컬 데이터를 변경하지 않습니다.',
-          cardsAria: '시스템 입구',
-          entries: '시스템 입구',
-          entrySort: '입구 순서',
-          sortDefault: '기본 순서',
-          sortName: '이름 A→Z',
-          sortNameDesc: '이름 Z→A',
-          invKicker: '재고 · 읽기 전용',
-          invName: '자재 재고',
-          invSub: 'Material Inventory',
-          invDesc: '자재 재고 스냅샷, 분류 요약 및 최신 업데이트 시간을 확인하고 PDF 또는 Excel로 내보낼 수 있습니다.',
-          invChip1: '로그인 불필요 · 읽기 전용',
-          invChip2: '자재 · 그룹',
-          invGo: '재고 보기',
-          testKicker: 'R&D 테스트 · 읽기 전용',
-          testName: 'R&D 테스트 기록',
-          testSub: 'R&D Test Records',
-          testDesc: 'R&D 테스트의 프로젝트, 레시피, 투입량, 사용 재료, 측정 데이터 및 결과 요약을 확인합니다. 중국어, 영어, 한국어를 지원합니다.',
-          testChip1: '접근 비밀번호',
-          testChip2: 'R&D 테스트',
-          testChip3: '중 / 영 / 한',
-          testGo: '테스트 프로젝트 보기',
-          recipeKicker: '배합 테스트 · 읽기 전용',
-          recipeName: '배합 테스트',
-          recipeSub: 'Recipe Test',
-          recipeDesc: '머신 shot과 배합을 연결한 테스트 목록을 확인합니다. 번호와 배합 이름은 왼쪽에 고정되며 상세 화면에서 전체 파라미터를 볼 수 있습니다. 중국어, 영어, 한국어를 지원합니다.',
-          recipeChip1: '배합 연결',
-          recipeChip2: '열 고정',
-          recipeChip3: '중 / 영 / 한',
-          recipeGo: '배합 테스트 보기',
-          conKicker: '소모품 · 읽기 전용',
-          conName: '소모품 명세',
-          conSub: 'Consumable Details',
-          conDesc: '신발끈·밑창 등 현장 소모품 대장 스냅샷을 확인합니다. 분류 필터, 검색, 정렬 및 Excel 내보내기를 지원하며 중국어, 영어, 한국어를 지원합니다.',
-          conChip1: '로그인 불필요 · 읽기 전용',
-          conChip2: '소모품 · 분류',
-          conChip3: '중 / 영 / 한',
-          conGo: '소모품 명세 보기',
-          foot1: ' · 읽기 전용 기록 입구',
-          foot2: '각 페이지 스냅샷 기준 · 읽기 전용 입구'
-        }
-      };
-
-      var inventoryCard = document.getElementById('inventoryCard');
-      var testCard = document.getElementById('testCard');
-      var recipeCard = document.getElementById('recipeCard');
-      var consumablesCard = document.getElementById('consumablesCard');
-      var langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-btn'));
-      var currentLang = 'en';
-      var entryCardsWrap = document.getElementById('entryCards');
-      var entryCards = entryCardsWrap ? Array.prototype.slice.call(entryCardsWrap.querySelectorAll('.card')) : [];
-      var entrySortSel = document.getElementById('entrySort');
-      var entrySortMode = 'default';
-      try {
-        var savedEntrySort = localStorage.getItem('sscHomeEntrySort');
-        if (['default', 'name', 'nameDesc'].indexOf(savedEntrySort) >= 0) entrySortMode = savedEntrySort;
-      } catch (e) {}
-      if (entrySortSel) entrySortSel.value = entrySortMode;
-
-      function padEntryIndex(n) { return n < 10 ? '0' + n : String(n); }
-      function applyEntrySort() {
-        if (!entryCardsWrap || !entryCards.length) return;
-        var list = entryCards.slice();
-        var mode = entrySortMode || 'default';
-        if (mode === 'name' || mode === 'nameDesc') {
-          var langKey = currentLang === 'ko' ? 'ko' : (currentLang === 'en' ? 'en' : 'zh');
-          var loc = currentLang === 'ko' ? 'ko' : (currentLang === 'en' ? 'en' : 'zh-CN');
-          list.sort(function (a, b) {
-            var an = a.getAttribute('data-name-' + langKey) || a.getAttribute('data-name-zh') || '';
-            var bn = b.getAttribute('data-name-' + langKey) || b.getAttribute('data-name-zh') || '';
-            var r = String(an).localeCompare(String(bn), loc, { numeric: true, sensitivity: 'base' });
-            return mode === 'nameDesc' ? -r : r;
-          });
-        }
-        list.forEach(function (card) { entryCardsWrap.appendChild(card); });
-        list.forEach(function (card, i) {
-          var idx = card.querySelector('.index');
-          if (idx) idx.textContent = padEntryIndex(i + 1);
-        });
-      }
-
-      var GATE_I18N = {
-        en: {
-          brand: 'SSC MATERIAL SYSTEM',
-          kicker: 'SSC WORKSPACE · ACCESS',
-          title: 'Access password required',
-          sub: 'Enter the access password to open the material system entry.',
-          label: 'Access password',
-          placeholder: 'Enter access password',
-          button: 'Open workspace',
-          empty: 'Enter the access password',
-          wrong: 'Incorrect password, try again',
-          ok: 'Verified, opening…',
-          foot: 'Read-only'
-        },
-        zh: {
-          brand: 'SSC 材料系统',
-          kicker: 'SSC WORKSPACE · 访问验证',
-          title: '需要访问密码',
-          sub: '请输入访问密码后进入材料系统。',
-          label: '访问密码',
-          placeholder: '请输入访问密码',
-          button: '进入工作区',
-          empty: '请输入访问密码',
-          wrong: '密码不对，请重试',
-          ok: '验证通过，正在进入…',
-          foot: '只读'
-        },
-        ko: {
-          brand: 'SSC 자재 시스템',
-          kicker: 'SSC WORKSPACE · 접근 확인',
-          title: '접근 비밀번호 필요',
-          sub: '자재 시스템에 들어가려면 접근 비밀번호를 입력하세요.',
-          label: '접근 비밀번호',
-          placeholder: '접근 비밀번호 입력',
-          button: '워크스페이스 열기',
-          empty: '접근 비밀번호를 입력하세요',
-          wrong: '비밀번호가 틀립니다. 다시 시도하세요',
-          ok: '확인되었습니다. 입장 중…',
-          foot: '읽기 전용'
-        }
-      };
-
-      function isLang(v) {
-        return v === 'zh' || v === 'en' || v === 'ko';
-      }
-
-      function applyGateLanguage(lang) {
-        var copy = GATE_I18N[lang] || GATE_I18N.en;
-        var brand = document.getElementById('gateBrand');
-        var kicker = document.getElementById('gateKicker');
-        var title = document.getElementById('gateTitle');
-        var sub = document.getElementById('gateSub');
-        var label = document.getElementById('gateLabel');
-        var input = document.getElementById('homeGatePassword');
-        var button = document.getElementById('homeGateBtn');
-        var foot = document.getElementById('gateFoot');
-        if (brand) brand.textContent = copy.brand;
-        if (kicker) kicker.textContent = copy.kicker;
-        if (title) title.textContent = copy.title;
-        if (sub) sub.textContent = copy.sub;
-        if (label) label.textContent = copy.label;
-        if (input) input.setAttribute('placeholder', copy.placeholder);
-        if (button) button.textContent = copy.button;
-        if (foot) foot.textContent = copy.foot;
-      }
-
-      function applyLanguage(lang, persist) {
-        if (!isLang(lang)) lang = 'en';
-        currentLang = lang;
-        var dict = I18N[lang];
-        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
-        document.title = dict.docTitle;
-        applyGateLanguage(lang);
-
-        document.querySelectorAll('[data-i18n]').forEach(function (el) {
-          var key = el.getAttribute('data-i18n');
-          if (dict[key] != null) el.textContent = dict[key];
-        });
-        document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
-          var key = el.getAttribute('data-i18n-aria');
-          if (dict[key] != null) el.setAttribute('aria-label', dict[key]);
-        });
-
-        inventoryCard.href = 'inventory.html?lang=' + lang;
-        testCard.href = 'test.html?lang=' + lang;
-        if (recipeCard) recipeCard.href = 'recipe-test.html?lang=' + lang;
-        if (consumablesCard) consumablesCard.href = 'consumables.html?lang=' + lang;
-        langButtons.forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
-        });
-
-        if (persist) {
-          try { localStorage.setItem('sscLang', lang); } catch (e) {}
-          try {
-            var target = new URL(location.href);
-            target.searchParams.set('lang', lang);
-            history.replaceState(null, '', target);
-          } catch (e) {}
-        }
-        applyEntrySort();
-      }
-
-      var ACCESS_CIPHER = 'JDsqQUReXzEv';
-      var ACCESS_KEY = 'SSC2026_HOME';
-
-      function decryptAccess() {
+  function setState(kind, text, keepSpinner) {
+    stateBox.className = 'state' + (kind ? ' ' + kind : '');
+    stateText.textContent = text;
+    spinner.className = 'spinner' + (keepSpinner ? '' : ' hidden');
+  }
+  function showDetail(html) {
+    if (!html) { detailBox.classList.add('hidden'); detailBox.innerHTML = ''; return; }
+    detailBox.innerHTML = html; detailBox.classList.remove('hidden');
+  }
+  function showActions(show) { actions.classList.toggle('hidden', !show); }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+  function redirectTo(url, from) {
+    var base = String(url || '').trim().replace(/\/+$/, '');
+    if (!URL_RE.test(base)) throw new Error('无效的公网入口地址');
+    var target = base + '/';
+    btnDirect.href = target;
+    btnDirect.classList.remove('hidden');
+    showActions(true);
+    showDetail('目标地址：<b>' + escapeHtml(target) + '</b><br>' + (from ? '来源：' + escapeHtml(from) : ''));
+    setState('ok', '已找到本机入口，正在跳转…', true);
+    window.__jumpTarget = target;
+    setTimeout(function () { window.location.replace(target); }, 450);
+  }
+  function load() {
+    btnDirect.classList.add('hidden');
+    showActions(false);
+    setState('', '正在读取本机公网入口地址…', true);
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 5000);
+    fetch(DATA_URL + '?t=' + Date.now(), { cache:'no-store', credentials:'omit', signal: controller ? controller.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        clearTimeout(timer);
+        if (!data || !URL_RE.test(String(data.url || '').trim())) throw new Error('地址文件无效');
+        redirectTo(data.url, 'public-address.json');
+      })
+      .catch(function (err) {
+        clearTimeout(timer);
         try {
-          var encoded = atob(ACCESS_CIPHER);
-          var text = '';
-          for (var i = 0; i < encoded.length; i++) {
-            text += String.fromCharCode(encoded.charCodeAt(i) ^ ACCESS_KEY.charCodeAt(i % ACCESS_KEY.length));
-          }
-          return text;
+          redirectTo(BAKED, '内置地址（离线回退）');
         } catch (e) {
-          return '';
+          spinner.className = 'spinner hidden';
+          setState('', '无法读取本机入口地址：' + (err && err.message ? err.message : '网络错误'));
+          showActions(true);
+          showDetail('请检查本机公网入口是否在线，或直接访问内置地址。');
         }
-      }
-
-      function nextPage() {
-        try {
-          var raw = new URLSearchParams(location.search).get('next') || '';
-          if (!/^[A-Za-z0-9._-]+\.html(?:[?#][^\s]*)?$/.test(raw)) return '';
-          if (raw === 'index.html' || raw.indexOf('index.html?') === 0) return '';
-          return raw;
-        } catch (e) {
-          return '';
-        }
-      }
-
-      function grantHomeAccess() {
-        try {
-          localStorage.setItem('sscHomeAccess', '1');
-          sessionStorage.setItem('sscHomeAccess', '1');
-        } catch (e) {}
-        document.body.classList.remove('gated');
-        var gate = document.getElementById('homeGate');
-        if (gate) gate.classList.add('off');
-        var next = nextPage();
-        if (next) setTimeout(function () { location.replace(next); }, 120);
-      }
-
-      var homeGate = document.getElementById('homeGate');
-      var gateForm = document.getElementById('homeGateForm');
-      var gateInput = document.getElementById('homeGatePassword');
-      var gateButton = document.getElementById('homeGateBtn');
-      var gateMsg = document.getElementById('gateMsg');
-
-      if (homeGate && gateForm) {
-        gateForm.addEventListener('submit', function (e) {
-          e.preventDefault();
-          var copy = GATE_I18N[currentLang] || GATE_I18N.en;
-          var value = gateInput.value;
-          if (!value) {
-            gateMsg.className = 'gate-msg';
-            gateMsg.textContent = copy.empty;
-            gateInput.focus();
-            return;
-          }
-          if (decryptAccess() !== value) {
-            gateMsg.className = 'gate-msg';
-            gateMsg.textContent = copy.wrong;
-            gateInput.select();
-            return;
-          }
-          gateMsg.className = 'gate-msg ok';
-          gateMsg.textContent = copy.ok;
-          gateButton.disabled = true;
-          setTimeout(grantHomeAccess, 180);
-        });
-        try {
-          if (localStorage.getItem('sscHomeAccess') === '1' || sessionStorage.getItem('sscHomeAccess') === '1') grantHomeAccess();
-        } catch (e) {}
-      }
-
-      var initial = 'en';
-      try {
-        var queryLang = new URLSearchParams(location.search).get('lang');
-        if (isLang(queryLang)) initial = queryLang;
-      } catch (e) {}
-      applyLanguage(initial, false);
-
-      langButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          applyLanguage(btn.getAttribute('data-lang'), true);
-        });
       });
-      if (entrySortSel) {
-        entrySortSel.addEventListener('change', function () {
-          entrySortMode = entrySortSel.value || 'default';
-          try { localStorage.setItem('sscHomeEntrySort', entrySortMode); } catch (e) {}
-          applyEntrySort();
-        });
-      }
-    })();
-  </script>
+  }
+  btnRetry.addEventListener('click', load);
+  load();
+})();
+</script>
 </body>
 </html>

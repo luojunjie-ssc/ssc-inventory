@@ -1,680 +1,132 @@
-<!doctype html>
-<html lang="zh">
-<head><meta name="ssc-release" content="20261222210010-26a551ef">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="robots" content="noindex,nofollow">
-  <title>耗材明细 · SSC</title>
-  <style>
-    :root {
-      --bg:#f4f6fa; --card:#ffffff; --ink:#172033; --muted:#6b778c; --line:#e6ebf2;
-      --navy:#1e3a6e; --blue:#2f6fed; --green:#0f9f6e; --soft:#f8fafc;
-      --shadow:0 18px 50px rgba(23,32,51,.10);
-    }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; min-height:100vh; color:var(--ink); background:
-      radial-gradient(900px 500px at 8% -10%, #dce8ff 0, transparent 60%),
-      radial-gradient(700px 500px at 100% 0, #e8f8f1 0, transparent 55%),
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232f6fed'/%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<title>耗材明细 · 旧入口跳转</title>
+<style>
+  :root { --bg:#f4f6fa; --panel:#fff; --line:#e6ebf2; --text:#172033; --dim:#6b778c; --accent:#2f6fed; --ok:#047857; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body {
+    background:
+      radial-gradient(900px 500px at 82% -10%, rgba(47,111,237,.12), transparent 62%),
+      radial-gradient(700px 420px at 0% 100%, rgba(34,211,238,.10), transparent 60%),
       var(--bg);
-      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Malgun Gothic",Arial,sans-serif;
-      -webkit-font-smoothing:antialiased;
-    }
-    .wrap { width:min(1240px, calc(100% - 32px)); margin:34px auto 48px; }
-    .hero { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:18px; }
-    .eyebrow { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:12px; letter-spacing:.12em; font-weight:700; }
-    .dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 5px rgba(15,159,110,.12); }
-    h1 { margin:10px 0 0; font-size:clamp(28px,4.2vw,44px); letter-spacing:-.04em; line-height:1.15; color:var(--navy); }
-    .sub { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.7; min-height:48px; }
-    .readonly { display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid #cfe3da; background:#effaf5; color:#087454; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
-    .readonly:before { content:""; width:7px; height:7px; border-radius:50%; background:var(--green); }
-    .hero-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:flex-end; }
-    .lang-switch { display:inline-flex; align-items:center; gap:2px; padding:3px; border:1px solid #dce3ed; border-radius:999px; background:#fff; }
-    .lang-btn { border:0; background:transparent; color:#55647c; border-radius:999px; padding:8px 10px; font-size:12px; font-weight:800; cursor:pointer; transition:.18s; }
-    .lang-btn:hover { color:var(--blue); }
-    .lang-btn.active { background:var(--navy); color:#fff; }
-    .btn {
-      display:inline-flex; align-items:center; justify-content:center; gap:8px;
-      min-height:42px; padding:0 16px; border-radius:12px; font-size:13px; font-weight:800;
-      text-decoration:none; border:1px solid transparent; cursor:pointer; transition:.18s;
-    }
-    .btn.primary { background:var(--navy); color:#fff; }
-    .btn.primary:hover { background:#244b83; transform:translateY(-1px); }
-    .btn.secondary { background:#fff; color:var(--navy); border-color:#cfdaea; }
-    .btn.secondary:hover { background:#f7faff; }
-    .btn svg { width:16px; height:16px; }
-    .panel { background:var(--card); border:1px solid rgba(230,235,242,.95); border-radius:22px; box-shadow:var(--shadow); overflow:hidden; }
-    .stats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; padding:16px 20px 0; }
-    .stat { background:#f8fafc; border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
-    .stat span { display:block; color:#8a96a8; font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
-    .stat b { display:block; margin-top:4px; color:var(--navy); font-size:18px; font-variant-numeric:tabular-nums; }
-    .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--line); }
-    .search { position:relative; flex:1 1 260px; max-width:460px; }
-    .search svg { position:absolute; left:13px; top:50%; translate:0 -50%; width:17px; height:17px; color:#8390a4; pointer-events:none; }
-    .search input {
-      width:100%; height:42px; padding:0 14px 0 40px; border:1px solid #dce3ed; border-radius:12px;
-      background:#fbfdff; color:var(--ink); font:inherit; font-size:14px; outline:none; transition:.2s;
-    }
-    .search input:focus { border-color:#9dbdf7; box-shadow:0 0 0 4px rgba(47,111,237,.12); background:#fff; }
-    .count { color:var(--muted); font-size:13px; white-space:nowrap; }
-    .count b { color:var(--navy); font-size:15px; }
-    .sortbar { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; font-weight:700; white-space:nowrap; }
-    .sortbar select {
-      height:38px; padding:0 30px 0 10px; border:1px solid #dce3ed; border-radius:10px;
-      background:#fbfdff; color:var(--ink); font:inherit; font-size:13px; font-weight:600;
-      outline:none; cursor:pointer; transition:.18s;
-    }
-    .sortbar select:focus { border-color:#9dbdf7; box-shadow:0 0 0 4px rgba(47,111,237,.12); background:#fff; }
-    .clear-btn {
-      min-height:38px; padding:0 12px; border:1px solid #dce3ed; border-radius:10px; background:#fff;
-      color:#55647c; font-size:12px; font-weight:800; cursor:pointer; transition:.18s; white-space:nowrap;
-    }
-    .clear-btn:hover { border-color:#b9cdf1; color:var(--blue); background:#f7faff; }
-    .chips { display:flex; gap:8px; flex-wrap:wrap; padding:14px 20px 0; }
-    .chip {
-      border:1px solid #dce3ed; background:#fff; color:#506078; border-radius:999px;
-      padding:8px 12px; font-size:12px; font-weight:700; cursor:pointer; transition:.18s; font-family:inherit;
-    }
-    .chip span { color:#8a96a8; margin-left:3px; font-weight:600; }
-    .chip:hover { border-color:#b9cdf1; color:var(--blue); }
-    .chip.active { background:var(--navy); border-color:var(--navy); color:#fff; }
-    .chip.active span { color:#c9d8f4; }
-    .list-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; padding:16px 20px 10px; }
-    .list-head h2 { margin:0; display:inline-flex; align-items:center; gap:8px; color:var(--navy); font-size:19px; letter-spacing:-.02em; line-height:1.3; }
-    .list-head h2:before { content:""; width:4px; height:17px; border-radius:2px; background:linear-gradient(180deg,var(--blue),#7aa9ff); }
-    .list-hint { color:#8a96a8; font-size:12px; line-height:1.6; }
-    .table-wrap { overflow:auto; padding:0 20px 6px; }
-    table { width:100%; border-collapse:separate; border-spacing:0; min-width:820px; }
-    thead th {
-      position:sticky; top:0; z-index:2; background:#fafcff; color:#78859a; font-size:11px;
-      letter-spacing:.08em; text-transform:uppercase; text-align:left; padding:11px 12px;
-      border-bottom:1px solid var(--line); white-space:nowrap;
-    }
-    thead th:first-child { border-radius:10px 0 0 10px; }
-    thead th:last-child { border-radius:0 10px 10px 0; }
-    tbody td { padding:13px 12px; border-bottom:1px solid #edf1f6; font-size:14px; vertical-align:middle; }
-    tbody tr:hover td { background:#f7faff; }
-    tbody tr:last-child td { border-bottom:0; }
-    td.idx { width:56px; color:#a2acbc; font-variant-numeric:tabular-nums; font-size:12px; }
-    .cat-tag { display:inline-flex; align-items:center; padding:3px 9px; border-radius:7px; font-size:11.5px; font-weight:700; white-space:nowrap; }
-    .cat-tag.t0 { color:#2455a8; background:#edf3ff; }
-    .cat-tag.t1 { color:#0b6a56; background:#e9faf3; }
-    .cat-tag.t2 { color:#8a4d00; background:#fff2df; }
-    .cat-tag.t3 { color:#7a3e8f; background:#f8edfc; }
-    .cat-tag.t4 { color:#b03a4a; background:#fdeef0; }
-    td.name-cell, thead th:nth-child(3) { min-width:170px; }
-    td.name-cell { font-weight:700; color:#1d2a42; word-break:break-word; }
-    td.name-cell b { display:block; font-weight:700; line-height:1.45; }
-    td.name-cell small { display:block; margin-top:2px; color:#8a96a8; font-size:11.5px; font-weight:500; line-height:1.5; }
-    td.unit-cell { color:#5c6b80; white-space:nowrap; }
-    td.qty { text-align:right; font-variant-numeric:tabular-nums; font-weight:800; color:var(--navy); white-space:nowrap; font-size:15px; }
-    td.note { color:#5c6b80; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
-    td.time { color:#5c6b80; font-variant-numeric:tabular-nums; font-size:12.5px; white-space:nowrap; }
-    .muted { color:#a2acbc; }
-    .empty { display:none; padding:34px 20px 42px; text-align:center; color:var(--muted); font-size:14px; }
-    .empty.show { display:block; }
-    .empty b { display:block; color:#4d5b70; font-size:15px; }
-    .empty span { display:block; margin-top:6px; font-size:12.5px; color:#8a96a8; }
-    .list-foot { display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; justify-content:space-between; padding:10px 20px 16px; border-top:1px solid var(--line); }
-    .list-foot .sum { color:var(--muted); font-size:13px; }
-    .list-foot .sum b { color:var(--navy); font-variant-numeric:tabular-nums; }
-    .list-foot .hint { color:#8a96a8; font-size:12px; line-height:1.7; }
-    .foot { display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between; color:#8a96a8; font-size:12px; padding:15px 4px 0; line-height:1.7; }
-    .foot strong { color:#4d5b70; font-weight:700; }
-    @media (max-width:720px) {
-      .wrap { width:calc(100% - 20px); margin:20px auto 28px; }
-      .hero { align-items:flex-start; }
-      .hero-actions { width:100%; justify-content:flex-start; }
-      .hero-actions .btn { flex:1 1 150px; }
-      .hero-actions #home-link { flex:0 0 auto; order:-1; min-height:34px; padding:0 11px; font-size:12px; border-radius:9px; }
-      .lang-switch { order:-1; }
-      .stats { grid-template-columns:1fr 1fr; padding:14px 14px 0; }
-      .stats .stat:last-child { grid-column:1 / -1; }
-      .panel { border-radius:16px; }
-      .bar { padding:14px; }
-      .search { flex:1 1 100%; max-width:none; }
-      .sortbar { flex:1 1 auto; }
-      .sortbar select { flex:1; min-width:0; }
-      .clear-btn { flex:0 0 auto; }
-      .chips { padding:12px 14px 0; }
-      .list-head { padding:14px 14px 8px; }
-      .table-wrap { padding:0 8px 4px; -webkit-overflow-scrolling:touch; }
-      table { min-width:760px; }
-      thead th { padding:8px 6px; font-size:9.5px; letter-spacing:.02em; }
-      tbody td { padding:9px 6px; font-size:11.5px; }
-      td.idx { width:40px; font-size:10.5px; }
-      td.name-cell { font-size:12.5px; }
-      td.name-cell small { font-size:10px; }
-      td.qty { font-size:12.5px; }
-      td.note { font-size:11px; }
-      td.time { font-size:10.5px; }
-      .cat-tag { padding:2px 6px; font-size:10px; }
-      .list-foot { padding:10px 14px 14px; }
-      h1 { font-size:30px; }
-    }
-    @media print {
-      body { background:#fff; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-      .hero-actions, .lang-switch, .bar, .chips, .list-foot .hint, .foot { display:none !important; }
-      .wrap { width:100%; margin:0; }
-      .panel { border:0; box-shadow:none; border-radius:0; }
-      .stats { grid-template-columns:repeat(3,minmax(0,1fr)); padding:0 0 12px; }
-      .stats .stat:last-child { grid-column:auto; }
-      .table-wrap { max-height:none; overflow:visible; padding:0; }
-      thead th { position:static; }
-      tbody tr:hover td { background:transparent; }
-    }
-  </style>
+    color:var(--text); font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px; min-height:100vh;
+  }
+  .card { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:30px 26px 24px; text-align:center; box-shadow:0 18px 48px rgba(23,32,51,.10); }
+  .logo { width:58px; height:58px; margin:0 auto 16px; border-radius:16px; background:linear-gradient(135deg,#2f6fed,#22b8cf); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(47,111,237,.28); }
+  .logo svg { width:30px; height:30px; }
+  h1 { font-size:19px; font-weight:700; margin:0 0 6px; }
+  .sub { font-size:12.5px; color:var(--dim); margin:0 0 22px; line-height:1.7; }
+  .state { display:flex; align-items:center; justify-content:center; gap:9px; font-size:13.5px; font-weight:600; border:1px solid var(--line); background:#f7f9fd; border-radius:12px; padding:13px 14px; line-height:1.6; word-break:break-all; }
+  .spinner { width:16px; height:16px; flex:none; border-radius:50%; border:2px solid rgba(47,111,237,.22); border-top-color:var(--accent); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .state.ok { color:var(--ok); border-color:rgba(4,120,87,.28); background:rgba(4,120,87,.06); }
+  .detail { margin:12px 0 0; font-size:12px; color:var(--dim); line-height:1.8; word-break:break-all; }
+  .detail b { color:var(--text); font-weight:600; }
+  .actions { display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap; }
+  .btn { height:38px; padding:0 16px; border-radius:10px; font-size:13px; font-family:inherit; border:1px solid var(--line); background:#f7f9fd; color:var(--text); cursor:pointer; display:inline-flex; align-items:center; text-decoration:none; box-sizing:border-box; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .foot { margin-top:18px; font-size:11.5px; color:var(--dim); line-height:1.7; }
+  .hidden { display:none !important; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#070b16; --panel:#0d1424; --line:#22304a; --text:#dbe7ff; --dim:#8fa6cc; }
+    .state { background:#0b1220; } .btn { background:#0b1220; }
+  }
+</style>
 </head>
 <body>
-<script>
-(function () {
-  'use strict';
-  try {
-    if (localStorage.getItem('sscHomeAccess') === '1' || sessionStorage.getItem('sscHomeAccess') === '1') return;
-  } catch (e) {}
-  var page = (location.pathname.split('/').pop() || 'consumables.html');
-  if (!/^[A-Za-z0-9._-]+\.html$/.test(page)) page = 'consumables.html';
-  var query = location.search || '';
-  var lang = 'zh';
-  try {
-    lang = new URLSearchParams(query).get('lang') || localStorage.getItem('sscLang') || 'zh';
-  } catch (e) {}
-  if (lang !== 'en' && lang !== 'ko') lang = 'zh';
-  var next = page + query;
-  location.replace('index.html?lang=' + encodeURIComponent(lang) + '&next=' + encodeURIComponent(next));
-})();
-</script>
-<main class="wrap">
-  <header class="hero">
-    <div>
-      <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">SSC CONSUMABLE LEDGER · CONSUMABLE DETAILS</span></div>
-      <h1 id="page-title" data-i18n="title">耗材明细</h1>
-      <p class="sub"><span id="page-subtitle" data-i18n="subtitle">鞋带、鞋底等车间耗材台账 · 只读快照</span><br><span id="sub-meta"></span></p>
-    </div>
-    <div class="hero-actions">
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" class="lang-btn active" data-lang="zh">中文</button>
-        <button type="button" class="lang-btn" data-lang="en">English</button>
-        <button type="button" class="lang-btn" data-lang="ko">한국어</button>
-      </div>
-      <span class="readonly" data-i18n="readonly">免登录 · 只读</span>
-      <a id="home-link" class="btn secondary" href="index.html"><span data-i18n="home">← 首页</span></a>
-      <a id="xlsx-link" class="btn secondary" href="consumables-zh.xlsx" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18M9 9v11M15 9v11"></path></svg><span data-i18n="excel">导出表格 Excel</span></a>
-    </div>
-  </header>
-
-  <section class="panel" aria-label="Consumable details">
-    <div class="stats">
-      <div class="stat"><span data-i18n="statItems">耗材品种</span><b id="statItems">—</b></div>
-      <div class="stat"><span data-i18n="statCats">在用分类</span><b id="statCats">—</b></div>
-      <div class="stat"><span data-i18n="statQty">数量合计</span><b id="statQty">—</b></div>
-    </div>
-    <div class="bar">
-      <div class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.3-3.3"></path></svg>
-        <input id="search" type="search" autocomplete="off" aria-label="Search consumables">
-      </div>
-      <div class="count"><span id="count-label"></span> <b id="shown">0</b> <span>/</span> <span id="count-total">0</span></div>
-      <div class="sortbar">
-        <label for="sort" data-i18n="sortLabel">排序</label>
-        <select id="sort" aria-label="Sort">
-          <option value="default" data-i18n="sortDefault"></option>
-          <option value="name" data-i18n="sortName"></option>
-          <option value="nameDesc" data-i18n="sortNameDesc"></option>
-          <option value="qtyDesc" data-i18n="sortQtyDesc"></option>
-          <option value="qtyAsc" data-i18n="sortQtyAsc"></option>
-          <option value="recent" data-i18n="sortRecent"></option>
-        </select>
-      </div>
-      <button class="clear-btn" id="clear-filters" type="button" data-i18n="clearFilters"></button>
-    </div>
-    <div class="chips" id="chips">
-      <button class="chip active" data-cat="all" type="button"><span class="chip-label">全部</span><span>3</span></button>
-      <button class="chip" data-cat="HOKA" data-label="HOKA" type="button"><span class="chip-label">HOKA</span><span>2</span></button>
-      <button class="chip" data-cat="NB" data-label="NB" type="button"><span class="chip-label">NB</span><span>1</span></button>
-    </div>
-    <div class="list-head">
-      <h2 data-i18n="listTitle">耗材列表</h2>
-      <span class="list-hint" data-i18n="listHint">可按分类快速筛选，或在搜索框输入分类、品名、规格、备注</span>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th data-i18n="thNo">序号</th>
-            <th style="width:132px" data-i18n="thCat">分类</th>
-            <th data-i18n="thName">品名 / 规格</th>
-            <th style="width:88px" data-i18n="thUnit">单位</th>
-            <th class="num" style="width:120px;text-align:right" data-i18n="thQty">数量</th>
-            <th style="width:220px" data-i18n="thNote">备注</th>
-            <th style="width:156px" data-i18n="thUpdated">更新时间</th>
-          </tr>
-        </thead>
-        <tbody id="rows">
-          <tr data-order="0" data-cat="HOKA" data-name="大底" data-qty="8" data-unit="双" data-updated="1797564099266" data-search="HOKA 大底 大底 双 pairs 켤레 HOKA Outsole Outsole HOKA 아웃솔 아웃솔"><td class="idx">01</td><td><span class="cat-tag t1" data-orig="HOKA">HOKA</span></td><td class="name-cell"><b data-orig="大底">大底</b><small data-orig="大底">大底</small></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">8</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 11:21</td></tr>
-          <tr data-order="1" data-cat="HOKA" data-name="网面" data-qty="0.5" data-unit="双" data-updated="1797560145479" data-search="HOKA 网面 双 pairs 켤레 HOKA Mesh HOKA 메시"><td class="idx">02</td><td><span class="cat-tag t1" data-orig="HOKA">HOKA</span></td><td class="name-cell"><b data-orig="网面">网面</b></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">0.5</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 10:15</td></tr>
-          <tr data-order="2" data-cat="NB" data-name="大底" data-qty="20" data-unit="双" data-updated="1797562710940" data-search="NB 大底 双 pairs 켤레 NB Outsole NB 아웃솔"><td class="idx">03</td><td><span class="cat-tag t4" data-orig="NB">NB</span></td><td class="name-cell"><b data-orig="大底">大底</b></td><td class="unit-cell"><span class="unit-name" data-unit-original="双">双</span></td><td class="qty">20</td><td class="note"><span class="muted">—</span></td><td class="time">2026-12-18 10:58</td></tr>
-        </tbody>
-      </table>
-      <div class="empty" id="empty"><b data-i18n="empty">没有找到匹配的耗材</b><span data-i18n="emptyHint">换个关键词，或点「清除所有筛选」回到全部</span></div>
-    </div>
-    <div class="list-foot">
-      <div class="sum" id="sum-line"></div>
-      <div class="hint" data-i18n="hint">本页为只读快照，新增、改数量或删除请回到本地系统「耗材统计」页。</div>
-    </div>
-  </section>
-
-  <footer class="foot">
-    <span><span data-i18n="footerUpdated">最近更新：</span><strong id="foot-updated">—</strong> · <span data-i18n="footerSnapshot">数据快照：</span><strong id="foot-generated">—</strong></span>
-    <span data-i18n="footerSource">数据来源：MaterialSystem 耗材台账 · 只读快照</span>
-  </footer>
+<main class="card">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </div>
+  <h1>Material System · 耗材明细</h1>
+  <p class="sub">您访问的是 GitHub 旧页面，正在自动跳转到本机最新公网入口（CTC / SSC 入口选择页）。</p>
+  <div class="state" id="stateBox">
+    <span class="spinner" id="spinner" aria-hidden="true"></span>
+    <span id="stateText">正在读取本机公网入口地址…</span>
+  </div>
+  <p class="detail hidden" id="detailBox"></p>
+  <div class="actions hidden" id="actions">
+    <button class="btn primary" id="btnRetry" type="button">重新加载</button>
+    <a class="btn hidden" id="btnDirect" href="#" rel="noopener">打开本机入口</a>
+  </div>
+  <p class="foot">GitHub 仅保留此跳板页，业务页面与数据始终读取本机公网入口，不再发布数据快照。</p>
+  <noscript><p class="detail">需要启用 JavaScript 才能自动跳转；请直接访问 <a href="https://ssc.tail3a0d91.ts.net/">https://ssc.tail3a0d91.ts.net/</a>。</p></noscript>
 </main>
-
 <script>
 (function () {
   'use strict';
-  var I18N = {
-    zh: {
-      docTitle: '耗材明细 · SSC',
-      eyebrow: 'SSC CONSUMABLE LEDGER · CONSUMABLE DETAILS',
-      title: '耗材明细',
-      subtitle: '鞋带、鞋底等车间耗材台账 · 只读快照',
-      readonly: '免登录 · 只读',
-      home: '← 首页',
-      excel: '导出表格 Excel',
-      statItems: '耗材品种',
-      statCats: '在用分类',
-      statQty: '数量合计',
-      itemsShort: '种耗材',
-      catsShort: '个分类',
-      snapshotLabel: '数据快照',
-      search: '搜索分类、品名、规格、备注…（空格分隔多个关键词）',
-      showing: '当前显示',
-      sortLabel: '排序',
-      sortDefault: '分类默认',
-      sortName: '品名 A→Z',
-      sortNameDesc: '品名 Z→A',
-      sortQtyDesc: '数量 高→低',
-      sortQtyAsc: '数量 低→高',
-      sortRecent: '最近更新',
-      clearFilters: '清除所有筛选',
-      all: '全部',
-      listTitle: '耗材列表',
-      listHint: '可按分类快速筛选，或在搜索框输入分类、品名、规格、备注',
-      thNo: '序号',
-      thCat: '分类',
-      thName: '品名 / 规格',
-      thUnit: '单位',
-      thQty: '数量',
-      thNote: '备注',
-      thUpdated: '更新时间',
-      empty: '没有找到匹配的耗材',
-      emptyHint: '换个关键词，或点「清除所有筛选」回到全部',
-      sumPrefix: '当前筛选',
-      sumSuffix: '种，合计',
-      hint: '本页为只读快照，新增、改数量或删除请回到本地系统「耗材统计」页。',
-      footerUpdated: '最近更新：',
-      footerSnapshot: '数据快照：',
-      footerSource: '数据来源：MaterialSystem 耗材台账 · 只读快照'
-    },
-    en: {
-      docTitle: 'Consumable Details · SSC',
-      eyebrow: 'SSC CONSUMABLE LEDGER · CONSUMABLE DETAILS',
-      title: 'Consumable Details',
-      subtitle: 'Read-only snapshot of workshop consumables such as laces and soles',
-      readonly: 'No sign-in · Read only',
-      home: '← Home',
-      excel: 'Export Excel',
-      statItems: 'Items',
-      statCats: 'Categories in use',
-      statQty: 'Total quantity',
-      itemsShort: 'items',
-      catsShort: 'categories',
-      snapshotLabel: 'snapshot',
-      search: 'Search category, name, spec or remark… (space separates keywords)',
-      showing: 'Showing',
-      sortLabel: 'Sort',
-      sortDefault: 'Category order',
-      sortName: 'Name A→Z',
-      sortNameDesc: 'Name Z→A',
-      sortQtyDesc: 'Quantity high→low',
-      sortQtyAsc: 'Quantity low→high',
-      sortRecent: 'Recently updated',
-      clearFilters: 'Clear all filters',
-      all: 'All',
-      listTitle: 'Consumable List',
-      listHint: 'Filter quickly by category, or type category, name, spec or remark in the search box',
-      thNo: '#',
-      thCat: 'Category',
-      thName: 'Product / Spec',
-      thUnit: 'Unit',
-      thQty: 'Quantity',
-      thNote: 'Remark',
-      thUpdated: 'Updated',
-      empty: 'No matching consumables',
-      emptyHint: 'Try another keyword, or click "Clear all filters" to show all',
-      sumPrefix: 'Showing',
-      sumSuffix: 'items, total',
-      hint: 'This page is a read-only snapshot. To add, edit or delete consumables, use the "Consumables" page in the local system.',
-      footerUpdated: 'Updated: ',
-      footerSnapshot: 'Snapshot: ',
-      footerSource: 'Source: MaterialSystem consumable ledger · read-only snapshot'
-    },
-    ko: {
-      docTitle: '소모품 명세 · SSC',
-      eyebrow: 'SSC CONSUMABLE LEDGER · CONSUMABLE DETAILS',
-      title: '소모품 명세',
-      subtitle: '신발끈·밑창 등 현장 소모품 대장 · 읽기 전용 스냅샷',
-      readonly: '로그인 불필요 · 읽기 전용',
-      home: '← 홈',
-      excel: 'Excel 내보내기',
-      statItems: '소모품 종류',
-      statCats: '사용 분류',
-      statQty: '수량 합계',
-      itemsShort: '종 소모품',
-      catsShort: '개 분류',
-      snapshotLabel: '스냅샷',
-      search: '분류, 품명, 규격, 비고 검색… (여러 키워드는 공백으로 구분)',
-      showing: '표시 중',
-      sortLabel: '정렬',
-      sortDefault: '분류 기본',
-      sortName: '품명 A→Z',
-      sortNameDesc: '품명 Z→A',
-      sortQtyDesc: '수량 높음→낮음',
-      sortQtyAsc: '수량 낮음→높음',
-      sortRecent: '최근 업데이트',
-      clearFilters: '모든 필터 해제',
-      all: '전체',
-      listTitle: '소모품 목록',
-      listHint: '분류 칩으로 빠르게 거르거나 검색창에 분류, 품명, 규격, 비고를 입력하세요',
-      thNo: '번호',
-      thCat: '분류',
-      thName: '품명 / 규격',
-      thUnit: '단위',
-      thQty: '수량',
-      thNote: '비고',
-      thUpdated: '업데이트',
-      empty: '일치하는 소모품이 없습니다',
-      emptyHint: '다른 키워드로 검색하거나 「모든 필터 해제」를 누르세요',
-      sumPrefix: '표시 중',
-      sumSuffix: '종, 합계',
-      hint: '읽기 전용 스냅샷입니다. 추가·수정·삭제는 로컬 시스템의 「소모품 통계」 페이지에서 하세요.',
-      footerUpdated: '업데이트: ',
-      footerSnapshot: '스냅샷: ',
-      footerSource: '출처: MaterialSystem 소모품 대장 · 읽기 전용 스냅샷'
-    }
-  };
-  /* 单位显示名 + 耗材展示翻译词典（由构建脚本从 data\i18n\consumables-display-names.json 注入；只译显示文字，不改台账数据） */
-  var TERMS = {"鞋底":{"en":"Sole","ko":"밑창"},"大底":{"en":"Outsole","ko":"아웃솔"},"中底":{"en":"Midsole","ko":"미드솔"},"鞋面":{"en":"Upper","ko":"갑피"},"网面":{"en":"Mesh","ko":"메시"},"鞋带":{"en":"Shoelaces","ko":"신발끈"},"鞋垫":{"en":"Insole","ko":"인솔"},"内里":{"en":"Lining","ko":"안감"},"鞋舌":{"en":"Tongue","ko":"텅"},"后跟":{"en":"Heel","ko":"힐"},"HOKA大底":{"en":"HOKA Outsole","ko":"HOKA 아웃솔"},"包装耗材":{"en":"Packaging supplies","ko":"포장 소모품"},"未分类":{"en":"Uncategorized","ko":"미분류"},"其他":{"en":"Other","ko":"기타"},"纸箱":{"en":"Carton","ko":"카톤"},"鞋盒":{"en":"Shoe box","ko":"신발 상자"},"胶袋":{"en":"Poly bag","ko":"비닐봉지"},"吊牌":{"en":"Hang tag","ko":"행택"},"鞋撑":{"en":"Shoe tree","ko":"슈트리"},"干燥剂":{"en":"Desiccant","ko":"건조제"},"魔术贴":{"en":"Velcro","ko":"벨크로"},"松紧带":{"en":"Elastic band","ko":"고무밴드"},"拉链":{"en":"Zipper","ko":"지퍼"},"胶带":{"en":"Tape","ko":"테이프"},"鞋扣":{"en":"Buckle","ko":"버클"}};
-  var UNIT_LABELS = {
-    '双': { en: 'pairs', ko: '켤레' }, '条': { en: 'pcs', ko: '개' }, '个': { en: 'pcs', ko: '개' }, '只': { en: 'pcs', ko: '개' },
-    '对': { en: 'pairs', ko: '켤레' }, '包': { en: 'packs', ko: '포' }, '箱': { en: 'boxes', ko: '박스' }, '卷': { en: 'rolls', ko: '롤' },
-    '套': { en: 'sets', ko: '세트' }, '片': { en: 'sheets', ko: '장' }, '公斤': { en: 'kg', ko: 'kg' }, 'kg': { en: 'kg', ko: 'kg' }
-  };
-  var XLSX_MAP = { zh: 'consumables-zh.xlsx', en: 'consumables.xlsx', ko: 'consumables-ko.xlsx' };
-  var GENERATED_AT = '2026-12-22 21:00:13';
-  var SOURCE_UPDATED = '2026-12-18 11:21';
+  var BAKED = "https://ssc.tail3a0d91.ts.net/";
+  var DATA_URL = "./public-address.json";
+  var stateBox = document.getElementById('stateBox');
+  var stateText = document.getElementById('stateText');
+  var spinner = document.getElementById('spinner');
+  var detailBox = document.getElementById('detailBox');
+  var actions = document.getElementById('actions');
+  var btnRetry = document.getElementById('btnRetry');
+  var btnDirect = document.getElementById('btnDirect');
+  var URL_RE = /^https:\/\/([a-z0-9-]+\.trycloudflare\.com|([a-z0-9-]+\.)+ts\.net)\/?$/i;
 
-  var params = new URLSearchParams(window.location.search);
-  var lang = params.get('lang');
-  if (!I18N[lang]) {
-    try {
-      var savedLang = localStorage.getItem('sscLang');
-      if (I18N[savedLang]) lang = savedLang;
-    } catch (e) {}
+  function setState(kind, text, keepSpinner) {
+    stateBox.className = 'state' + (kind ? ' ' + kind : '');
+    stateText.textContent = text;
+    spinner.className = 'spinner' + (keepSpinner ? '' : ' hidden');
   }
-  if (!I18N[lang]) lang = 'zh';
-
-  var search = document.getElementById('search');
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
-  var rows = Array.prototype.slice.call(document.querySelectorAll('#rows tr'));
-  var tbody = document.getElementById('rows');
-  var shown = document.getElementById('shown');
-  var countLabel = document.getElementById('count-label');
-  var countTotal = document.getElementById('count-total');
-  var empty = document.getElementById('empty');
-  var homeLink = document.getElementById('home-link');
-  var xlsxLink = document.getElementById('xlsx-link');
-  var sortSelect = document.getElementById('sort');
-  var clearBtn = document.getElementById('clear-filters');
-  var sumLine = document.getElementById('sum-line');
-  var statItems = document.getElementById('statItems');
-  var statCats = document.getElementById('statCats');
-  var statQty = document.getElementById('statQty');
-  var footUpdated = document.getElementById('foot-updated');
-  var footGenerated = document.getElementById('foot-generated');
-  var TOTAL_COUNT = rows.length;
-  var catFilter = 'all';
-  var sortMode = 'default';
-  try {
-    var savedSort = localStorage.getItem('sscConsumablesSort');
-    if (['default', 'name', 'nameDesc', 'qtyDesc', 'qtyAsc', 'recent'].indexOf(savedSort) >= 0) sortMode = savedSort;
-  } catch (e) {}
-  if (sortSelect) sortSelect.value = sortMode;
-
-  function t(key) { return I18N[lang][key] || I18N.zh[key] || I18N.en[key] || key; }
-  /* 业务数据展示翻译：完整词优先；未命中按最长词替换（HOKA大底 → HOKA Outsole、NB大底 → NB Outsole） */
-  var TERM_KEYS = Object.keys(TERMS)
-    .filter(function (k) { return k && k.length >= 2 && TERMS[k]; })
-    .sort(function (a, b) { return b.length - a.length; });
-  function tr(value) {
-    var source = String(value == null ? '' : value);
-    if (!source || lang === 'zh') return source;
-    var exact = TERMS[source];
-    if (exact && exact[lang]) return String(exact[lang]);
-    var out = source;
-    TERM_KEYS.forEach(function (key) {
-      var rep = TERMS[key] && TERMS[key][lang];
-      if (!rep) return;
-      var repText = String(rep);
-      var idx = out.indexOf(key);
-      while (idx >= 0) {
-        var before = idx > 0 ? out.charAt(idx - 1) : '';
-        var after = out.charAt(idx + key.length);
-        var pre = /[A-Za-z0-9]/.test(before) && !/^\s/.test(repText) ? ' ' : '';
-        var post = /[A-Za-z0-9]/.test(after) && !/\s$/.test(repText) ? ' ' : '';
-        out = out.slice(0, idx) + pre + repText + post + out.slice(idx + key.length);
-        idx = out.indexOf(key, idx + pre.length + repText.length + post.length);
-      }
-    });
-    return out;
+  function showDetail(html) {
+    if (!html) { detailBox.classList.add('hidden'); detailBox.innerHTML = ''; return; }
+    detailBox.innerHTML = html; detailBox.classList.remove('hidden');
   }
-  function unitLabel(u) {
-    var s = String(u == null ? '' : u);
-    if (!s || lang === 'zh') return s;
-    var item = UNIT_LABELS[s];
-    return (item && item[lang]) || s;
-  }
-  function fmtNum(n) {
-    var v = Number(n);
-    if (!isFinite(v)) v = 0;
-    var neg = v < 0;
-    var s = Math.abs(v).toFixed(3);
-    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
-    var p = s.split('.');
-    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return (neg ? '-' : '') + p.join('.');
-  }
-  /* 模糊搜索：忽略大小写、全半角和常见符号；空格分开的多个关键词要求全部命中。 */
-  function normText(value) {
-    var text = String(value == null ? '' : value);
-    if (text.normalize) { try { text = text.normalize('NFKC'); } catch (e) {} }
-    return text.toLowerCase().replace(/[\s\u00a0\-_/\\.,:;'"()\[\]（）【】·、，。；：！？]+/g, '');
-  }
-  function fuzzyMatch(hay, query) {
-    var q = String(query == null ? '' : query).trim();
-    if (!q) return true;
-    var tokens = q.split(/\s+/).map(normText).filter(Boolean);
-    if (!tokens.length) return true;
-    var target = normText(hay);
-    return tokens.every(function (token) { return target.indexOf(token) >= 0; });
-  }
-  function nameCompare(a, b) {
-    var locale = lang === 'ko' ? 'ko' : (lang === 'zh' ? 'zh-CN' : 'en');
-    return String(a).localeCompare(String(b), locale, { numeric: true, sensitivity: 'base' });
-  }
-  function rowName(row) { return tr(row.getAttribute('data-name') || ''); }
-  function rowOrder(a, b) {
-    var r = (Number(a.getAttribute('data-order')) || 0) - (Number(b.getAttribute('data-order')) || 0);
-    if (r) return r;
-    return nameCompare(rowName(a), rowName(b));
-  }
-  function visibleRows() {
-    return rows.filter(function (row) { return row.style.display !== 'none'; });
-  }
-  function applySort() {
-    var mode = sortMode || 'default';
-    var list = rows.slice();
-    list.sort(function (a, b) {
-      if (mode === 'name') return nameCompare(rowName(a), rowName(b)) || rowOrder(a, b);
-      if (mode === 'nameDesc') return nameCompare(rowName(b), rowName(a)) || rowOrder(a, b);
-      if (mode === 'qtyDesc' || mode === 'qtyAsc') {
-        var ak = Number(a.getAttribute('data-qty')) || 0;
-        var bk = Number(b.getAttribute('data-qty')) || 0;
-        if (ak !== bk) return mode === 'qtyDesc' ? bk - ak : ak - bk;
-        return rowOrder(a, b);
-      }
-      if (mode === 'recent') {
-        var au = Number(a.getAttribute('data-updated')) || 0;
-        var bu = Number(b.getAttribute('data-updated')) || 0;
-        if (au !== bu) return bu - au;
-        return rowOrder(a, b);
-      }
-      return rowOrder(a, b);
-    });
-    list.forEach(function (row) { tbody.appendChild(row); });
-    /* 序号跟着可见结果重新排，筛选 / 搜索 / 排序之后不会跳号 */
-    var n = 0;
-    list.forEach(function (row) {
-      if (row.style.display === 'none') return;
-      n++;
-      var idx = row.querySelector('.idx');
-      if (idx) idx.textContent = String(n).padStart(2, '0');
+  function showActions(show) { actions.classList.toggle('hidden', !show); }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
     });
   }
-  function totalsByUnit(list) {
-    var totals = {};
-    list.forEach(function (row) {
-      var u = row.getAttribute('data-unit') || '';
-      var q = Number(row.getAttribute('data-qty')) || 0;
-      totals[u] = (totals[u] || 0) + q;
-    });
-    return totals;
+  function redirectTo(url, from) {
+    var base = String(url || '').trim().replace(/\/+$/, '');
+    if (!URL_RE.test(base)) throw new Error('无效的公网入口地址');
+    var target = base + '/';
+    btnDirect.href = target;
+    btnDirect.classList.remove('hidden');
+    showActions(true);
+    showDetail('目标地址：<b>' + escapeHtml(target) + '</b><br>' + (from ? '来源：' + escapeHtml(from) : ''));
+    setState('ok', '已找到本机入口，正在跳转…', true);
+    window.__jumpTarget = target;
+    setTimeout(function () { window.location.replace(target); }, 450);
   }
-  function unitTotalsText(totals) {
-    var keys = Object.keys(totals);
-    if (!keys.length) return '0';
-    keys.sort(function (a, b) { return totals[b] - totals[a]; });
-    return keys.map(function (u) { return fmtNum(totals[u]) + ' ' + unitLabel(u); }).join(' + ');
-  }
-  function updateStats() {
-    var cats = {};
-    rows.forEach(function (row) { cats[row.getAttribute('data-cat') || ''] = 1; });
-    var catCount = Object.keys(cats).length;
-    statItems.textContent = TOTAL_COUNT + ' ' + t('itemsShort');
-    statCats.textContent = catCount + ' ' + t('catsShort');
-    statQty.textContent = unitTotalsText(totalsByUnit(rows));
-    document.getElementById('sub-meta').textContent = TOTAL_COUNT + ' ' + t('itemsShort') + ' · ' + catCount + ' ' + t('catsShort') + ' · ' + t('snapshotLabel') + ' ' + GENERATED_AT;
-  }
-  function updateSum() {
-    var vis = visibleRows();
-    var text = unitTotalsText(totalsByUnit(rows.filter(function (row) { return row.style.display !== 'none'; })));
-    sumLine.innerHTML = t('sumPrefix') + ' <b>' + vis.length + '</b> ' + t('sumSuffix') + ' <b>' + text + '</b>';
-  }
-  function clearAllFilters() {
-    search.value = '';
-    catFilter = 'all';
-    chips.forEach(function (c) { c.classList.toggle('active', c.getAttribute('data-cat') === 'all'); });
-    applyFilters();
-    search.focus();
-  }
-  function applyFilters() {
-    var q = String(search.value || '').trim();
-    var n = 0;
-    rows.forEach(function (row) {
-      var okCat = catFilter === 'all' || row.getAttribute('data-cat') === catFilter;
-      var okText = !q || fuzzyMatch(row.getAttribute('data-search'), q);
-      var ok = okCat && okText;
-      row.style.display = ok ? '' : 'none';
-      if (ok) n++;
-    });
-    applySort();
-    shown.textContent = String(n);
-    countTotal.textContent = String(TOTAL_COUNT);
-    empty.className = 'empty' + (n ? '' : ' show');
-    updateSum();
-  }
-  function applyLanguage(next) {
-    if (!I18N[next]) next = 'zh';
-    lang = next;
-    try { localStorage.setItem('sscLang', lang); } catch (e) {}
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
-    document.title = t('docTitle');
-    document.getElementById('page-title').textContent = t('title');
-    document.getElementById('page-subtitle').textContent = t('subtitle');
-    search.setAttribute('placeholder', t('search'));
-    search.setAttribute('aria-label', t('search'));
-    countLabel.textContent = t('showing');
-    document.querySelectorAll('[data-i18n]').forEach(function (el) {
-      var key = el.getAttribute('data-i18n');
-      if (key) el.textContent = t(key);
-    });
-    chips.forEach(function (chip) {
-      var chipCat = chip.getAttribute('data-cat');
-      var label = chip.querySelector('.chip-label');
-      if (label) label.textContent = chipCat === 'all' ? t('all') : tr(chip.getAttribute('data-label') || chipCat);
-    });
-    rows.forEach(function (row) {
-      Array.prototype.forEach.call(row.querySelectorAll('.unit-name, .unit'), function (el) {
-        el.textContent = unitLabel(el.getAttribute('data-unit-original'));
+  function load() {
+    btnDirect.classList.add('hidden');
+    showActions(false);
+    setState('', '正在读取本机公网入口地址…', true);
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 5000);
+    fetch(DATA_URL + '?t=' + Date.now(), { cache:'no-store', credentials:'omit', signal: controller ? controller.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        clearTimeout(timer);
+        if (!data || !URL_RE.test(String(data.url || '').trim())) throw new Error('地址文件无效');
+        redirectTo(data.url, 'public-address.json');
+      })
+      .catch(function (err) {
+        clearTimeout(timer);
+        try {
+          redirectTo(BAKED, '内置地址（离线回退）');
+        } catch (e) {
+          spinner.className = 'spinner hidden';
+          setState('', '无法读取本机入口地址：' + (err && err.message ? err.message : '网络错误'));
+          showActions(true);
+          showDetail('请检查本机公网入口是否在线，或直接访问内置地址。');
+        }
       });
-      /* 分类标签、品名、规格、备注：按当前语言翻译（data-orig 存原始中文） */
-      Array.prototype.forEach.call(row.querySelectorAll('[data-orig]'), function (el) {
-        el.textContent = tr(el.getAttribute('data-orig'));
-      });
-    });
-    if (homeLink) homeLink.href = 'index.html?lang=' + lang;
-    if (xlsxLink && XLSX_MAP[lang]) {
-      xlsxLink.href = XLSX_MAP[lang];
-      xlsxLink.setAttribute('download', XLSX_MAP[lang]);
-    }
-    document.querySelectorAll('.lang-btn').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
-    });
-    footUpdated.textContent = SOURCE_UPDATED;
-    footGenerated.textContent = GENERATED_AT;
-    updateStats();
-    applyFilters();
   }
-
-  search.addEventListener('input', applyFilters);
-  if (sortSelect) {
-    sortSelect.addEventListener('change', function () {
-      sortMode = sortSelect.value || 'default';
-      try { localStorage.setItem('sscConsumablesSort', sortMode); } catch (e) {}
-      applyFilters();
-    });
-  }
-  if (clearBtn) clearBtn.addEventListener('click', clearAllFilters);
-  chips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      chips.forEach(function (c) { c.classList.remove('active'); });
-      chip.classList.add('active');
-      catFilter = chip.getAttribute('data-cat') || 'all';
-      applyFilters();
-    });
-  });
-  document.querySelectorAll('.lang-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () { applyLanguage(btn.getAttribute('data-lang')); });
-  });
-  window.addEventListener('beforeprint', function () {
-    rows.forEach(function (row) { row.style.display = ''; });
-    shown.textContent = String(rows.length);
-    empty.className = 'empty';
-    applySort();
-    updateSum();
-  });
-  applyLanguage(lang);
+  btnRetry.addEventListener('click', load);
+  load();
 })();
 </script>
 </body>
